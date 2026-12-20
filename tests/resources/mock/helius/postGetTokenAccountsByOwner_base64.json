@@ -1,0 +1,26 @@
+{
+    "jsonrpc": "2.0",
+    "result": {
+        "context": {
+            "slot": 458089432,
+            "apiVersion": "4.3.0-alpha.2"
+        },
+        "value": [
+            {
+                "pubkey": "rUxd3GWujQ1AYMuuPfxiDLcE5j8iYJVcvVcq1V9kfHt",
+                "account": {
+                    "lamports": 2039280,
+                    "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                    "data": [
+                        "xvp6877brTo9ZfNqq8l0MbG75MLS9uDkfKYCA0UvXWFQ6p3YR9kdM8LBnuhcM8hQKcFh7HiQA8bG9LtmM1kCAWDjFgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+                        "base64"
+                    ],
+                    "executable": false,
+                    "rentEpoch": 18446744073709551615,
+                    "space": 165
+                }
+            }
+        ]
+    },
+    "id": "cyhole"
+}

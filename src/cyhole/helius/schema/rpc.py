@@ -1,8 +1,8 @@
-"""Schemas for the Helius RPC methods: getTransactionsForAddress, getSignaturesForAddress, getTransaction, getAccountInfo, getMultipleAccounts and getBalance."""
+"""Schemas for the Helius RPC methods: getTransactionsForAddress, getSignaturesForAddress, getTransaction, getAccountInfo, getMultipleAccounts, getBalance and getTokenAccountsByOwner."""
 
-from typing import Any
+from typing import Any, Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .common import HeliusComparisonFilter, HeliusSignatureComparisonFilter
 
@@ -589,3 +589,244 @@ class PostGetBalanceResponse(BaseModel):
     jsonrpc: str
     id: str | int
     result: BalanceResult
+
+
+# ─── getTokenAccountsByOwner schemas ───────────────────────────────────────────
+
+class PostGetTokenAccountsByOwnerBody(BaseModel):
+    """
+    Request body for the standard Solana `getTokenAccountsByOwner` RPC method: the
+    filter that picks the accounts and the `config` object.
+
+    The owner's address is passed as the first positional parameter of the JSON-RPC
+    call and is therefore handled separately by the
+    [`Helius._post_get_token_accounts_by_owner`][cyhole.helius.interaction.Helius._post_get_token_accounts_by_owner]
+    method. Exactly one of `mint` and `program_id` must be set: the RPC requires a
+    filter and takes only one, so the model refuses both or neither with a
+    `pydantic.ValidationError`. The other fields form the `config` object.
+
+    Attributes:
+        mint: base58-encoded address of a token mint: return only the owner's accounts
+            of this token. `None` when filtering by `program_id`.
+        program_id: base58-encoded address of a token program: return all the owner's
+            accounts of this program. Accepts the values of
+            [`HeliusTokenProgram`][cyhole.helius.param.HeliusTokenProgram] (Token or
+            Token-2022). `None` when filtering by `mint`.
+        encoding: encoding of the returned account `data`. Accepts the values of
+            [`HeliusAccountEncoding`][cyhole.helius.param.HeliusAccountEncoding].
+            Defaults to `"jsonParsed"`, which decodes every account into a
+            [`ParsedTokenAccountData`][cyhole.helius.schema.ParsedTokenAccountData]
+            (mint, amount, decimals, state, ...). The binary encodings return the raw
+            data as a `[data, encoding]` pair instead. Set it to `None` to send no
+            encoding and get the API default, base58.
+        commitment: data commitment level. Accepts the values of
+            [`HeliusCommitment`][cyhole.helius.param.HeliusCommitment]. API default:
+            `"finalized"`.
+        data_slice: return only part of the data — see
+            [`AccountDataSlice`][cyhole.helius.schema.AccountDataSlice]. `None` returns
+            the whole data. Only available with the binary encodings.
+        min_context_slot: minimum slot the request can be evaluated at. `None` if not used.
+        changed_since_slot: return only the accounts modified at or after this slot, a
+            Helius addition to the standard method for incremental reads. `None`
+            returns every account.
+    """
+    model_config = ConfigDict(populate_by_name = True)
+
+    mint: str | None = None
+    program_id: str | None = Field(default = None, alias = "programId")
+    encoding: str | None = "jsonParsed"
+    commitment: str | None = None
+    data_slice: AccountDataSlice | None = Field(default = None, alias = "dataSlice")
+    min_context_slot: int | None = Field(default = None, alias = "minContextSlot")
+    changed_since_slot: int | None = Field(default = None, alias = "changedSinceSlot")
+
+    @model_validator(mode = "after")
+    def _check_one_filter(self) -> Self:
+        """
+        Refuse a body that sets both filters or neither.
+
+        Returns:
+            Self: the body itself, when exactly one filter is set.
+
+        Raises:
+            ValueError: both `mint` and `program_id` are set, or neither is.
+        """
+        if (self.mint is None) == (self.program_id is None):
+            raise ValueError("getTokenAccountsByOwner takes exactly one filter: set either mint or program_id")
+        return self
+
+
+class UiTokenAmount(BaseModel):
+    """
+    An amount of tokens as decoded by the node, in raw units and in decimal form.
+
+    Attributes:
+        amount: amount in the token's smallest unit, as an integer. The RPC sends it
+            as a string, to keep amounts above 2^53 exact; it is read into an `int`.
+        decimals: number of decimals of the token's mint: the decimal amount is
+            `amount / 10 ** decimals`.
+        ui_amount: decimal amount as a float, which can lose precision. `None` when the
+            node does not report it (deprecated by Solana in favour of
+            `ui_amount_string`).
+        ui_amount_string: decimal amount as an exact string, e.g. `"1.5"`.
+    """
+    model_config = ConfigDict(populate_by_name = True)
+
+    amount: int
+    decimals: int
+    ui_amount: float | None = Field(default = None, alias = "uiAmount")
+    ui_amount_string: str = Field(alias = "uiAmountString")
+
+
+class ParsedTokenAccountInfo(BaseModel):
+    """
+    Fields of an SPL token account, decoded by the node with the `jsonParsed` encoding.
+
+    Fields not modelled here are ignored.
+
+    Attributes:
+        is_native: whether the account holds wrapped SOL (the native mint
+            `So11111111111111111111111111111111111111112`).
+        mint: base58-encoded address of the token mint the account holds.
+        owner: base58-encoded address of the wallet that owns the tokens (the account's
+            authority), not the token program; the program is the account's `owner`
+            in [`OwnedTokenAccountInfo`][cyhole.helius.schema.OwnedTokenAccountInfo].
+        state: state of the account, one of the values of
+            [`HeliusTokenAccountState`][cyhole.helius.param.HeliusTokenAccountState]
+            (`"uninitialized"`, `"initialized"`, `"frozen"`).
+        token_amount: balance of the account — see
+            [`UiTokenAmount`][cyhole.helius.schema.UiTokenAmount]. An empty account has
+            an `amount` of `0`.
+        delegate: base58-encoded address allowed to spend part of the balance. `None`
+            when no delegate is set.
+        delegated_amount: amount the delegate may still spend — see
+            [`UiTokenAmount`][cyhole.helius.schema.UiTokenAmount]. `None` when no
+            delegate is set.
+        close_authority: base58-encoded address allowed to close the account in place
+            of the owner. `None` when the owner is the only one.
+        rent_exempt_reserve: lamports kept for rent in a wrapped SOL account, as a
+            [`UiTokenAmount`][cyhole.helius.schema.UiTokenAmount] with 9 decimals.
+            `None` for every other account.
+        extensions: Token-2022 extensions of the account, one object each with its
+            `extension` name and, for some, its `state` (e.g.
+            `{"extension": "immutableOwner"}`). `None` for accounts of the original
+            Token program.
+    """
+    model_config = ConfigDict(populate_by_name = True)
+
+    is_native: bool = Field(alias = "isNative")
+    mint: str
+    owner: str
+    state: str
+    token_amount: UiTokenAmount = Field(alias = "tokenAmount")
+    delegate: str | None = None
+    delegated_amount: UiTokenAmount | None = Field(default = None, alias = "delegatedAmount")
+    close_authority: str | None = Field(default = None, alias = "closeAuthority")
+    rent_exempt_reserve: UiTokenAmount | None = Field(default = None, alias = "rentExemptReserve")
+    extensions: list[dict[str, Any]] | None = None
+
+
+class ParsedTokenAccount(BaseModel):
+    """
+    The `parsed` object of a token account decoded with the `jsonParsed` encoding.
+
+    Attributes:
+        info: the decoded fields — see
+            [`ParsedTokenAccountInfo`][cyhole.helius.schema.ParsedTokenAccountInfo].
+        type: kind of the decoded account: `"account"` for a token account.
+    """
+    info: ParsedTokenAccountInfo
+    type: str
+
+
+class ParsedTokenAccountData(BaseModel):
+    """
+    The `data` of a token account decoded with the `jsonParsed` encoding.
+
+    Attributes:
+        program: name of the program that owns the account: `"spl-token"` for the Token
+            program, `"spl-token-2022"` for Token-2022.
+        parsed: the decoded account — see
+            [`ParsedTokenAccount`][cyhole.helius.schema.ParsedTokenAccount].
+        space: size of the account data in bytes: 165 for a Token account, more for a
+            Token-2022 account with extensions.
+    """
+    program: str
+    parsed: ParsedTokenAccount
+    space: int
+
+
+class OwnedTokenAccountInfo(BaseModel):
+    """
+    State of one token account, as returned by `getTokenAccountsByOwner`.
+
+    Attributes:
+        lamports: balance of the account in lamports (1 SOL = 10^9 lamports): the rent
+            deposit, given back to the owner when the account is closed (plus the
+            wrapped SOL of a native account).
+        owner: base58-encoded address of the token program that owns the account, one
+            of the values of [`HeliusTokenProgram`][cyhole.helius.param.HeliusTokenProgram].
+            Instructions on the account, closing it for example, go to this program.
+        data: the account data. With the `"jsonParsed"` encoding (the body's default) a
+            [`ParsedTokenAccountData`][cyhole.helius.schema.ParsedTokenAccountData];
+            with a binary encoding a `[data, encoding]` pair; a plain base58 string when
+            no encoding is sent.
+        executable: whether the account holds a program; always `False` for a token
+            account.
+        rent_epoch: epoch at which the account next owes rent. Rent-exempt accounts
+            report the u64 maximum (`18446744073709551615`).
+        space: size of the account data in bytes. `None` when the node does not report it.
+    """
+    model_config = ConfigDict(populate_by_name = True)
+
+    lamports: int
+    owner: str
+    data: ParsedTokenAccountData | list[str] | str
+    executable: bool
+    rent_epoch: int = Field(alias = "rentEpoch")
+    space: int | None = None
+
+
+class OwnedTokenAccount(BaseModel):
+    """
+    One token account returned by `getTokenAccountsByOwner`: its address and its state.
+
+    Attributes:
+        pubkey: base58-encoded address of the token account.
+        account: state of the account — see
+            [`OwnedTokenAccountInfo`][cyhole.helius.schema.OwnedTokenAccountInfo].
+    """
+    pubkey: str
+    account: OwnedTokenAccountInfo
+
+
+class TokenAccountsByOwnerResult(BaseModel):
+    """
+    Result of the `getTokenAccountsByOwner` RPC method.
+
+    Attributes:
+        context: slot the accounts were read at — see
+            [`RpcResponseContext`][cyhole.helius.schema.RpcResponseContext].
+        value: the owner's token accounts matching the filter, empty accounts
+            included — see [`OwnedTokenAccount`][cyhole.helius.schema.OwnedTokenAccount].
+            Empty when the owner has none. The order is not specified.
+    """
+    context: RpcResponseContext
+    value: list[OwnedTokenAccount]
+
+
+class PostGetTokenAccountsByOwnerResponse(BaseModel):
+    """
+    JSON-RPC 2.0 response for the `getTokenAccountsByOwner` RPC method.
+
+    Attributes:
+        jsonrpc: JSON-RPC protocol version (`"2.0"`).
+        id: identifier of the request this response answers.
+        result: context and accounts — see
+            [`TokenAccountsByOwnerResult`][cyhole.helius.schema.TokenAccountsByOwnerResult].
+            The field is required: a JSON-RPC error answer, which carries no `result`,
+            fails validation instead of reading as an owner with no accounts.
+    """
+    jsonrpc: str
+    id: str | int
+    result: TokenAccountsByOwnerResult

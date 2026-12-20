@@ -78,14 +78,15 @@ class HeliusSolMode(CyholeParam):
 class HeliusCommitment(CyholeParam):
     """
     Commitment level for the `getTransfersByAddress`, `getSignaturesForAddress`,
-    `getTransaction`, `getAccountInfo`, `getMultipleAccounts` and `getBalance` RPC
-    endpoints.
+    `getTransaction`, `getAccountInfo`, `getMultipleAccounts`, `getBalance` and
+    `getTokenAccountsByOwner` RPC endpoints.
 
     Pass the `.value` to [`PostGetTransfersByAddressBody`][cyhole.helius.schema.PostGetTransfersByAddressBody],
     [`PostGetSignaturesForAddressBody`][cyhole.helius.schema.PostGetSignaturesForAddressBody],
     [`PostGetTransactionBody`][cyhole.helius.schema.PostGetTransactionBody],
-    [`PostGetAccountInfoBody`][cyhole.helius.schema.PostGetAccountInfoBody]
-    or [`PostGetBalanceBody`][cyhole.helius.schema.PostGetBalanceBody]
+    [`PostGetAccountInfoBody`][cyhole.helius.schema.PostGetAccountInfoBody],
+    [`PostGetBalanceBody`][cyhole.helius.schema.PostGetBalanceBody]
+    or [`PostGetTokenAccountsByOwnerBody`][cyhole.helius.schema.PostGetTokenAccountsByOwnerBody]
     as the `commitment` parameter.
     """
     FINALIZED = "finalized"
@@ -193,10 +194,11 @@ class HeliusEncoding(CyholeParam):
 
 class HeliusAccountEncoding(CyholeParam):
     """
-    Encoding format for the account data returned by the `getAccountInfo` and
-    `getMultipleAccounts` RPC endpoints.
+    Encoding format for the account data returned by the `getAccountInfo`,
+    `getMultipleAccounts` and `getTokenAccountsByOwner` RPC endpoints.
 
     Pass the `.value` to [`PostGetAccountInfoBody`][cyhole.helius.schema.PostGetAccountInfoBody]
+    or [`PostGetTokenAccountsByOwnerBody`][cyhole.helius.schema.PostGetTokenAccountsByOwnerBody]
     as the `encoding` parameter. The binary encodings return the data as a
     `[data, encoding]` pair; `JSON_PARSED` returns a JSON object for the programs the
     node can decode (SPL Token accounts, for example) and falls back to base64 for the
@@ -210,6 +212,37 @@ class HeliusAccountEncoding(CyholeParam):
     """Base64 encoding of the zstd-compressed account data."""
     JSON_PARSED = "jsonParsed"
     """JSON object decoded by the node for known programs (SPL Token, Stake, ...)."""
+
+
+class HeliusTokenProgram(CyholeParam):
+    """
+    Address of an SPL token program, the program that owns a token account.
+
+    Pass the `.value` to [`PostGetTokenAccountsByOwnerBody`][cyhole.helius.schema.PostGetTokenAccountsByOwnerBody]
+    as the `program_id` parameter, and compare it with the `owner` of a returned
+    account. A wallet can hold token accounts of both programs, so listing all its
+    accounts takes one call per program. Instructions on a token account, closing it
+    for example, must be sent to the program that owns it.
+    """
+    TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    """The original SPL Token program, which owns most token accounts (USDC, for example)."""
+    TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+    """The Token-2022 (Token Extensions) program, whose accounts can carry extensions."""
+
+
+class HeliusTokenAccountState(CyholeParam):
+    """
+    State of an SPL token account, as decoded by the node with the `jsonParsed` encoding.
+
+    Compare against the `state` attribute of a
+    [`ParsedTokenAccountInfo`][cyhole.helius.schema.ParsedTokenAccountInfo].
+    """
+    UNINITIALIZED = "uninitialized"
+    """The account exists but was never initialized for a mint."""
+    INITIALIZED = "initialized"
+    """The account is in use: it can receive, send and be closed once empty."""
+    FROZEN = "frozen"
+    """The mint's freeze authority froze the account: it can neither send nor be closed."""
 
 
 class HeliusParserStatus(CyholeParam):

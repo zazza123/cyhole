@@ -7,7 +7,7 @@ from pytest_mock import MockerFixture
 
 from cyhole.helius import Helius
 from cyhole.helius.exception import HeliusAccountCountError, HeliusException, HeliusRPCError
-from cyhole.helius.param import HeliusAccountEncoding, HeliusCommitment, HeliusEncoding, HeliusParsedEventsSummaryType, HeliusParserStatus, HeliusSortOrder
+from cyhole.helius.param import HeliusAccountEncoding, HeliusCommitment, HeliusEncoding, HeliusParsedEventsSummaryType, HeliusParserStatus, HeliusSortOrder, HeliusTokenAccountState, HeliusTokenProgram
 from cyhole.helius.schema import (
     PostGetAssetsByOwnerBody,
     PostGetAssetsByGroupBody,
@@ -22,6 +22,8 @@ from cyhole.helius.schema import (
     PostGetAccountInfoBody,
     AccountDataSlice,
     PostGetBalanceBody,
+    PostGetTokenAccountsByOwnerBody,
+    ParsedTokenAccountData,
     GetTransactionsByAddressQuery,
     PostParsedEventsRange,
     PostParsedEventsTransactionHistoryBody,
@@ -44,6 +46,7 @@ from cyhole.helius.schema import (
     PostGetAccountInfoResponse,
     PostGetMultipleAccountsResponse,
     PostGetBalanceResponse,
+    PostGetTokenAccountsByOwnerResponse,
     GetTransactionsByAddressResponse,
     PostGetTransactionsResponse,
     PostParsedEventsTransactionsResponse,
@@ -1195,6 +1198,226 @@ class TestHelius:
         with pytest.raises(HeliusRPCError):
             async with self.helius.async_client as client:
                 await client.post_get_balance("not-a-pubkey")
+
+    # ─── getTokenAccountsByOwner ──────────────────────────────────────────────
+
+    def test_post_get_token_accounts_by_owner_sync(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getTokenAccountsByOwner" — synchronous logic, Token
+        program filter, jsonParsed encoding.
+
+        Every account comes typed: address, owning program, mint, raw amount as an int,
+        decimals, state and lamports; the empty account is returned too.
+
+        Mock Response File: postGetTokenAccountsByOwner_default.json
+        """
+        mock_file_name = "postGetTokenAccountsByOwner_default"
+        if config.mock_response or config.helius.mock_response:
+            mock_response = self.mocker.load_mock_response(mock_file_name, PostGetTokenAccountsByOwnerResponse)
+            mocker.patch("cyhole.core.client.APIClient.api", return_value = mock_response)
+
+        body = PostGetTokenAccountsByOwnerBody(program_id = HeliusTokenProgram.TOKEN.value)
+        response = self.helius.client.post_get_token_accounts_by_owner(TEST_ACCOUNT_WALLET, body)
+        assert isinstance(response, PostGetTokenAccountsByOwnerResponse)
+        assert response.result.context.slot > 0
+        for item in response.result.value:
+            assert item.pubkey
+            assert item.account.owner == HeliusTokenProgram.TOKEN.value
+            assert item.account.lamports > 0
+            data = item.account.data
+            assert isinstance(data, ParsedTokenAccountData)
+            assert data.program == "spl-token"
+            info = data.parsed.info
+            assert info.owner == TEST_ACCOUNT_WALLET
+            assert isinstance(info.token_amount.amount, int)
+            assert isinstance(info.token_amount.decimals, int)
+            assert info.state in {state.value for state in HeliusTokenAccountState}
+
+        if config.mock_response or config.helius.mock_response:
+            infos = {item.account.data.parsed.info.mint: item for item in response.result.value if isinstance(item.account.data, ParsedTokenAccountData)}
+            usdc = infos[TEST_TOKEN_MINT].account.data
+            assert isinstance(usdc, ParsedTokenAccountData)
+            assert usdc.parsed.info.token_amount.amount == 1500000
+            assert usdc.parsed.info.token_amount.decimals == 6
+            assert usdc.parsed.info.state == HeliusTokenAccountState.INITIALIZED.value
+            empty = [item for item in response.result.value if isinstance(item.account.data, ParsedTokenAccountData) and item.account.data.parsed.info.token_amount.amount == 0]
+            assert len(empty) == 1
+            assert empty[0].account.lamports == 2039280
+            wsol = infos[WSOL_MINT].account.data
+            assert isinstance(wsol, ParsedTokenAccountData)
+            assert wsol.parsed.info.is_native
+            assert wsol.parsed.info.rent_exempt_reserve is not None
+            assert wsol.parsed.info.rent_exempt_reserve.amount == 2039280
+
+        if config.mock_file_overwrite and not config.helius.mock_response:
+            self.mocker.store_mock_model(mock_file_name, response)
+
+    @pytest.mark.asyncio
+    async def test_post_get_token_accounts_by_owner_async(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getTokenAccountsByOwner" — asynchronous logic, Token-2022
+        program filter: extensions, delegate, close authority and a frozen account.
+
+        Mock Response File: postGetTokenAccountsByOwner_token_2022.json
+        """
+        mock_file_name = "postGetTokenAccountsByOwner_token_2022"
+        if config.mock_response or config.helius.mock_response:
+            mock_response = self.mocker.load_mock_response(mock_file_name, PostGetTokenAccountsByOwnerResponse)
+            mocker.patch("cyhole.core.client.AsyncAPIClient.api", return_value = mock_response)
+
+        body = PostGetTokenAccountsByOwnerBody(program_id = HeliusTokenProgram.TOKEN_2022.value)
+        async with self.helius.async_client as client:
+            response = await client.post_get_token_accounts_by_owner(TEST_ACCOUNT_WALLET, body)
+        assert isinstance(response, PostGetTokenAccountsByOwnerResponse)
+        for item in response.result.value:
+            assert item.account.owner == HeliusTokenProgram.TOKEN_2022.value
+            assert isinstance(item.account.data, ParsedTokenAccountData)
+            assert item.account.data.program == "spl-token-2022"
+
+        if config.mock_response or config.helius.mock_response:
+            funded, frozen = (item.account.data for item in response.result.value)
+            assert isinstance(funded, ParsedTokenAccountData) and isinstance(frozen, ParsedTokenAccountData)
+            assert funded.parsed.info.token_amount.amount == 123456789012345678
+            assert funded.parsed.info.delegate is not None
+            assert funded.parsed.info.delegated_amount is not None
+            assert funded.parsed.info.delegated_amount.amount == 1000000
+            assert funded.parsed.info.extensions is not None
+            assert {"extension": "immutableOwner"} in funded.parsed.info.extensions
+            assert funded.space == 182
+            assert frozen.parsed.info.state == HeliusTokenAccountState.FROZEN.value
+            assert frozen.parsed.info.close_authority == TEST_ACCOUNT_WALLET
+            assert frozen.parsed.info.token_amount.amount == 0
+
+    def test_post_get_token_accounts_by_owner_raw_amounts(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getTokenAccountsByOwner" — the answer as the RPC sends
+        it, amounts as strings: they must be read into exact integers, above 2^53 too.
+
+        Mock Response Files: postGetTokenAccountsByOwner_default.json,
+        postGetTokenAccountsByOwner_token_2022.json
+        """
+        mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock("postGetTokenAccountsByOwner_default"))
+        body = PostGetTokenAccountsByOwnerBody(program_id = HeliusTokenProgram.TOKEN.value)
+        response = self.helius.client.post_get_token_accounts_by_owner(TEST_ACCOUNT_WALLET, body)
+        data = response.result.value[0].account.data
+        assert isinstance(data, ParsedTokenAccountData)
+        assert data.parsed.info.token_amount.amount == 1500000
+        assert data.parsed.info.token_amount.ui_amount_string == "1.5"
+        assert data.parsed.info.delegate is None
+        assert data.parsed.info.extensions is None
+
+        mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock("postGetTokenAccountsByOwner_token_2022"))
+        body = PostGetTokenAccountsByOwnerBody(program_id = HeliusTokenProgram.TOKEN_2022.value)
+        response = self.helius.client.post_get_token_accounts_by_owner(TEST_ACCOUNT_WALLET, body)
+        data = response.result.value[0].account.data
+        assert isinstance(data, ParsedTokenAccountData)
+        assert data.parsed.info.token_amount.amount == 123456789012345678
+
+    def test_post_get_token_accounts_by_owner_empty(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getTokenAccountsByOwner" — an owner with no matching
+        account reads as an empty list.
+
+        Mock Response File: postGetTokenAccountsByOwner_empty.json
+        """
+        mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock("postGetTokenAccountsByOwner_empty"))
+
+        body = PostGetTokenAccountsByOwnerBody(mint = TEST_TOKEN_MINT)
+        response = self.helius.client.post_get_token_accounts_by_owner(TEST_ACCOUNT_MISSING, body)
+        assert response.result.value == []
+
+    def test_post_get_token_accounts_by_owner_base64(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getTokenAccountsByOwner" — a binary encoding returns the
+        data as a `[data, encoding]` pair.
+
+        Mock Response File: postGetTokenAccountsByOwner_base64.json
+        """
+        mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock("postGetTokenAccountsByOwner_base64"))
+
+        body = PostGetTokenAccountsByOwnerBody(program_id = HeliusTokenProgram.TOKEN.value, encoding = HeliusAccountEncoding.BASE64.value)
+        response = self.helius.client.post_get_token_accounts_by_owner(TEST_ACCOUNT_WALLET, body)
+        data = response.result.value[0].account.data
+        assert isinstance(data, list)
+        assert data[1] == "base64"
+
+    def test_post_get_token_accounts_by_owner_request(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getTokenAccountsByOwner" — request sent to the API.
+
+        The filter goes in its own positional object, the config in the next one, with
+        the API's camelCase names and `jsonParsed` as the default encoding.
+
+        Mock Response File: postGetTokenAccountsByOwner_empty.json
+        """
+        mock_response = self.mocker.load_mock_response("postGetTokenAccountsByOwner_empty", PostGetTokenAccountsByOwnerResponse)
+        api = mocker.patch("cyhole.core.client.APIClient.api", return_value = mock_response)
+
+        self.helius.client.post_get_token_accounts_by_owner(TEST_ACCOUNT_WALLET, PostGetTokenAccountsByOwnerBody(program_id = HeliusTokenProgram.TOKEN_2022.value))
+        args, kwargs = api.call_args
+        assert args[0] == "POST"
+        assert args[1] == self.helius.url_api
+        assert kwargs["json"] == {
+            "jsonrpc": "2.0", "id": "cyhole", "method": "getTokenAccountsByOwner",
+            "params": [TEST_ACCOUNT_WALLET, {"programId": HeliusTokenProgram.TOKEN_2022.value}, {"encoding": "jsonParsed"}],
+        }
+
+        body = PostGetTokenAccountsByOwnerBody(
+            mint = TEST_TOKEN_MINT,
+            encoding = HeliusAccountEncoding.BASE64.value,
+            commitment = HeliusCommitment.CONFIRMED.value,
+            data_slice = AccountDataSlice(offset = 64, length = 8),
+            min_context_slot = 458089000,
+            changed_since_slot = 458000000,
+        )
+        self.helius.client.post_get_token_accounts_by_owner(TEST_ACCOUNT_WALLET, body)
+        _, kwargs = api.call_args
+        assert kwargs["json"]["params"] == [
+            TEST_ACCOUNT_WALLET,
+            {"mint": TEST_TOKEN_MINT},
+            {"encoding": "base64", "commitment": "confirmed", "dataSlice": {"offset": 64, "length": 8}, "minContextSlot": 458089000, "changedSinceSlot": 458000000},
+        ]
+
+        body = PostGetTokenAccountsByOwnerBody(mint = TEST_TOKEN_MINT, encoding = None)
+        self.helius.client.post_get_token_accounts_by_owner(TEST_ACCOUNT_WALLET, body)
+        _, kwargs = api.call_args
+        assert kwargs["json"]["params"] == [TEST_ACCOUNT_WALLET, {"mint": TEST_TOKEN_MINT}]
+
+    @pytest.mark.parametrize("filters", [
+        {},
+        {"mint": TEST_TOKEN_MINT, "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"},
+    ])
+    def test_post_get_token_accounts_by_owner_body_needs_one_filter(self, filters: dict) -> None:
+        """
+        Unit Test for the "getTokenAccountsByOwner" body — `mint` and `program_id` are
+        mutually exclusive and one of them is required.
+        """
+        with pytest.raises(ValidationError, match = "exactly one filter"):
+            PostGetTokenAccountsByOwnerBody(**filters)
+
+    def test_post_get_token_accounts_by_owner_rpc_error(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getTokenAccountsByOwner" — a JSON-RPC error answer raises
+        `HeliusRPCError`, not a `ValidationError` or an empty list.
+        """
+        mocker.patch("cyhole.core.client.APIClient.api", return_value = self._rpc_error_mock(code = -32602, message = "Invalid param: could not find mint"))
+
+        with pytest.raises(HeliusRPCError) as error:
+            self.helius.client.post_get_token_accounts_by_owner(TEST_ACCOUNT_WALLET, PostGetTokenAccountsByOwnerBody(mint = TEST_ACCOUNT_MISSING))
+        assert error.value.code == -32602
+        assert error.value.message == "Invalid param: could not find mint"
+
+    @pytest.mark.asyncio
+    async def test_post_get_token_accounts_by_owner_rpc_error_async(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getTokenAccountsByOwner" — asynchronous logic raises
+        `HeliusRPCError` on a JSON-RPC error answer.
+        """
+        mocker.patch("cyhole.core.client.AsyncAPIClient.api", return_value = self._rpc_error_mock(code = -32602, message = "Invalid param: could not find mint"))
+
+        with pytest.raises(HeliusRPCError):
+            async with self.helius.async_client as client:
+                await client.post_get_token_accounts_by_owner(TEST_ACCOUNT_WALLET, PostGetTokenAccountsByOwnerBody(mint = TEST_ACCOUNT_MISSING))
 
     # ─── getTransactionsByAddress ─────────────────────────────────────────────
 

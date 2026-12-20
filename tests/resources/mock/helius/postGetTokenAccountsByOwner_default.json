@@ -1,0 +1,105 @@
+{
+    "jsonrpc": "2.0",
+    "result": {
+        "context": {
+            "slot": 458089432,
+            "apiVersion": "4.3.0-alpha.2"
+        },
+        "value": [
+            {
+                "pubkey": "rUxd3GWujQ1AYMuuPfxiDLcE5j8iYJVcvVcq1V9kfHt",
+                "account": {
+                    "lamports": 2039280,
+                    "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                    "data": {
+                        "program": "spl-token",
+                        "parsed": {
+                            "info": {
+                                "isNative": false,
+                                "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+                                "owner": "6iuhuVyE7PMTLraNud7FH64byeNgdxJm1NfJNVPd1dyS",
+                                "state": "initialized",
+                                "tokenAmount": {
+                                    "amount": "1500000",
+                                    "decimals": 6,
+                                    "uiAmount": 1.5,
+                                    "uiAmountString": "1.5"
+                                }
+                            },
+                            "type": "account"
+                        },
+                        "space": 165
+                    },
+                    "executable": false,
+                    "rentEpoch": 18446744073709551615,
+                    "space": 165
+                }
+            },
+            {
+                "pubkey": "7mLz8EManaXC3ELjSEmGaZ81vsxH4jiQjPTybct7GNkZ",
+                "account": {
+                    "lamports": 2039280,
+                    "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                    "data": {
+                        "program": "spl-token",
+                        "parsed": {
+                            "info": {
+                                "isNative": false,
+                                "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+                                "owner": "6iuhuVyE7PMTLraNud7FH64byeNgdxJm1NfJNVPd1dyS",
+                                "state": "initialized",
+                                "tokenAmount": {
+                                    "amount": "0",
+                                    "decimals": 5,
+                                    "uiAmount": 0.0,
+                                    "uiAmountString": "0"
+                                }
+                            },
+                            "type": "account"
+                        },
+                        "space": 165
+                    },
+                    "executable": false,
+                    "rentEpoch": 18446744073709551615,
+                    "space": 165
+                }
+            },
+            {
+                "pubkey": "2FmaUotNFQLBf8PtQSGLNKcHYts5rGD1eP6XemQzwpFi",
+                "account": {
+                    "lamports": 52039280,
+                    "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+                    "data": {
+                        "program": "spl-token",
+                        "parsed": {
+                            "info": {
+                                "isNative": true,
+                                "mint": "So11111111111111111111111111111111111111112",
+                                "owner": "6iuhuVyE7PMTLraNud7FH64byeNgdxJm1NfJNVPd1dyS",
+                                "state": "initialized",
+                                "tokenAmount": {
+                                    "amount": "50000000",
+                                    "decimals": 9,
+                                    "uiAmount": 0.05,
+                                    "uiAmountString": "0.05"
+                                },
+                                "rentExemptReserve": {
+                                    "amount": "2039280",
+                                    "decimals": 9,
+                                    "uiAmount": 0.00203928,
+                                    "uiAmountString": "0.00203928"
+                                }
+                            },
+                            "type": "account"
+                        },
+                        "space": 165
+                    },
+                    "executable": false,
+                    "rentEpoch": 18446744073709551615,
+                    "space": 165
+                }
+            }
+        ]
+    },
+    "id": "cyhole"
+}
