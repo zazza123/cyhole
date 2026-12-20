@@ -199,6 +199,43 @@ for account in accounts.value:
     print(accounts.context.slot, None if account is None else account.lamports)
 ```
 
+### Check a Wallet's SOL and Token Accounts
+
+The standard Solana RPC methods `getBalance` and `getTokenAccountsByOwner` cost 1 credit each on
+every plan. `getBalance` gives the SOL balance in lamports, as an `int`, with the slot it was read
+at; a missing account reads `0`. `getTokenAccountsByOwner` lists every token account of a wallet,
+empty ones included, for one token program or one mint: set exactly one of `program_id` and
+`mint`. A wallet can hold accounts of both the Token and the Token-2022 programs, so listing all
+of them takes one call per program. The body asks for `jsonParsed` by default, so each account
+comes decoded: the program that owns it, the mint, the raw amount as an `int`, the decimals and
+the state.
+
+```python
+from cyhole.helius import Helius
+from cyhole.helius.param import HeliusTokenAccountState, HeliusTokenProgram
+from cyhole.helius.schema import ParsedTokenAccountData, PostGetTokenAccountsByOwnerBody
+
+helius = Helius(api_key="your-api-key")
+
+balance = helius.client.post_get_balance("YourWalletAddressHere").result
+print(balance.context.slot, balance.value / 10**9, "SOL")
+
+for program in HeliusTokenProgram:
+    accounts = helius.client.post_get_token_accounts_by_owner(
+        "YourWalletAddressHere",
+        PostGetTokenAccountsByOwnerBody(program_id=program.value),
+    ).result.value
+    for item in accounts:
+        data = item.account.data
+        if not isinstance(data, ParsedTokenAccountData):
+            continue  # only with a binary encoding
+        info = data.parsed.info
+        closable = info.token_amount.amount == 0 and info.state == HeliusTokenAccountState.INITIALIZED.value
+        # item.account.owner is the program a close instruction must go to
+        print(item.pubkey, item.account.owner, info.mint, info.token_amount.amount,
+              info.token_amount.decimals, item.account.lamports, "closable" if closable else "")
+```
+
 ### Follow an Address in Real Time
 
 Receive every transaction that mentions an address as soon as it is confirmed, without polling
@@ -293,6 +330,8 @@ The documentation follows the library's structure by providing all the technical
 | getSignaturesForAddress | `POST` | [`post_get_signatures_for_address`](../helius/interaction.md#cyhole.helius.Helius._post_get_signatures_for_address) | `0.4.1` | - |
 | getTransaction | `POST` | [`post_get_transaction`](../helius/interaction.md#cyhole.helius.Helius._post_get_transaction) | `0.4.1` | - |
 | getAccountInfo / getMultipleAccounts | `POST` | [`post_get_account_info`](../helius/interaction.md#cyhole.helius.Helius._post_get_account_info) | `0.4.1` | - |
+| getBalance | `POST` | [`post_get_balance`](../helius/interaction.md#cyhole.helius.Helius._post_get_balance) | `0.4.1` | - |
+| getTokenAccountsByOwner | `POST` | [`post_get_token_accounts_by_owner`](../helius/interaction.md#cyhole.helius.Helius._post_get_token_accounts_by_owner) | `0.4.1` | - |
 | getTransactionsByAddress | `GET` | [`get_transactions_by_address`](../helius/interaction.md#cyhole.helius.Helius._get_transactions_by_address) | `0.3.1` | - |
 | getTransactions | `POST` | [`post_get_transactions`](../helius/interaction.md#cyhole.helius.Helius._post_get_transactions) | `0.3.1` | - |
 | parsedEventsTransactions | `POST` | [`post_parsed_events_transactions`](../helius/interaction.md#cyhole.helius.Helius._post_parsed_events_transactions) | `0.4.1` | - |
