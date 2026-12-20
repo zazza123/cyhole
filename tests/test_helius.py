@@ -21,6 +21,7 @@ from cyhole.helius.schema import (
     PostGetTransactionBody,
     PostGetAccountInfoBody,
     AccountDataSlice,
+    PostGetBalanceBody,
     GetTransactionsByAddressQuery,
     PostParsedEventsRange,
     PostParsedEventsTransactionHistoryBody,
@@ -42,6 +43,7 @@ from cyhole.helius.schema import (
     PostGetTransactionResponse,
     PostGetAccountInfoResponse,
     PostGetMultipleAccountsResponse,
+    PostGetBalanceResponse,
     GetTransactionsByAddressResponse,
     PostGetTransactionsResponse,
     PostParsedEventsTransactionsResponse,
@@ -1104,6 +1106,95 @@ class TestHelius:
         with pytest.raises(TypeError):
             self.helius.client.post_get_account_info({TEST_POOL_ADDRESS, TEST_ACCOUNT_ADDRESS})  # type: ignore[call-overload]
         api.assert_not_called()
+
+    # ─── getBalance ───────────────────────────────────────────────────────────
+
+    def test_post_get_balance_sync(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getBalance" — synchronous logic.
+
+        Mock Response File: postGetBalance_default.json
+        """
+        mock_file_name = "postGetBalance_default"
+        if config.mock_response or config.helius.mock_response:
+            mock_response = self.mocker.load_mock_response(mock_file_name, PostGetBalanceResponse)
+            mocker.patch("cyhole.core.client.APIClient.api", return_value = mock_response)
+
+        response = self.helius.client.post_get_balance(TEST_ACCOUNT_WALLET)
+        assert isinstance(response, PostGetBalanceResponse)
+        assert isinstance(response.result.value, int)
+        assert response.result.value >= 0
+        assert response.result.context.slot > 0
+
+        if config.mock_file_overwrite and not config.helius.mock_response:
+            self.mocker.store_mock_model(mock_file_name, response)
+
+    @pytest.mark.asyncio
+    async def test_post_get_balance_async(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getBalance" — asynchronous logic.
+
+        Mock Response File: postGetBalance_default.json
+        """
+        mock_file_name = "postGetBalance_default"
+        if config.mock_response or config.helius.mock_response:
+            mock_response = self.mocker.load_mock_response(mock_file_name, PostGetBalanceResponse)
+            mocker.patch("cyhole.core.client.AsyncAPIClient.api", return_value = mock_response)
+
+        body = PostGetBalanceBody(commitment = HeliusCommitment.CONFIRMED.value)
+        async with self.helius.async_client as client:
+            response = await client.post_get_balance(TEST_ACCOUNT_WALLET, body)
+        assert isinstance(response, PostGetBalanceResponse)
+        assert isinstance(response.result.value, int)
+        assert response.result.context.slot > 0
+
+    def test_post_get_balance_request(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getBalance" — request sent to the API.
+
+        Checks the URL and the JSON-RPC body, with and without the optional config object,
+        and that the config is sent with the API's camelCase names.
+
+        Mock Response File: postGetBalance_default.json
+        """
+        mock_response = self.mocker.load_mock_response("postGetBalance_default", PostGetBalanceResponse)
+        api = mocker.patch("cyhole.core.client.APIClient.api", return_value = mock_response)
+
+        response = self.helius.client.post_get_balance(TEST_ACCOUNT_WALLET)
+        args, kwargs = api.call_args
+        assert args[0] == "POST"
+        assert args[1] == self.helius.url_api
+        assert kwargs["json"] == {"jsonrpc": "2.0", "id": "cyhole", "method": "getBalance", "params": [TEST_ACCOUNT_WALLET]}
+        assert response.result.value == 2039280512
+
+        body = PostGetBalanceBody(commitment = HeliusCommitment.CONFIRMED.value, min_context_slot = 458089000)
+        self.helius.client.post_get_balance(TEST_ACCOUNT_WALLET, body)
+        _, kwargs = api.call_args
+        assert kwargs["json"]["params"] == [TEST_ACCOUNT_WALLET, {"commitment": "confirmed", "minContextSlot": 458089000}]
+
+    def test_post_get_balance_rpc_error(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getBalance" — a JSON-RPC error answer raises
+        `HeliusRPCError`, not a `ValidationError` or a zero balance.
+        """
+        mocker.patch("cyhole.core.client.APIClient.api", return_value = self._rpc_error_mock(code = -32602, message = "Invalid param: Invalid"))
+
+        with pytest.raises(HeliusRPCError) as error:
+            self.helius.client.post_get_balance("not-a-pubkey")
+        assert error.value.code == -32602
+        assert error.value.message == "Invalid param: Invalid"
+
+    @pytest.mark.asyncio
+    async def test_post_get_balance_rpc_error_async(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getBalance" — asynchronous logic raises
+        `HeliusRPCError` on a JSON-RPC error answer.
+        """
+        mocker.patch("cyhole.core.client.AsyncAPIClient.api", return_value = self._rpc_error_mock(code = -32602, message = "Invalid param: Invalid"))
+
+        with pytest.raises(HeliusRPCError):
+            async with self.helius.async_client as client:
+                await client.post_get_balance("not-a-pubkey")
 
     # ─── getTransactionsByAddress ─────────────────────────────────────────────
 

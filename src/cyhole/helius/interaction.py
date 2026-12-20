@@ -19,6 +19,7 @@ from ..helius.schema import (
     PostGetSignaturesForAddressBody,
     PostGetTransactionBody,
     PostGetAccountInfoBody,
+    PostGetBalanceBody,
     GetTransactionsByAddressQuery,
     PostParsedEventsTransactionHistoryBody,
     PostGetAssetResponse,
@@ -39,6 +40,7 @@ from ..helius.schema import (
     PostGetTransactionResponse,
     PostGetAccountInfoResponse,
     PostGetMultipleAccountsResponse,
+    PostGetBalanceResponse,
     GetTransactionsByAddressResponse,
     PostGetTransactionsResponse,
     PostParsedEventsTransactionsResponse,
@@ -804,6 +806,52 @@ class Helius(Interaction):
             params.append(body.model_dump(by_alias = True, exclude_none = True))
         rpc_body = {"jsonrpc": "2.0", "id": "cyhole", "method": method, "params": params}
         return self.api_return_model(sync, RequestType.POST.value, self.url_api, response_model, json = rpc_body)
+
+    # ─── getBalance ───────────────────────────────────────────────────────────
+
+    @overload
+    def _post_get_balance(self, sync: Literal[True], address: str, body: PostGetBalanceBody | None = None) -> PostGetBalanceResponse: ...
+    @overload
+    def _post_get_balance(self, sync: Literal[False], address: str, body: PostGetBalanceBody | None = None) -> Coroutine[None, None, PostGetBalanceResponse]: ...
+    def _post_get_balance(self, sync: bool, address: str, body: PostGetBalanceBody | None = None) -> PostGetBalanceResponse | Coroutine[None, None, PostGetBalanceResponse]:
+        """
+        This function refers to the **getBalance** standard Solana RPC method, served by
+        the Helius RPC endpoint.
+
+        Returns the SOL balance of an account, in lamports (1 SOL = 10^9 lamports), with
+        the slot it was read at. It is the cheapest way to check a wallet's SOL: it reads
+        the balance only, without the account's owner or data, which
+        [`_post_get_account_info`][cyhole.helius.interaction.Helius._post_get_account_info]
+        also returns.
+
+        It is a standard RPC call billed **1 credit** per request and available on every
+        plan, Free included. An account that does not exist (never funded, or closed) is
+        not an error: its balance is `0`, so a missing account cannot be told from an
+        empty one with this method.
+
+        Parameters:
+            sync: if `True` run synchronously, else return a coroutine.
+            address: base58-encoded address of the account to read (a wallet, a token
+                account, a program account).
+            body: optional configuration object — see
+                [`PostGetBalanceBody`][cyhole.helius.schema.PostGetBalanceBody].
+                All fields are optional. Use it to set the commitment
+                ([`HeliusCommitment`][cyhole.helius.param.HeliusCommitment]) and
+                `min_context_slot`.
+
+        Returns:
+            PostGetBalanceResponse: the balance wrapped in a JSON-RPC 2.0 envelope:
+                `response.result.value` is the balance in lamports, as an `int`, and
+                `response.result.context.slot` the slot it was read at.
+
+        Raises:
+            HeliusRPCError: the RPC answered with a JSON-RPC `error` instead of a `result`.
+        """
+        params: list = [address]
+        if body is not None:
+            params.append(body.model_dump(by_alias = True, exclude_none = True))
+        rpc_body = {"jsonrpc": "2.0", "id": "cyhole", "method": "getBalance", "params": params}
+        return self.api_return_model(sync, RequestType.POST.value, self.url_api, PostGetBalanceResponse, json = rpc_body)
 
     # ─── getTransactionsByAddress ─────────────────────────────────────────────
 

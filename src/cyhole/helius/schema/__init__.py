@@ -80,6 +80,9 @@ from .rpc import (
     PostGetAccountInfoResponse,
     MultipleAccountsResult,
     PostGetMultipleAccountsResponse,
+    PostGetBalanceBody,
+    BalanceResult,
+    PostGetBalanceResponse,
 )
 from .enhanced import (
     GetTransactionsByAddressQuery,
@@ -205,6 +208,9 @@ __all__ = [
     "PostGetAccountInfoResponse",
     "MultipleAccountsResult",
     "PostGetMultipleAccountsResponse",
+    "PostGetBalanceBody",
+    "BalanceResult",
+    "PostGetBalanceResponse",
     # enhanced
     "GetTransactionsByAddressQuery",
     "EnhancedTransactionNativeTransfer",
