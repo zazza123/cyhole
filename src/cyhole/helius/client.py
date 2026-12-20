@@ -17,6 +17,7 @@ from ..helius.schema import (
     PostGetTransactionBody,
     PostGetAccountInfoBody,
     PostGetBalanceBody,
+    PostGetTokenAccountsByOwnerBody,
     GetTransactionsByAddressQuery,
     PostParsedEventsTransactionHistoryBody,
     PostGetAssetResponse,
@@ -38,6 +39,7 @@ from ..helius.schema import (
     PostGetAccountInfoResponse,
     PostGetMultipleAccountsResponse,
     PostGetBalanceResponse,
+    PostGetTokenAccountsByOwnerResponse,
     GetTransactionsByAddressResponse,
     PostGetTransactionsResponse,
     PostParsedEventsTransactionsResponse,
@@ -186,6 +188,13 @@ class HeliusClient(APIClient):
         All the API endpoint details are available on [`Helius._post_get_balance`][cyhole.helius.interaction.Helius._post_get_balance].
         """
         return self._interaction._post_get_balance(True, address, body)
+
+    def post_get_token_accounts_by_owner(self, owner: str, body: PostGetTokenAccountsByOwnerBody) -> PostGetTokenAccountsByOwnerResponse:
+        """
+        Call the Helius POST **[getTokenAccountsByOwner](https://www.helius.dev/docs/api-reference/rpc/http/gettokenaccountsbyowner)** RPC API endpoint for synchronous logic.
+        All the API endpoint details are available on [`Helius._post_get_token_accounts_by_owner`][cyhole.helius.interaction.Helius._post_get_token_accounts_by_owner].
+        """
+        return self._interaction._post_get_token_accounts_by_owner(True, owner, body)
 
     def get_transactions_by_address(self, address: str, query: GetTransactionsByAddressQuery | None = None) -> GetTransactionsByAddressResponse:
         """
@@ -354,6 +363,13 @@ class HeliusAsyncClient(AsyncAPIClient):
         All the API endpoint details are available on [`Helius._post_get_balance`][cyhole.helius.interaction.Helius._post_get_balance].
         """
         return await self._interaction._post_get_balance(False, address, body)
+
+    async def post_get_token_accounts_by_owner(self, owner: str, body: PostGetTokenAccountsByOwnerBody) -> PostGetTokenAccountsByOwnerResponse:
+        """
+        Call the Helius POST **[getTokenAccountsByOwner](https://www.helius.dev/docs/api-reference/rpc/http/gettokenaccountsbyowner)** RPC API endpoint for asynchronous logic.
+        All the API endpoint details are available on [`Helius._post_get_token_accounts_by_owner`][cyhole.helius.interaction.Helius._post_get_token_accounts_by_owner].
+        """
+        return await self._interaction._post_get_token_accounts_by_owner(False, owner, body)
 
     async def get_transactions_by_address(self, address: str, query: GetTransactionsByAddressQuery | None = None) -> GetTransactionsByAddressResponse:
         """

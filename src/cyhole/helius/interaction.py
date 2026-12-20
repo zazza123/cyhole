@@ -20,6 +20,7 @@ from ..helius.schema import (
     PostGetTransactionBody,
     PostGetAccountInfoBody,
     PostGetBalanceBody,
+    PostGetTokenAccountsByOwnerBody,
     GetTransactionsByAddressQuery,
     PostParsedEventsTransactionHistoryBody,
     PostGetAssetResponse,
@@ -41,6 +42,7 @@ from ..helius.schema import (
     PostGetAccountInfoResponse,
     PostGetMultipleAccountsResponse,
     PostGetBalanceResponse,
+    PostGetTokenAccountsByOwnerResponse,
     GetTransactionsByAddressResponse,
     PostGetTransactionsResponse,
     PostParsedEventsTransactionsResponse,
@@ -852,6 +854,66 @@ class Helius(Interaction):
             params.append(body.model_dump(by_alias = True, exclude_none = True))
         rpc_body = {"jsonrpc": "2.0", "id": "cyhole", "method": "getBalance", "params": params}
         return self.api_return_model(sync, RequestType.POST.value, self.url_api, PostGetBalanceResponse, json = rpc_body)
+
+    # ─── getTokenAccountsByOwner ──────────────────────────────────────────────
+
+    @overload
+    def _post_get_token_accounts_by_owner(self, sync: Literal[True], owner: str, body: PostGetTokenAccountsByOwnerBody) -> PostGetTokenAccountsByOwnerResponse: ...
+    @overload
+    def _post_get_token_accounts_by_owner(self, sync: Literal[False], owner: str, body: PostGetTokenAccountsByOwnerBody) -> Coroutine[None, None, PostGetTokenAccountsByOwnerResponse]: ...
+    def _post_get_token_accounts_by_owner(self, sync: bool, owner: str, body: PostGetTokenAccountsByOwnerBody) -> PostGetTokenAccountsByOwnerResponse | Coroutine[None, None, PostGetTokenAccountsByOwnerResponse]:
+        """
+        This function refers to the **getTokenAccountsByOwner** standard Solana RPC
+        method, served by the Helius RPC endpoint.
+
+        Returns every SPL token account a wallet owns for one token program or one mint,
+        **empty accounts included**, read at the slot reported in the answer's context.
+        With the `"jsonParsed"` encoding (the body's default) each account comes decoded:
+        its address, the token program that owns it, the mint, the raw amount as an
+        `int`, the decimals, the state (initialized or frozen) and the lamports of its
+        rent deposit. It is the way to find a wallet's balances and the empty accounts
+        it can close to recover their rent, and it tells which program each account
+        belongs to, which a close instruction must be sent to.
+
+        It is a standard RPC call billed **1 credit** per request and available on every
+        plan, Free included. A filter is required and only one is accepted: a
+        `program_id` lists every account of that program, a `mint` the accounts of that
+        token only. A wallet can hold accounts of both the Token and the Token-2022
+        programs ([`HeliusTokenProgram`][cyhole.helius.param.HeliusTokenProgram]), so
+        listing all of them takes one call per program. Unlike the DAS
+        [`_post_get_token_accounts`][cyhole.helius.interaction.Helius._post_get_token_accounts],
+        the answer is not paginated and carries the owning program and the decimals.
+
+        Parameters:
+            sync: if `True` run synchronously, else return a coroutine.
+            owner: base58-encoded address of the wallet that owns the token accounts.
+            body: filter and configuration — see
+                [`PostGetTokenAccountsByOwnerBody`][cyhole.helius.schema.PostGetTokenAccountsByOwnerBody].
+                Set exactly one of `mint` and `program_id`. The other fields are
+                optional: the encoding
+                ([`HeliusAccountEncoding`][cyhole.helius.param.HeliusAccountEncoding],
+                `"jsonParsed"` by default), the commitment
+                ([`HeliusCommitment`][cyhole.helius.param.HeliusCommitment]), a
+                `data_slice`, `min_context_slot` and `changed_since_slot`.
+
+        Returns:
+            PostGetTokenAccountsByOwnerResponse: the accounts wrapped in a JSON-RPC 2.0
+                envelope: `response.result.value` is a list of
+                [`OwnedTokenAccount`][cyhole.helius.schema.OwnedTokenAccount], empty when
+                the wallet has no matching account, and `response.result.context.slot`
+                the slot read at. With `"jsonParsed"`, `account.data.parsed.info` holds
+                the decoded fields.
+
+        Raises:
+            HeliusRPCError: the RPC answered with a JSON-RPC `error` instead of a `result`.
+        """
+        config = body.model_dump(by_alias = True, exclude_none = True)
+        account_filter = {key: config.pop(key) for key in ("mint", "programId") if key in config}
+        params: list = [owner, account_filter]
+        if config:
+            params.append(config)
+        rpc_body = {"jsonrpc": "2.0", "id": "cyhole", "method": "getTokenAccountsByOwner", "params": params}
+        return self.api_return_model(sync, RequestType.POST.value, self.url_api, PostGetTokenAccountsByOwnerResponse, json = rpc_body)
 
     # ─── getTransactionsByAddress ─────────────────────────────────────────────
 

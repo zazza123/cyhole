@@ -1,0 +1,94 @@
+{
+    "jsonrpc": "2.0",
+    "result": {
+        "context": {
+            "slot": 458089432,
+            "apiVersion": "4.3.0-alpha.2"
+        },
+        "value": [
+            {
+                "pubkey": "5rknUZ4H4CXrUDjZL4t2E1BrcQsND9cKQ8GiSbJgdwhJ",
+                "account": {
+                    "lamports": 2157600,
+                    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+                    "data": {
+                        "program": "spl-token-2022",
+                        "parsed": {
+                            "info": {
+                                "isNative": false,
+                                "mint": "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo",
+                                "owner": "6iuhuVyE7PMTLraNud7FH64byeNgdxJm1NfJNVPd1dyS",
+                                "state": "initialized",
+                                "tokenAmount": {
+                                    "amount": "123456789012345678",
+                                    "decimals": 6,
+                                    "uiAmount": 123456789012.34567,
+                                    "uiAmountString": "123456789012.345678"
+                                },
+                                "delegate": "CXx6LFDou4B4ArTYkE5G8i9npstQQBomvuAsYv76zm6K",
+                                "delegatedAmount": {
+                                    "amount": "1000000",
+                                    "decimals": 6,
+                                    "uiAmount": 1.0,
+                                    "uiAmountString": "1"
+                                },
+                                "extensions": [
+                                    {
+                                        "extension": "immutableOwner"
+                                    },
+                                    {
+                                        "extension": "transferFeeAmount",
+                                        "state": {
+                                            "withheldAmount": 0
+                                        }
+                                    }
+                                ]
+                            },
+                            "type": "account"
+                        },
+                        "space": 182
+                    },
+                    "executable": false,
+                    "rentEpoch": 18446744073709551615,
+                    "space": 182
+                }
+            },
+            {
+                "pubkey": "5iWPNm8GMSN7MuUMTWxpAEMKyZm5otxDm26TxbL3MWmc",
+                "account": {
+                    "lamports": 2074080,
+                    "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+                    "data": {
+                        "program": "spl-token-2022",
+                        "parsed": {
+                            "info": {
+                                "isNative": false,
+                                "mint": "FRZNmint1111111111111111111111111111111111",
+                                "owner": "6iuhuVyE7PMTLraNud7FH64byeNgdxJm1NfJNVPd1dyS",
+                                "state": "frozen",
+                                "tokenAmount": {
+                                    "amount": "0",
+                                    "decimals": 9,
+                                    "uiAmount": 0.0,
+                                    "uiAmountString": "0"
+                                },
+                                "closeAuthority": "6iuhuVyE7PMTLraNud7FH64byeNgdxJm1NfJNVPd1dyS",
+                                "extensions": [
+                                    {
+                                        "extension": "immutableOwner"
+                                    }
+                                ]
+                            },
+                            "type": "account"
+                        },
+                        "space": 170
+                    },
+                    "executable": false,
+                    "rentEpoch": 18446744073709551615,
+                    "space": 170
+                }
+            }
+        ]
+    },
+    "id": "cyhole"
+}
