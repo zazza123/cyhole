@@ -78,12 +78,14 @@ class HeliusSolMode(CyholeParam):
 class HeliusCommitment(CyholeParam):
     """
     Commitment level for the `getTransfersByAddress`, `getSignaturesForAddress`,
-    `getTransaction`, `getAccountInfo` and `getMultipleAccounts` RPC endpoints.
+    `getTransaction`, `getAccountInfo`, `getMultipleAccounts` and `getBalance` RPC
+    endpoints.
 
     Pass the `.value` to [`PostGetTransfersByAddressBody`][cyhole.helius.schema.PostGetTransfersByAddressBody],
     [`PostGetSignaturesForAddressBody`][cyhole.helius.schema.PostGetSignaturesForAddressBody],
-    [`PostGetTransactionBody`][cyhole.helius.schema.PostGetTransactionBody]
-    or [`PostGetAccountInfoBody`][cyhole.helius.schema.PostGetAccountInfoBody]
+    [`PostGetTransactionBody`][cyhole.helius.schema.PostGetTransactionBody],
+    [`PostGetAccountInfoBody`][cyhole.helius.schema.PostGetAccountInfoBody]
+    or [`PostGetBalanceBody`][cyhole.helius.schema.PostGetBalanceBody]
     as the `commitment` parameter.
     """
     FINALIZED = "finalized"

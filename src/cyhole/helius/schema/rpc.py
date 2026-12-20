@@ -1,4 +1,4 @@
-"""Schemas for the Helius RPC methods: getTransactionsForAddress, getSignaturesForAddress, getTransaction, getAccountInfo and getMultipleAccounts."""
+"""Schemas for the Helius RPC methods: getTransactionsForAddress, getSignaturesForAddress, getTransaction, getAccountInfo, getMultipleAccounts and getBalance."""
 
 from typing import Any
 
@@ -534,3 +534,58 @@ class PostGetMultipleAccountsResponse(BaseModel):
     jsonrpc: str
     id: str | int
     result: MultipleAccountsResult
+
+
+# ─── getBalance schemas ────────────────────────────────────────────────────────
+
+class PostGetBalanceBody(BaseModel):
+    """
+    Request body (the `config` object) for the standard Solana `getBalance` RPC method.
+
+    The queried address is passed as the first positional parameter of the JSON-RPC
+    call and is therefore handled separately by the
+    [`Helius._post_get_balance`][cyhole.helius.interaction.Helius._post_get_balance]
+    method; every field of this body model is optional.
+
+    Attributes:
+        commitment: data commitment level. Accepts the values of
+            [`HeliusCommitment`][cyhole.helius.param.HeliusCommitment]. API default:
+            `"finalized"`.
+        min_context_slot: minimum slot the request can be evaluated at. `None` if not used.
+    """
+    model_config = ConfigDict(populate_by_name = True)
+
+    commitment: str | None = None
+    min_context_slot: int | None = Field(default = None, alias = "minContextSlot")
+
+
+class BalanceResult(BaseModel):
+    """
+    Result of the `getBalance` RPC method.
+
+    Attributes:
+        context: slot the balance was read at — see
+            [`RpcResponseContext`][cyhole.helius.schema.RpcResponseContext].
+        value: balance of the account in lamports (1 SOL = 10^9 lamports). `0` for an
+            account that does not exist (never funded, or closed): the RPC does not
+            tell a missing account from an empty one.
+    """
+    context: RpcResponseContext
+    value: int
+
+
+class PostGetBalanceResponse(BaseModel):
+    """
+    JSON-RPC 2.0 response for the `getBalance` RPC method.
+
+    Attributes:
+        jsonrpc: JSON-RPC protocol version (`"2.0"`).
+        id: identifier of the request this response answers.
+        result: context and balance — see
+            [`BalanceResult`][cyhole.helius.schema.BalanceResult]. The field is
+            required: a JSON-RPC error answer, which carries no `result`, fails
+            validation instead of reading as a zero balance.
+    """
+    jsonrpc: str
+    id: str | int
+    result: BalanceResult
