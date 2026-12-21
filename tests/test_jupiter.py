@@ -269,6 +269,59 @@ class TestJupiter:
 
         assert response.router == "some-new-router"
 
+    def test_get_swap_order_taker(self) -> None:
+        """
+            Unit Test used to check a "Swap - Order" answer with a taker: the
+            transaction comes with its version, its expiry and who pays each fee.
+
+            Mock File: get_swap_order_taker.json (a real answer for a public wallet)
+        """
+        answer = json.loads((_SWAP_ORDER_MOCK.parent / "get_swap_order_taker.json").read_text())
+
+        response = GetSwapOrderResponse.model_validate(answer)
+
+        assert response.transaction
+        assert response.transaction_version == 0
+        assert response.last_valid_block_height is not None
+        assert response.signature_fee_payer == response.taker
+        assert response.error_code is None and response.error is None
+
+    def test_get_swap_order_insufficient_funds(self) -> None:
+        """
+            Unit Test used to check a "Swap - Order" answer whose taker cannot pay:
+            an empty transaction with the error code and its message.
+
+            Mock File: get_swap_order_insufficient_funds.json
+        """
+        answer = json.loads((_SWAP_ORDER_MOCK.parent / "get_swap_order_insufficient_funds.json").read_text())
+
+        response = GetSwapOrderResponse.model_validate(answer)
+
+        assert response.transaction == ""
+        assert response.transaction_version is None
+        assert response.error_code == 1
+        assert response.error == response.error_message == "Insufficient funds"
+
+    def test_get_swap_order_params_transaction_version(self) -> None:
+        """
+            Unit Test used to check that the highest transaction version is sent
+            as a string, `0` included, and not sent when not set.
+        """
+        params = GetSwapOrderParams(
+            input_token = WSOL.address,
+            output_token = USDC.address,
+            amount = 10_000_000,
+            max_supported_transaction_version = 0,
+            exclude_routers = [JupiterRouter.JUPITERZ, JupiterRouter.DFLOW, JupiterRouter.OKX],
+        )
+        sent = params.model_dump(by_alias = True, exclude_defaults = True)
+        assert sent["maxSupportedTransactionVersion"] == "0"
+        assert sent["excludeRouters"] == "jupiterz,dflow,okx"
+
+        default = GetSwapOrderParams(input_token = WSOL.address, output_token = USDC.address, amount = 1)
+        # None, as every other unset serialized field: requests leaves it out of the query.
+        assert default.model_dump(by_alias = True, exclude_defaults = True).get("maxSupportedTransactionVersion") is None
+
     def test_post_swap_execute_sync(self, mocker: MockerFixture) -> None:
         """
             Unit Test used to check the response schema of endpoint "Swap - Execute" for synchronous logic.
