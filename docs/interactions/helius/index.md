@@ -236,6 +236,31 @@ for program in HeliusTokenProgram:
               info.token_amount.decimals, item.account.lamports, "closable" if closable else "")
 ```
 
+### Simulate a Transaction Before Sending It
+
+The standard Solana RPC method `simulateTransaction` costs 1 credit on every plan. It runs a
+transaction against the chain as it is now and sends nothing: an unsigned transaction can be
+simulated, since signatures are not verified unless `sig_verify` is set. Without a body the
+transaction is read as base64, the encoding wallets and aggregators such as Jupiter hand out.
+A transaction that would fail is an answer, not an error: `err` says why. On Agave 2.2 nodes and
+later the answer has the fee and the balances before and after, in lamports and in each token,
+in the order of the account keys followed by the accounts loaded from lookup tables.
+
+```python
+from cyhole.helius import Helius
+from cyhole.helius.schema import PostSimulateTransactionBody
+
+helius = Helius(api_key="your-api-key")
+
+body = PostSimulateTransactionBody(encoding="base64", replace_recent_blockhash=True)
+value = helius.client.post_simulate_transaction("Base64TransactionHere", body).result.value
+if value.err is None:
+    # index 0 is the fee payer
+    print("would pay", value.fee, "lamports; SOL change", value.post_balances[0] - value.pre_balances[0])
+else:
+    print("would fail:", value.err, value.logs[-1] if value.logs else "")
+```
+
 ### Follow an Address in Real Time
 
 Receive every transaction that mentions an address as soon as it is confirmed, without polling
@@ -332,6 +357,7 @@ The documentation follows the library's structure by providing all the technical
 | getAccountInfo / getMultipleAccounts | `POST` | [`post_get_account_info`](../helius/interaction.md#cyhole.helius.Helius._post_get_account_info) | `0.4.1` | - |
 | getBalance | `POST` | [`post_get_balance`](../helius/interaction.md#cyhole.helius.Helius._post_get_balance) | `0.4.1` | - |
 | getTokenAccountsByOwner | `POST` | [`post_get_token_accounts_by_owner`](../helius/interaction.md#cyhole.helius.Helius._post_get_token_accounts_by_owner) | `0.4.1` | - |
+| simulateTransaction | `POST` | [`post_simulate_transaction`](../helius/interaction.md#cyhole.helius.Helius._post_simulate_transaction) | `0.4.1` | - |
 | getTransactionsByAddress | `GET` | [`get_transactions_by_address`](../helius/interaction.md#cyhole.helius.Helius._get_transactions_by_address) | `0.3.1` | - |
 | getTransactions | `POST` | [`post_get_transactions`](../helius/interaction.md#cyhole.helius.Helius._post_get_transactions) | `0.3.1` | - |
 | parsedEventsTransactions | `POST` | [`post_parsed_events_transactions`](../helius/interaction.md#cyhole.helius.Helius._post_parsed_events_transactions) | `0.4.1` | - |
