@@ -92,6 +92,11 @@ from .rpc import (
     OwnedTokenAccount,
     TokenAccountsByOwnerResult,
     PostGetTokenAccountsByOwnerResponse,
+    SimulateTransactionAccounts,
+    PostSimulateTransactionBody,
+    SimulatedTransaction,
+    SimulateTransactionResult,
+    PostSimulateTransactionResponse,
 )
 from .enhanced import (
     GetTransactionsByAddressQuery,
@@ -229,6 +234,11 @@ __all__ = [
     "OwnedTokenAccount",
     "TokenAccountsByOwnerResult",
     "PostGetTokenAccountsByOwnerResponse",
+    "SimulateTransactionAccounts",
+    "PostSimulateTransactionBody",
+    "SimulatedTransaction",
+    "SimulateTransactionResult",
+    "PostSimulateTransactionResponse",
     # enhanced
     "GetTransactionsByAddressQuery",
     "EnhancedTransactionNativeTransfer",
