@@ -132,7 +132,7 @@ class GetQuoteRoutePlan(BaseModel):
     swap_info: GetQuoteSwapInfo = Field(alias = "swapInfo")
     """Information about the swap."""
 
-    percent: int | None = None
+    percent: float | None = None
     """Percentage of the swap."""
 
 # classes used on GET "Swap v2 - Order" endpoint
@@ -251,7 +251,7 @@ class GetSwapOrderRoutePlan(BaseModel):
     swap_info: GetSwapOrderSwapInfo = Field(alias = "swapInfo")
     """Swap details for this step."""
 
-    percent: int | None = None
+    percent: float | None = None
     """Percentage of the total swap routed through this step."""
 
     bps: int | None = None
@@ -573,7 +573,7 @@ class GetSwapBuildRoutePlan(BaseModel):
     swap_info: GetSwapBuildSwapInfo = Field(alias = "swapInfo")
     """Swap details for this step."""
 
-    percent: int | None = None
+    percent: float | None = None
     """Percentage of the total swap routed through this step."""
 
     bps: int | None = None
