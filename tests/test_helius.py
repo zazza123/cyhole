@@ -23,6 +23,8 @@ from cyhole.helius.schema import (
     AccountDataSlice,
     PostGetBalanceBody,
     PostGetTokenAccountsByOwnerBody,
+    PostSimulateTransactionBody,
+    SimulateTransactionAccounts,
     ParsedTokenAccountData,
     GetTransactionsByAddressQuery,
     PostParsedEventsRange,
@@ -47,6 +49,7 @@ from cyhole.helius.schema import (
     PostGetMultipleAccountsResponse,
     PostGetBalanceResponse,
     PostGetTokenAccountsByOwnerResponse,
+    PostSimulateTransactionResponse,
     GetTransactionsByAddressResponse,
     PostGetTransactionsResponse,
     PostParsedEventsTransactionsResponse,
@@ -1701,4 +1704,140 @@ class TestHelius:
             "slot": {"gte": 402752376},
             "time": {"gt": 1_700_000_000, "lte": 1_800_000_000},
         }
+
+    # ─── simulateTransaction ──────────────────────────────────────────────────
+
+    # The swap the mocks simulate: 0.01 SOL to USDC, ordered from Jupiter Swap v2
+    # for a public wallet and simulated unsigned on mainnet.
+    SIMULATED_TAKER = "9NvVN1N5SUuTnawx59zEDDUB8mdmBihWwGPCZ1cQur7r"
+    SIMULATED_TRANSACTION = "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+
+    def test_post_simulate_transaction_sync(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "simulateTransaction" — synchronous logic, a swap that
+        would succeed: no error, the fee, the balances before and after in the order of
+        the account keys and the lookup-table accounts, and the accounts asked for.
+
+        Mock Response File: postSimulateTransaction_default.json
+        """
+        mock_file_name = "postSimulateTransaction_default"
+        if config.mock_response or config.helius.mock_response:
+            mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock(mock_file_name))
+
+        body = PostSimulateTransactionBody(
+            encoding = "base64",
+            replace_recent_blockhash = True,
+            commitment = HeliusCommitment.CONFIRMED.value,
+            accounts = SimulateTransactionAccounts(addresses = [self.SIMULATED_TAKER], encoding = "jsonParsed"),
+        )
+        response = self.helius.client.post_simulate_transaction(self.SIMULATED_TRANSACTION, body)
+        assert isinstance(response, PostSimulateTransactionResponse)
+        assert response.result.context.slot > 0
+        value = response.result.value
+        assert value.err is None
+        assert value.fee == 11486
+        assert value.units_consumed == 80993
+        assert value.pre_balances is not None and value.post_balances is not None
+        assert value.loaded_addresses is not None
+        loaded = len(value.loaded_addresses["writable"]) + len(value.loaded_addresses["readonly"])
+        assert len(value.pre_balances) == len(value.post_balances) > loaded
+        assert value.pre_balances[0] - value.post_balances[0] == 9257011
+        assert value.post_token_balances is not None
+        usdc = [b for b in value.post_token_balances if b["owner"] == self.SIMULATED_TAKER]
+        assert usdc[0]["uiTokenAmount"]["amount"] == "1226940665"
+        assert value.replacement_blockhash is not None
+        assert value.replacement_blockhash["lastValidBlockHeight"] > 0
+        assert value.accounts is not None
+        assert value.accounts[0] is not None and value.accounts[0].lamports == value.post_balances[0]
+        assert value.accounts[2] is None
+
+    @pytest.mark.asyncio
+    async def test_post_simulate_transaction_async(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "simulateTransaction" — asynchronous logic, a swap that
+        would fail: the error is the answer's `err`, not an exception, with the logs.
+
+        Mock Response File: postSimulateTransaction_failed.json
+        """
+        mocker.patch("cyhole.core.client.AsyncAPIClient.api", return_value = self._raw_mock("postSimulateTransaction_failed"))
+
+        async with self.helius.async_client as client:
+            response = await client.post_simulate_transaction(self.SIMULATED_TRANSACTION)
+        value = response.result.value
+        assert value.err == {"InstructionError": [4, {"Custom": 4}]}
+        assert value.logs is not None
+        assert value.logs[-1].endswith("failed: custom program error: 0x4")
+        assert value.accounts == [None, None, None]
+
+    def test_post_simulate_transaction_older_node(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "simulateTransaction" — a node older than Agave 2.2
+        answers without the fee and the balances: they read `None`.
+        """
+        mock_response = Response()
+        mock_response._content = json.dumps({
+            "jsonrpc": "2.0", "id": "cyhole",
+            "result": {"context": {"slot": 1}, "value": {"err": "InsufficientFundsForFee", "logs": [], "accounts": None, "unitsConsumed": 0}},
+        }).encode()
+        mock_response.status_code = 200
+        mock_response.encoding = "utf-8"
+        mocker.patch("cyhole.core.client.APIClient.api", return_value = mock_response)
+
+        value = self.helius.client.post_simulate_transaction(self.SIMULATED_TRANSACTION).result.value
+        assert value.err == "InsufficientFundsForFee"
+        assert value.fee is None and value.pre_balances is None and value.loaded_addresses is None
+
+    def test_post_simulate_transaction_request(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "simulateTransaction" — request sent to the API.
+
+        Without a body the transaction is read as base64; a body goes with the API's
+        camelCase names.
+        """
+        api = mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock("postSimulateTransaction_failed"))
+
+        self.helius.client.post_simulate_transaction(self.SIMULATED_TRANSACTION)
+        args, kwargs = api.call_args
+        assert args[0] == "POST"
+        assert args[1] == self.helius.url_api
+        assert kwargs["json"] == {
+            "jsonrpc": "2.0", "id": "cyhole", "method": "simulateTransaction",
+            "params": [self.SIMULATED_TRANSACTION, {"encoding": "base64"}],
+        }
+
+        body = PostSimulateTransactionBody(
+            encoding = "base64",
+            sig_verify = False,
+            replace_recent_blockhash = True,
+            commitment = HeliusCommitment.CONFIRMED.value,
+            min_context_slot = 484232000,
+            inner_instructions = True,
+            accounts = SimulateTransactionAccounts(addresses = [self.SIMULATED_TAKER], encoding = "jsonParsed"),
+        )
+        self.helius.client.post_simulate_transaction(self.SIMULATED_TRANSACTION, body)
+        _, kwargs = api.call_args
+        assert kwargs["json"]["params"][1] == {
+            "encoding": "base64", "sigVerify": False, "replaceRecentBlockhash": True, "commitment": "confirmed",
+            "minContextSlot": 484232000, "innerInstructions": True,
+            "accounts": {"addresses": [self.SIMULATED_TAKER], "encoding": "jsonParsed"},
+        }
+
+    def test_post_simulate_transaction_body_verify_or_replace(self) -> None:
+        """
+        Unit Test for the "simulateTransaction" body — the RPC refuses signature
+        verification together with a replaced blockhash.
+        """
+        with pytest.raises(ValidationError, match = "cannot both be set"):
+            PostSimulateTransactionBody(sig_verify = True, replace_recent_blockhash = True)
+
+    def test_post_simulate_transaction_rpc_error(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "simulateTransaction" — a transaction the node cannot
+        decode is a JSON-RPC error answer, and raises `HeliusRPCError`.
+        """
+        mocker.patch("cyhole.core.client.APIClient.api", return_value = self._rpc_error_mock(code = -32602, message = "invalid transaction: Transaction failed to sanitize accounts offsets correctly"))
+
+        with pytest.raises(HeliusRPCError) as error:
+            self.helius.client.post_simulate_transaction(self.SIMULATED_TRANSACTION)
+        assert error.value.code == -32602
 

@@ -21,6 +21,7 @@ from ..helius.schema import (
     PostGetAccountInfoBody,
     PostGetBalanceBody,
     PostGetTokenAccountsByOwnerBody,
+    PostSimulateTransactionBody,
     GetTransactionsByAddressQuery,
     PostParsedEventsTransactionHistoryBody,
     PostGetAssetResponse,
@@ -43,6 +44,7 @@ from ..helius.schema import (
     PostGetMultipleAccountsResponse,
     PostGetBalanceResponse,
     PostGetTokenAccountsByOwnerResponse,
+    PostSimulateTransactionResponse,
     GetTransactionsByAddressResponse,
     PostGetTransactionsResponse,
     PostParsedEventsTransactionsResponse,
@@ -914,6 +916,53 @@ class Helius(Interaction):
             params.append(config)
         rpc_body = {"jsonrpc": "2.0", "id": "cyhole", "method": "getTokenAccountsByOwner", "params": params}
         return self.api_return_model(sync, RequestType.POST.value, self.url_api, PostGetTokenAccountsByOwnerResponse, json = rpc_body)
+
+    # ─── simulateTransaction ──────────────────────────────────────────────────
+
+    @overload
+    def _post_simulate_transaction(self, sync: Literal[True], transaction: str, body: PostSimulateTransactionBody | None = None) -> PostSimulateTransactionResponse: ...
+    @overload
+    def _post_simulate_transaction(self, sync: Literal[False], transaction: str, body: PostSimulateTransactionBody | None = None) -> Coroutine[None, None, PostSimulateTransactionResponse]: ...
+    def _post_simulate_transaction(self, sync: bool, transaction: str, body: PostSimulateTransactionBody | None = None) -> PostSimulateTransactionResponse | Coroutine[None, None, PostSimulateTransactionResponse]:
+        """
+        This function refers to the **simulateTransaction** standard Solana RPC method,
+        served by the Helius RPC endpoint.
+
+        Runs a transaction against the current state of the chain without sending it,
+        and says what it would do: whether it would fail and why, its logs, the compute
+        units it would consume, the fee it would pay and, on Agave 2.2 nodes and later,
+        the SOL and token balances of its accounts before and after. Nothing is
+        broadcast and nothing changes on the chain: a simulated transaction does not
+        need to be signed when `sig_verify` is off, which is the RPC's default.
+
+        It is a standard RPC call billed **1 credit** per request and available on every
+        plan, Free included.
+
+        Parameters:
+            sync: if `True` run synchronously, else return a coroutine.
+            transaction: the transaction, serialized and encoded as the body's
+                `encoding` says.
+            body: optional configuration object — see
+                [`PostSimulateTransactionBody`][cyhole.helius.schema.PostSimulateTransactionBody].
+                Without one the transaction is read as base64, which is how wallets and
+                aggregators hand transactions over; the RPC's own default is base58.
+
+        Returns:
+            PostSimulateTransactionResponse: the simulation wrapped in a JSON-RPC 2.0
+                envelope: `response.result.value` is a
+                [`SimulatedTransaction`][cyhole.helius.schema.SimulatedTransaction], whose
+                `err` is `None` when the transaction would succeed, and
+                `response.result.context.slot` the slot it ran at.
+
+        Raises:
+            HeliusRPCError: the RPC answered with a JSON-RPC `error` instead of a `result`,
+                such as for a transaction it cannot decode.
+        """
+        if body is None:
+            body = PostSimulateTransactionBody(encoding = "base64")
+        params: list = [transaction, body.model_dump(by_alias = True, exclude_none = True)]
+        rpc_body = {"jsonrpc": "2.0", "id": "cyhole", "method": "simulateTransaction", "params": params}
+        return self.api_return_model(sync, RequestType.POST.value, self.url_api, PostSimulateTransactionResponse, json = rpc_body)
 
     # ─── getTransactionsByAddress ─────────────────────────────────────────────
 

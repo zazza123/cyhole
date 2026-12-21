@@ -1,4 +1,4 @@
-"""Schemas for the Helius RPC methods: getTransactionsForAddress, getSignaturesForAddress, getTransaction, getAccountInfo, getMultipleAccounts, getBalance and getTokenAccountsByOwner."""
+"""Schemas for the Helius RPC methods: getTransactionsForAddress, getSignaturesForAddress, getTransaction, getAccountInfo, getMultipleAccounts, getBalance, getTokenAccountsByOwner and simulateTransaction."""
 
 from typing import Any, Self
 
@@ -830,3 +830,153 @@ class PostGetTokenAccountsByOwnerResponse(BaseModel):
     jsonrpc: str
     id: str | int
     result: TokenAccountsByOwnerResult
+
+
+# ─── simulateTransaction schemas ───────────────────────────────────────────────
+
+class SimulateTransactionAccounts(BaseModel):
+    """
+    The `accounts` option of `simulateTransaction`: accounts whose state after the
+    simulation the node returns in `value.accounts`, in the same order.
+
+    Attributes:
+        addresses: base58-encoded addresses of the accounts to return.
+        encoding: encoding of the returned account data: `"base64"`, `"base64+zstd"`
+            or `"jsonParsed"`. API default: `"base64"`.
+    """
+    model_config = ConfigDict(populate_by_name = True)
+
+    addresses: list[str]
+    encoding: str | None = None
+
+
+class PostSimulateTransactionBody(BaseModel):
+    """
+    Request body (the `config` object) for the standard Solana `simulateTransaction`
+    RPC method.
+
+    The transaction is passed as the first positional parameter of the JSON-RPC call
+    and is therefore handled separately by the
+    [`Helius._post_simulate_transaction`][cyhole.helius.interaction.Helius._post_simulate_transaction]
+    method; every field of this body model is optional.
+
+    Attributes:
+        encoding: encoding of the transaction passed: `"base64"` or `"base58"`
+            (deprecated). API default: `"base58"`, so a base64 transaction needs
+            `"base64"` here; the method's default body sets it.
+        sig_verify: if `True`, the signatures are verified. Conflicts with
+            `replace_recent_blockhash`. API default: `False`.
+        replace_recent_blockhash: if `True`, the transaction's recent blockhash is
+            replaced with the most recent one, so a transaction whose blockhash has
+            expired can still be simulated. Conflicts with `sig_verify`. API default:
+            `False`.
+        commitment: commitment level of the bank the simulation runs on. Accepts the
+            values of [`HeliusCommitment`][cyhole.helius.param.HeliusCommitment].
+            API default: `"finalized"`.
+        min_context_slot: minimum slot the request can be evaluated at. `None` if not used.
+        inner_instructions: if `True`, the answer includes the inner instructions.
+            API default: `False`.
+        accounts: accounts to return after the simulation — see
+            [`SimulateTransactionAccounts`][cyhole.helius.schema.SimulateTransactionAccounts].
+    """
+    model_config = ConfigDict(populate_by_name = True)
+
+    encoding: str | None = None
+    sig_verify: bool | None = Field(default = None, alias = "sigVerify")
+    replace_recent_blockhash: bool | None = Field(default = None, alias = "replaceRecentBlockhash")
+    commitment: str | None = None
+    min_context_slot: int | None = Field(default = None, alias = "minContextSlot")
+    inner_instructions: bool | None = Field(default = None, alias = "innerInstructions")
+    accounts: SimulateTransactionAccounts | None = None
+
+    @model_validator(mode = "after")
+    def check_signatures_or_blockhash(self) -> Self:
+        if self.sig_verify and self.replace_recent_blockhash:
+            raise ValueError("sig_verify and replace_recent_blockhash cannot both be set: the RPC refuses it.")
+        return self
+
+
+class SimulatedTransaction(BaseModel):
+    """
+    What a simulated transaction would have done: the `value` of the
+    `simulateTransaction` answer.
+
+    Balances are in lamports and follow the order of the transaction's account keys,
+    the static ones first, then those loaded from address lookup tables (writable, then
+    read-only, as in `loaded_addresses`). Fields not modelled here are ignored. Nodes
+    older than Agave 2.2 do not return `fee`, the balances and `loaded_addresses`:
+    they read `None`.
+
+    Attributes:
+        err: why the transaction would fail, or `None` if it would succeed. Its shape
+            follows Solana's `TransactionError`: a string such as
+            `"InsufficientFundsForFee"` or an object such as
+            `{"InstructionError": [4, {"Custom": 1}]}`.
+        logs: program log lines. `None` when the transaction could not be run at all.
+        accounts: the state of the accounts asked for in the body's `accounts`, in the
+            same order; `None` for an account that would not exist. `None` when no
+            accounts were asked for, and every entry `None` when the simulation failed.
+        units_consumed: compute units the transaction would consume.
+        loaded_accounts_data_size: bytes of account data the transaction would load.
+        return_data: data returned by the last program that called `set_return_data`.
+        inner_instructions: the inner instructions, when asked for.
+        replacement_blockhash: the blockhash used, when `replace_recent_blockhash` was
+            set, as `{"blockhash": ..., "lastValidBlockHeight": ...}`.
+        fee: fee the transaction would pay, in lamports.
+        pre_balances: account balances before, in lamports.
+        post_balances: account balances after, in lamports.
+        pre_token_balances: token balances before, one object per token account touched
+            (`accountIndex`, `mint`, `owner`, `programId`, `uiTokenAmount`).
+        post_token_balances: token balances after, same shape.
+        loaded_addresses: accounts loaded from address lookup tables, as
+            `{"writable": [...], "readonly": [...]}`.
+    """
+    model_config = ConfigDict(populate_by_name = True)
+
+    err: Any | None = None
+    logs: list[str] | None = None
+    accounts: list[AccountInfo | None] | None = None
+    units_consumed: int | None = Field(default = None, alias = "unitsConsumed")
+    loaded_accounts_data_size: int | None = Field(default = None, alias = "loadedAccountsDataSize")
+    return_data: dict[str, Any] | None = Field(default = None, alias = "returnData")
+    inner_instructions: list[dict[str, Any]] | None = Field(default = None, alias = "innerInstructions")
+    replacement_blockhash: dict[str, Any] | None = Field(default = None, alias = "replacementBlockhash")
+    fee: int | None = None
+    pre_balances: list[int] | None = Field(default = None, alias = "preBalances")
+    post_balances: list[int] | None = Field(default = None, alias = "postBalances")
+    pre_token_balances: list[dict[str, Any]] | None = Field(default = None, alias = "preTokenBalances")
+    post_token_balances: list[dict[str, Any]] | None = Field(default = None, alias = "postTokenBalances")
+    loaded_addresses: dict[str, Any] | None = Field(default = None, alias = "loadedAddresses")
+
+
+class SimulateTransactionResult(BaseModel):
+    """
+    Result of the `simulateTransaction` RPC method.
+
+    Attributes:
+        context: slot the simulation ran at — see
+            [`RpcResponseContext`][cyhole.helius.schema.RpcResponseContext].
+        value: the simulation — see
+            [`SimulatedTransaction`][cyhole.helius.schema.SimulatedTransaction].
+    """
+    context: RpcResponseContext
+    value: SimulatedTransaction
+
+
+class PostSimulateTransactionResponse(BaseModel):
+    """
+    JSON-RPC 2.0 response for the `simulateTransaction` RPC method.
+
+    A transaction that would fail is not an error answer: `result.value.err` says why.
+    A JSON-RPC error answer (a transaction that cannot be decoded, a bad option) carries
+    no `result` and raises instead.
+
+    Attributes:
+        jsonrpc: JSON-RPC protocol version (`"2.0"`).
+        id: identifier of the request this response answers.
+        result: context and simulation — see
+            [`SimulateTransactionResult`][cyhole.helius.schema.SimulateTransactionResult].
+    """
+    jsonrpc: str
+    id: str | int
+    result: SimulateTransactionResult
