@@ -261,6 +261,38 @@ else:
     print("would fail:", value.err, value.logs[-1] if value.logs else "")
 ```
 
+### Send a Transaction and Follow It Until It Lands or Expires
+
+`sendTransaction` hands a signed transaction to the node and answers at once with its signature:
+it does not wait for any confirmation. `getSignatureStatuses` then says whether it landed, and
+`getBlockHeight` at `finalized` says when it no longer can: a transaction is dead once the
+finalized block height is above the `lastValidBlockHeight` of its blockhash, which
+`getLatestBlockhash` gives when the transaction is built. Each costs 1 credit. Searching the
+history (`search_transaction_history`) tells a transaction that never landed from one that
+landed long ago. Sending the same signed transaction again is safe: a signature is processed once.
+
+```python
+from cyhole.helius import Helius
+from cyhole.helius.schema import PostGetBlockHeightBody, PostGetSignatureStatusesBody
+
+helius = Helius(api_key="your-api-key")
+
+signature = helius.client.post_send_transaction("SignedBase64TransactionHere").result
+history = PostGetSignatureStatusesBody(search_transaction_history=True)
+status = helius.client.post_get_signature_statuses([signature], history).result.value[0]
+if status is None:
+    height = helius.client.post_get_block_height(PostGetBlockHeightBody(commitment="finalized")).result
+    print("not seen yet; dead once", height, "is above the transaction's last valid block height")
+elif status.err is None:
+    print("landed in slot", status.slot, status.confirmation_status)
+else:
+    print("landed and failed, fee paid:", status.err)
+```
+
+To ask another node for the JSON-RPC methods, such as a second provider when Helius is down,
+pass its URL as `rpc_url`: `Helius(api_key="", rpc_url="https://api.mainnet-beta.solana.com")`.
+The API key is then sent to no one on those calls.
+
 ### Follow an Address in Real Time
 
 Receive every transaction that mentions an address as soon as it is confirmed, without polling
@@ -358,6 +390,10 @@ The documentation follows the library's structure by providing all the technical
 | getBalance | `POST` | [`post_get_balance`](../helius/interaction.md#cyhole.helius.Helius._post_get_balance) | `0.4.1` | - |
 | getTokenAccountsByOwner | `POST` | [`post_get_token_accounts_by_owner`](../helius/interaction.md#cyhole.helius.Helius._post_get_token_accounts_by_owner) | `0.4.1` | - |
 | simulateTransaction | `POST` | [`post_simulate_transaction`](../helius/interaction.md#cyhole.helius.Helius._post_simulate_transaction) | `0.4.1` | - |
+| sendTransaction | `POST` | [`post_send_transaction`](../helius/interaction.md#cyhole.helius.Helius._post_send_transaction) | `0.4.1` | - |
+| getSignatureStatuses | `POST` | [`post_get_signature_statuses`](../helius/interaction.md#cyhole.helius.Helius._post_get_signature_statuses) | `0.4.1` | - |
+| getBlockHeight | `POST` | [`post_get_block_height`](../helius/interaction.md#cyhole.helius.Helius._post_get_block_height) | `0.4.1` | - |
+| getLatestBlockhash | `POST` | [`post_get_latest_blockhash`](../helius/interaction.md#cyhole.helius.Helius._post_get_latest_blockhash) | `0.4.1` | - |
 | getTransactionsByAddress | `GET` | [`get_transactions_by_address`](../helius/interaction.md#cyhole.helius.Helius._get_transactions_by_address) | `0.3.1` | - |
 | getTransactions | `POST` | [`post_get_transactions`](../helius/interaction.md#cyhole.helius.Helius._post_get_transactions) | `0.3.1` | - |
 | parsedEventsTransactions | `POST` | [`post_parsed_events_transactions`](../helius/interaction.md#cyhole.helius.Helius._post_parsed_events_transactions) | `0.4.1` | - |
