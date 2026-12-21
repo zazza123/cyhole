@@ -286,6 +286,19 @@ class TestJupiter:
         assert response.signature_fee_payer == response.taker
         assert response.error_code is None and response.error is None
 
+    def test_get_swap_order_split_route(self) -> None:
+        """
+            Unit Test used to check a "Swap - Order" answer whose route is split:
+            each step carries a fractional percentage of the swap.
+
+            Mock File: get_swap_order_split_route.json (a real answer for a public wallet)
+        """
+        answer = json.loads((_SWAP_ORDER_MOCK.parent / "get_swap_order_split_route.json").read_text())
+
+        response = GetSwapOrderResponse.model_validate(answer)
+
+        assert [step.percent for step in response.route_plan] == [76.46, 23.54, 100]
+
     def test_get_swap_order_insufficient_funds(self) -> None:
         """
             Unit Test used to check a "Swap - Order" answer whose taker cannot pay:
