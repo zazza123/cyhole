@@ -1,4 +1,4 @@
-"""Schemas for the Helius RPC methods: getTransactionsForAddress, getSignaturesForAddress, getTransaction, getAccountInfo, getMultipleAccounts, getBalance, getTokenAccountsByOwner and simulateTransaction."""
+"""Schemas for the Helius RPC methods: getTransactionsForAddress, getSignaturesForAddress, getTransaction, getAccountInfo, getMultipleAccounts, getBalance, getTokenAccountsByOwner, simulateTransaction, sendTransaction, getSignatureStatuses, getBlockHeight and getLatestBlockhash."""
 
 from typing import Any, Self
 
@@ -980,3 +980,225 @@ class PostSimulateTransactionResponse(BaseModel):
     jsonrpc: str
     id: str | int
     result: SimulateTransactionResult
+
+
+# ─── sendTransaction schemas ───────────────────────────────────────────────────
+
+class PostSendTransactionBody(BaseModel):
+    """
+    Request body (the `config` object) for the standard Solana `sendTransaction` RPC
+    method.
+
+    The signed transaction is passed as the first positional parameter of the JSON-RPC
+    call and is therefore handled separately by the
+    [`Helius._post_send_transaction`][cyhole.helius.interaction.Helius._post_send_transaction]
+    method; every field of this body model is optional.
+
+    Attributes:
+        encoding: encoding of the transaction passed: `"base64"` or `"base58"`
+            (deprecated). API default: `"base58"`, so a base64 transaction needs
+            `"base64"` here; the method's default body sets it.
+        skip_preflight: if `True`, the node does not simulate the transaction before
+            forwarding it. API default: `False`.
+        preflight_commitment: commitment level of the preflight simulation. Accepts the
+            values of [`HeliusCommitment`][cyhole.helius.param.HeliusCommitment].
+        max_retries: how many times the node retries sending the transaction to the
+            leader. `None` lets the node retry until the transaction lands or its
+            blockhash expires.
+        min_context_slot: minimum slot at which to perform the preflight simulation.
+    """
+    model_config = ConfigDict(populate_by_name = True)
+
+    encoding: str | None = None
+    skip_preflight: bool | None = Field(default = None, alias = "skipPreflight")
+    preflight_commitment: str | None = Field(default = None, alias = "preflightCommitment")
+    max_retries: int | None = Field(default = None, alias = "maxRetries", ge = 0)
+    min_context_slot: int | None = Field(default = None, alias = "minContextSlot")
+
+
+class PostSendTransactionResponse(BaseModel):
+    """
+    JSON-RPC 2.0 response for the `sendTransaction` RPC method.
+
+    The answer comes as soon as the node accepts the transaction: it says nothing about
+    whether it lands. Follow it with
+    [`_post_get_signature_statuses`][cyhole.helius.interaction.Helius._post_get_signature_statuses].
+
+    Attributes:
+        jsonrpc: JSON-RPC protocol version (`"2.0"`).
+        id: identifier of the request this response answers.
+        result: the transaction's first signature, base58-encoded: its identifier.
+    """
+    jsonrpc: str
+    id: str | int
+    result: str
+
+
+# ─── getSignatureStatuses schemas ──────────────────────────────────────────────
+
+class PostGetSignatureStatusesBody(BaseModel):
+    """
+    Request body (the `config` object) for the standard Solana `getSignatureStatuses`
+    RPC method.
+
+    The signatures are passed as the first positional parameter of the JSON-RPC call
+    and are therefore handled separately by the
+    [`Helius._post_get_signature_statuses`][cyhole.helius.interaction.Helius._post_get_signature_statuses]
+    method.
+
+    Attributes:
+        search_transaction_history: if `True`, the node also searches its ledger
+            history, beyond the cache of recent statuses. API default: `False`.
+    """
+    model_config = ConfigDict(populate_by_name = True)
+
+    search_transaction_history: bool | None = Field(default = None, alias = "searchTransactionHistory")
+
+
+class SignatureStatus(BaseModel):
+    """
+    The status of one transaction, as `getSignatureStatuses` reports it.
+
+    Attributes:
+        slot: slot the transaction was processed in.
+        confirmations: blocks confirmed since, or `None` once the block is rooted
+            (finalized).
+        err: why the transaction failed, or `None` if it succeeded. A failed transaction
+            landed all the same: its fee was paid.
+        confirmation_status: `"processed"`, `"confirmed"` or `"finalized"`.
+        status: the deprecated form of `err`: `{"Ok": None}` or `{"Err": ...}`.
+    """
+    model_config = ConfigDict(populate_by_name = True)
+
+    slot: int
+    confirmations: int | None = None
+    err: Any | None = None
+    confirmation_status: str | None = Field(default = None, alias = "confirmationStatus")
+    status: dict[str, Any] | None = None
+
+
+class SignatureStatusesResult(BaseModel):
+    """
+    Result of the `getSignatureStatuses` RPC method.
+
+    Attributes:
+        context: slot the statuses were read at — see
+            [`RpcResponseContext`][cyhole.helius.schema.RpcResponseContext].
+        value: one entry per signature asked, in the same order:
+            [`SignatureStatus`][cyhole.helius.schema.SignatureStatus], or `None` for a
+            signature the node does not know (not yet seen, never sent, expired, or
+            older than its cache when the history was not searched).
+    """
+    context: RpcResponseContext
+    value: list[SignatureStatus | None]
+
+
+class PostGetSignatureStatusesResponse(BaseModel):
+    """
+    JSON-RPC 2.0 response for the `getSignatureStatuses` RPC method.
+
+    Attributes:
+        jsonrpc: JSON-RPC protocol version (`"2.0"`).
+        id: identifier of the request this response answers.
+        result: context and statuses — see
+            [`SignatureStatusesResult`][cyhole.helius.schema.SignatureStatusesResult].
+    """
+    jsonrpc: str
+    id: str | int
+    result: SignatureStatusesResult
+
+
+# ─── getBlockHeight schemas ────────────────────────────────────────────────────
+
+class PostGetBlockHeightBody(BaseModel):
+    """
+    Request body (the `config` object) for the standard Solana `getBlockHeight` RPC
+    method. Every field is optional.
+
+    Attributes:
+        commitment: data commitment level. Accepts the values of
+            [`HeliusCommitment`][cyhole.helius.param.HeliusCommitment]. API default:
+            `"finalized"`.
+        min_context_slot: minimum slot the request can be evaluated at. `None` if not used.
+    """
+    model_config = ConfigDict(populate_by_name = True)
+
+    commitment: str | None = None
+    min_context_slot: int | None = Field(default = None, alias = "minContextSlot")
+
+
+class PostGetBlockHeightResponse(BaseModel):
+    """
+    JSON-RPC 2.0 response for the `getBlockHeight` RPC method.
+
+    Attributes:
+        jsonrpc: JSON-RPC protocol version (`"2.0"`).
+        id: identifier of the request this response answers.
+        result: the block height at the requested commitment. A transaction whose
+            `lastValidBlockHeight` is below the finalized block height can no longer land.
+    """
+    jsonrpc: str
+    id: str | int
+    result: int
+
+
+# ─── getLatestBlockhash schemas ────────────────────────────────────────────────
+
+class PostGetLatestBlockhashBody(BaseModel):
+    """
+    Request body (the `config` object) for the standard Solana `getLatestBlockhash` RPC
+    method. Every field is optional.
+
+    Attributes:
+        commitment: data commitment level. Accepts the values of
+            [`HeliusCommitment`][cyhole.helius.param.HeliusCommitment]. API default:
+            `"finalized"`.
+        min_context_slot: minimum slot the request can be evaluated at. `None` if not used.
+    """
+    model_config = ConfigDict(populate_by_name = True)
+
+    commitment: str | None = None
+    min_context_slot: int | None = Field(default = None, alias = "minContextSlot")
+
+
+class LatestBlockhash(BaseModel):
+    """
+    A recent blockhash and the last block height at which a transaction using it is valid.
+
+    Attributes:
+        blockhash: base58-encoded blockhash, to put in a transaction's message.
+        last_valid_block_height: the last block height at which a transaction with this
+            blockhash can be processed.
+    """
+    model_config = ConfigDict(populate_by_name = True)
+
+    blockhash: str
+    last_valid_block_height: int = Field(alias = "lastValidBlockHeight")
+
+
+class LatestBlockhashResult(BaseModel):
+    """
+    Result of the `getLatestBlockhash` RPC method.
+
+    Attributes:
+        context: slot the blockhash was read at — see
+            [`RpcResponseContext`][cyhole.helius.schema.RpcResponseContext].
+        value: the blockhash — see [`LatestBlockhash`][cyhole.helius.schema.LatestBlockhash].
+    """
+    context: RpcResponseContext
+    value: LatestBlockhash
+
+
+class PostGetLatestBlockhashResponse(BaseModel):
+    """
+    JSON-RPC 2.0 response for the `getLatestBlockhash` RPC method.
+
+    Attributes:
+        jsonrpc: JSON-RPC protocol version (`"2.0"`).
+        id: identifier of the request this response answers.
+        result: context and blockhash — see
+            [`LatestBlockhashResult`][cyhole.helius.schema.LatestBlockhashResult].
+    """
+    jsonrpc: str
+    id: str | int
+    result: LatestBlockhashResult

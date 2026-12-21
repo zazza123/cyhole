@@ -19,6 +19,10 @@ from ..helius.schema import (
     PostGetBalanceBody,
     PostGetTokenAccountsByOwnerBody,
     PostSimulateTransactionBody,
+    PostSendTransactionBody,
+    PostGetSignatureStatusesBody,
+    PostGetBlockHeightBody,
+    PostGetLatestBlockhashBody,
     GetTransactionsByAddressQuery,
     PostParsedEventsTransactionHistoryBody,
     PostGetAssetResponse,
@@ -42,6 +46,10 @@ from ..helius.schema import (
     PostGetBalanceResponse,
     PostGetTokenAccountsByOwnerResponse,
     PostSimulateTransactionResponse,
+    PostSendTransactionResponse,
+    PostGetSignatureStatusesResponse,
+    PostGetBlockHeightResponse,
+    PostGetLatestBlockhashResponse,
     GetTransactionsByAddressResponse,
     PostGetTransactionsResponse,
     PostParsedEventsTransactionsResponse,
@@ -204,6 +212,34 @@ class HeliusClient(APIClient):
         All the API endpoint details are available on [`Helius._post_simulate_transaction`][cyhole.helius.interaction.Helius._post_simulate_transaction].
         """
         return self._interaction._post_simulate_transaction(True, transaction, body)
+
+    def post_send_transaction(self, transaction: str, body: PostSendTransactionBody | None = None) -> PostSendTransactionResponse:
+        """
+        Call the Helius POST **[sendTransaction](https://www.helius.dev/docs/api-reference/rpc/http/sendtransaction)** RPC API endpoint for synchronous logic.
+        All the API endpoint details are available on [`Helius._post_send_transaction`][cyhole.helius.interaction.Helius._post_send_transaction].
+        """
+        return self._interaction._post_send_transaction(True, transaction, body)
+
+    def post_get_signature_statuses(self, signatures: list[str], body: PostGetSignatureStatusesBody | None = None) -> PostGetSignatureStatusesResponse:
+        """
+        Call the Helius POST **[getSignatureStatuses](https://www.helius.dev/docs/api-reference/rpc/http/getsignaturestatuses)** RPC API endpoint for synchronous logic.
+        All the API endpoint details are available on [`Helius._post_get_signature_statuses`][cyhole.helius.interaction.Helius._post_get_signature_statuses].
+        """
+        return self._interaction._post_get_signature_statuses(True, signatures, body)
+
+    def post_get_block_height(self, body: PostGetBlockHeightBody | None = None) -> PostGetBlockHeightResponse:
+        """
+        Call the Helius POST **[getBlockHeight](https://www.helius.dev/docs/api-reference/rpc/http/getblockheight)** RPC API endpoint for synchronous logic.
+        All the API endpoint details are available on [`Helius._post_get_block_height`][cyhole.helius.interaction.Helius._post_get_block_height].
+        """
+        return self._interaction._post_get_block_height(True, body)
+
+    def post_get_latest_blockhash(self, body: PostGetLatestBlockhashBody | None = None) -> PostGetLatestBlockhashResponse:
+        """
+        Call the Helius POST **[getLatestBlockhash](https://www.helius.dev/docs/api-reference/rpc/http/getlatestblockhash)** RPC API endpoint for synchronous logic.
+        All the API endpoint details are available on [`Helius._post_get_latest_blockhash`][cyhole.helius.interaction.Helius._post_get_latest_blockhash].
+        """
+        return self._interaction._post_get_latest_blockhash(True, body)
 
     def get_transactions_by_address(self, address: str, query: GetTransactionsByAddressQuery | None = None) -> GetTransactionsByAddressResponse:
         """
@@ -386,6 +422,34 @@ class HeliusAsyncClient(AsyncAPIClient):
         All the API endpoint details are available on [`Helius._post_simulate_transaction`][cyhole.helius.interaction.Helius._post_simulate_transaction].
         """
         return await self._interaction._post_simulate_transaction(False, transaction, body)
+
+    async def post_send_transaction(self, transaction: str, body: PostSendTransactionBody | None = None) -> PostSendTransactionResponse:
+        """
+        Call the Helius POST **[sendTransaction](https://www.helius.dev/docs/api-reference/rpc/http/sendtransaction)** RPC API endpoint for asynchronous logic.
+        All the API endpoint details are available on [`Helius._post_send_transaction`][cyhole.helius.interaction.Helius._post_send_transaction].
+        """
+        return await self._interaction._post_send_transaction(False, transaction, body)
+
+    async def post_get_signature_statuses(self, signatures: list[str], body: PostGetSignatureStatusesBody | None = None) -> PostGetSignatureStatusesResponse:
+        """
+        Call the Helius POST **[getSignatureStatuses](https://www.helius.dev/docs/api-reference/rpc/http/getsignaturestatuses)** RPC API endpoint for asynchronous logic.
+        All the API endpoint details are available on [`Helius._post_get_signature_statuses`][cyhole.helius.interaction.Helius._post_get_signature_statuses].
+        """
+        return await self._interaction._post_get_signature_statuses(False, signatures, body)
+
+    async def post_get_block_height(self, body: PostGetBlockHeightBody | None = None) -> PostGetBlockHeightResponse:
+        """
+        Call the Helius POST **[getBlockHeight](https://www.helius.dev/docs/api-reference/rpc/http/getblockheight)** RPC API endpoint for asynchronous logic.
+        All the API endpoint details are available on [`Helius._post_get_block_height`][cyhole.helius.interaction.Helius._post_get_block_height].
+        """
+        return await self._interaction._post_get_block_height(False, body)
+
+    async def post_get_latest_blockhash(self, body: PostGetLatestBlockhashBody | None = None) -> PostGetLatestBlockhashResponse:
+        """
+        Call the Helius POST **[getLatestBlockhash](https://www.helius.dev/docs/api-reference/rpc/http/getlatestblockhash)** RPC API endpoint for asynchronous logic.
+        All the API endpoint details are available on [`Helius._post_get_latest_blockhash`][cyhole.helius.interaction.Helius._post_get_latest_blockhash].
+        """
+        return await self._interaction._post_get_latest_blockhash(False, body)
 
     async def get_transactions_by_address(self, address: str, query: GetTransactionsByAddressQuery | None = None) -> GetTransactionsByAddressResponse:
         """

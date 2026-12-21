@@ -1,0 +1,14 @@
+{
+    "jsonrpc": "2.0",
+    "result": {
+        "context": {
+            "apiVersion": "4.5.1",
+            "slot": 484347547
+        },
+        "value": {
+            "blockhash": "BMY95ciBEoCrqk39D8r8BLXhu2Ywvj6ni4greoxeHuFE",
+            "lastValidBlockHeight": 462349149
+        }
+    },
+    "id": "cyhole"
+}

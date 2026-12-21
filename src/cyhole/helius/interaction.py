@@ -4,7 +4,7 @@ from ..core.param import RequestType
 from ..core.interaction import Interaction, ResponseModel
 from ..helius.client import HeliusClient, HeliusAsyncClient
 from ..helius.param import HeliusNetwork
-from ..helius.exception import HeliusAccountCountError, HeliusRPCError
+from ..helius.exception import HeliusAccountCountError, HeliusRPCError, HeliusSignatureCountError
 from ..helius.websocket import HeliusWebSocket
 from ..helius.schema import (
     PostGetAssetOptions,
@@ -22,6 +22,10 @@ from ..helius.schema import (
     PostGetBalanceBody,
     PostGetTokenAccountsByOwnerBody,
     PostSimulateTransactionBody,
+    PostSendTransactionBody,
+    PostGetSignatureStatusesBody,
+    PostGetBlockHeightBody,
+    PostGetLatestBlockhashBody,
     GetTransactionsByAddressQuery,
     PostParsedEventsTransactionHistoryBody,
     PostGetAssetResponse,
@@ -45,6 +49,10 @@ from ..helius.schema import (
     PostGetBalanceResponse,
     PostGetTokenAccountsByOwnerResponse,
     PostSimulateTransactionResponse,
+    PostSendTransactionResponse,
+    PostGetSignatureStatusesResponse,
+    PostGetBlockHeightResponse,
+    PostGetLatestBlockhashResponse,
     GetTransactionsByAddressResponse,
     PostGetTransactionsResponse,
     PostParsedEventsTransactionsResponse,
@@ -96,10 +104,13 @@ class Helius(Interaction):
         api_key: str,
         network: HeliusNetwork = HeliusNetwork.MAINNET,
         headers: Any | None = None,
+        rpc_url: str | None = None,
     ) -> None:
         super().__init__(headers)
         self._api_key = api_key
-        self.url_api = f"https://{network.value}.helius-rpc.com/?api-key={api_key}"
+        # Another node for the JSON-RPC methods, such as a second provider to fall back
+        # on: the API key is then sent to no one on those calls.
+        self.url_api = rpc_url or f"https://{network.value}.helius-rpc.com/?api-key={api_key}"
         self.url_api_enhanced = f"https://api-{network.value}.helius-rpc.com"
         self.url_api_parsed_events = f"https://{network.value}.helius-rpc.com/v1/parsed-events"
         self.url_websocket = f"wss://{network.value}.helius-rpc.com/?api-key={api_key}"
@@ -963,6 +974,172 @@ class Helius(Interaction):
         params: list = [transaction, body.model_dump(by_alias = True, exclude_none = True)]
         rpc_body = {"jsonrpc": "2.0", "id": "cyhole", "method": "simulateTransaction", "params": params}
         return self.api_return_model(sync, RequestType.POST.value, self.url_api, PostSimulateTransactionResponse, json = rpc_body)
+
+    # ─── sendTransaction ──────────────────────────────────────────────────────
+
+    @overload
+    def _post_send_transaction(self, sync: Literal[True], transaction: str, body: PostSendTransactionBody | None = None) -> PostSendTransactionResponse: ...
+    @overload
+    def _post_send_transaction(self, sync: Literal[False], transaction: str, body: PostSendTransactionBody | None = None) -> Coroutine[None, None, PostSendTransactionResponse]: ...
+    def _post_send_transaction(self, sync: bool, transaction: str, body: PostSendTransactionBody | None = None) -> PostSendTransactionResponse | Coroutine[None, None, PostSendTransactionResponse]:
+        """
+        This function refers to the **sendTransaction** standard Solana RPC method,
+        served by the Helius RPC endpoint.
+
+        Hands a signed transaction to the node, which forwards it to the cluster's
+        leaders. The answer comes at once, with the transaction's first signature: it
+        does not wait for any confirmation, and a transaction accepted here may never
+        land. Follow it with
+        [`_post_get_signature_statuses`][cyhole.helius.interaction.Helius._post_get_signature_statuses]
+        until it is confirmed, or until
+        [`_post_get_block_height`][cyhole.helius.interaction.Helius._post_get_block_height]
+        is past the transaction's last valid block height.
+
+        Sending the same signed transaction again is safe: the cluster processes a
+        signature once. Unless `skip_preflight` is set, the node first simulates the
+        transaction and answers a JSON-RPC error if the simulation fails.
+
+        Helius bills it **1 credit** per request (staked connections, the default of its
+        mainnet endpoint), on every plan, Free included.
+
+        Parameters:
+            sync: if `True` run synchronously, else return a coroutine.
+            transaction: the fully signed transaction, serialized and encoded as the
+                body's `encoding` says.
+            body: optional configuration object — see
+                [`PostSendTransactionBody`][cyhole.helius.schema.PostSendTransactionBody].
+                Without one the transaction is read as base64; the RPC's own default is
+                base58.
+
+        Returns:
+            PostSendTransactionResponse: `response.result` is the transaction's first
+                signature, base58-encoded.
+
+        Raises:
+            HeliusRPCError: the RPC answered with a JSON-RPC `error` instead of a `result`,
+                such as a failed preflight simulation or a transaction it cannot decode.
+        """
+        if body is None:
+            body = PostSendTransactionBody(encoding = "base64")
+        params: list = [transaction, body.model_dump(by_alias = True, exclude_none = True)]
+        rpc_body = {"jsonrpc": "2.0", "id": "cyhole", "method": "sendTransaction", "params": params}
+        return self.api_return_model(sync, RequestType.POST.value, self.url_api, PostSendTransactionResponse, json = rpc_body)
+
+    # ─── getSignatureStatuses ─────────────────────────────────────────────────
+
+    @overload
+    def _post_get_signature_statuses(self, sync: Literal[True], signatures: list[str], body: PostGetSignatureStatusesBody | None = None) -> PostGetSignatureStatusesResponse: ...
+    @overload
+    def _post_get_signature_statuses(self, sync: Literal[False], signatures: list[str], body: PostGetSignatureStatusesBody | None = None) -> Coroutine[None, None, PostGetSignatureStatusesResponse]: ...
+    def _post_get_signature_statuses(self, sync: bool, signatures: list[str], body: PostGetSignatureStatusesBody | None = None) -> PostGetSignatureStatusesResponse | Coroutine[None, None, PostGetSignatureStatusesResponse]:
+        """
+        This function refers to the **getSignatureStatuses** standard Solana RPC method,
+        served by the Helius RPC endpoint.
+
+        Returns the status of up to 256 transactions by their signatures: the slot each
+        was processed in, its confirmation level, and whether it failed. A signature the
+        node does not know reads `None`. By default only the node's cache of recent
+        statuses is searched; with `search_transaction_history` the node also searches
+        its ledger history, which tells a transaction that never landed from one that
+        landed long ago.
+
+        It is a standard RPC call billed **1 credit** per request, however many
+        signatures it carries, and available on every plan, Free included.
+
+        Parameters:
+            sync: if `True` run synchronously, else return a coroutine.
+            signatures: base58-encoded transaction signatures, 1 to 256.
+            body: optional configuration object — see
+                [`PostGetSignatureStatusesBody`][cyhole.helius.schema.PostGetSignatureStatusesBody].
+
+        Returns:
+            PostGetSignatureStatusesResponse: `response.result.value` has one entry per
+                signature, in the order asked:
+                [`SignatureStatus`][cyhole.helius.schema.SignatureStatus] or `None`.
+
+        Raises:
+            HeliusSignatureCountError: no signature, or more than 256. Nothing is sent.
+            HeliusRPCError: the RPC answered with a JSON-RPC `error` instead of a `result`.
+        """
+        if not isinstance(signatures, list):
+            raise TypeError(f"signatures must be a list of str, got {type(signatures).__name__}")
+        if not 1 <= len(signatures) <= 256:
+            raise HeliusSignatureCountError(f"getSignatureStatuses reads 1 to 256 signatures, got {len(signatures)}")
+        params: list = [signatures]
+        if body is not None:
+            params.append(body.model_dump(by_alias = True, exclude_none = True))
+        rpc_body = {"jsonrpc": "2.0", "id": "cyhole", "method": "getSignatureStatuses", "params": params}
+        return self.api_return_model(sync, RequestType.POST.value, self.url_api, PostGetSignatureStatusesResponse, json = rpc_body)
+
+    # ─── getBlockHeight ───────────────────────────────────────────────────────
+
+    @overload
+    def _post_get_block_height(self, sync: Literal[True], body: PostGetBlockHeightBody | None = None) -> PostGetBlockHeightResponse: ...
+    @overload
+    def _post_get_block_height(self, sync: Literal[False], body: PostGetBlockHeightBody | None = None) -> Coroutine[None, None, PostGetBlockHeightResponse]: ...
+    def _post_get_block_height(self, sync: bool, body: PostGetBlockHeightBody | None = None) -> PostGetBlockHeightResponse | Coroutine[None, None, PostGetBlockHeightResponse]:
+        """
+        This function refers to the **getBlockHeight** standard Solana RPC method,
+        served by the Helius RPC endpoint.
+
+        Returns the current block height of the node at the requested commitment. A
+        transaction carries the last block height its blockhash is valid at: once the
+        finalized block height is above it, the transaction can no longer land.
+
+        It is a standard RPC call billed **1 credit** per request and available on every
+        plan, Free included.
+
+        Parameters:
+            sync: if `True` run synchronously, else return a coroutine.
+            body: optional configuration object — see
+                [`PostGetBlockHeightBody`][cyhole.helius.schema.PostGetBlockHeightBody].
+
+        Returns:
+            PostGetBlockHeightResponse: `response.result` is the block height, as an `int`.
+
+        Raises:
+            HeliusRPCError: the RPC answered with a JSON-RPC `error` instead of a `result`.
+        """
+        params: list = []
+        if body is not None:
+            params.append(body.model_dump(by_alias = True, exclude_none = True))
+        rpc_body = {"jsonrpc": "2.0", "id": "cyhole", "method": "getBlockHeight", "params": params}
+        return self.api_return_model(sync, RequestType.POST.value, self.url_api, PostGetBlockHeightResponse, json = rpc_body)
+
+    # ─── getLatestBlockhash ───────────────────────────────────────────────────
+
+    @overload
+    def _post_get_latest_blockhash(self, sync: Literal[True], body: PostGetLatestBlockhashBody | None = None) -> PostGetLatestBlockhashResponse: ...
+    @overload
+    def _post_get_latest_blockhash(self, sync: Literal[False], body: PostGetLatestBlockhashBody | None = None) -> Coroutine[None, None, PostGetLatestBlockhashResponse]: ...
+    def _post_get_latest_blockhash(self, sync: bool, body: PostGetLatestBlockhashBody | None = None) -> PostGetLatestBlockhashResponse | Coroutine[None, None, PostGetLatestBlockhashResponse]:
+        """
+        This function refers to the **getLatestBlockhash** standard Solana RPC method,
+        served by the Helius RPC endpoint.
+
+        Returns a recent blockhash, to build a transaction with, and the last block
+        height at which a transaction using it can be processed.
+
+        It is a standard RPC call billed **1 credit** per request and available on every
+        plan, Free included.
+
+        Parameters:
+            sync: if `True` run synchronously, else return a coroutine.
+            body: optional configuration object — see
+                [`PostGetLatestBlockhashBody`][cyhole.helius.schema.PostGetLatestBlockhashBody].
+
+        Returns:
+            PostGetLatestBlockhashResponse: `response.result.value` holds the `blockhash`
+                and its `last_valid_block_height`.
+
+        Raises:
+            HeliusRPCError: the RPC answered with a JSON-RPC `error` instead of a `result`.
+        """
+        params: list = []
+        if body is not None:
+            params.append(body.model_dump(by_alias = True, exclude_none = True))
+        rpc_body = {"jsonrpc": "2.0", "id": "cyhole", "method": "getLatestBlockhash", "params": params}
+        return self.api_return_model(sync, RequestType.POST.value, self.url_api, PostGetLatestBlockhashResponse, json = rpc_body)
 
     # ─── getTransactionsByAddress ─────────────────────────────────────────────
 
