@@ -188,10 +188,18 @@ class GetSwapOrderParams(BaseModel):
     exclude_dexes: str | None = Field(default = None, serialization_alias = "excludeDexes")
     """Comma-separated list of DEXes to exclude from the Metis router (e.g. "Raydium,Orca V2")."""
 
+    max_supported_transaction_version: int | None = Field(default = None, serialization_alias = "maxSupportedTransactionVersion")
+    """Highest transaction version the caller can read: `0` or `1`. A ceiling, not a choice: Jupiter returns a version 1 transaction only when Metis wins and the swap is not gasless. API default: `0`."""
+
     @field_serializer("amount")
     @classmethod
     def serialize_amount(cls, amount: int) -> str:
         return str(amount)
+
+    @field_serializer("max_supported_transaction_version")
+    @classmethod
+    def serialize_max_supported_transaction_version(cls, version: int | None) -> str | None:
+        return None if version is None else str(version)
 
     @field_serializer("exclude_routers")
     @classmethod
@@ -336,6 +344,9 @@ class GetSwapOrderResponse(BaseModel):
     last_valid_block_height: str | None = Field(default = None, alias = "lastValidBlockHeight")
     """Last valid block height for the transaction."""
 
+    transaction_version: int | None = Field(default = None, alias = "transactionVersion")
+    """Version of `transaction`: `0` or `1`. None when there is no transaction."""
+
     gasless: bool | None = None
     """True when the swap is executed gasless."""
 
@@ -362,6 +373,9 @@ class GetSwapOrderResponse(BaseModel):
 
     error_message: str | None = Field(default = None, alias = "errorMessage")
     """Human-readable error description when the transaction could not be built."""
+
+    error: str | None = None
+    """Short error description, sent with `error_code` when the transaction could not be built."""
 
 
 # classes used on POST "Swap v2 - Execute" endpoint
