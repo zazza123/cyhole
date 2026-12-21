@@ -16,6 +16,14 @@ class HeliusAccountCountError(HeliusException):
     pass
 
 
+class HeliusSignatureCountError(HeliusException):
+    """
+    The list of signatures given to `getSignatureStatuses` is empty or longer than the
+    256 signatures the RPC method reads in one call.
+    """
+    pass
+
+
 class HeliusRPCError(HeliusException):
     """
     A standard JSON-RPC call answered with an `error` object in place of a `result`.

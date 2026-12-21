@@ -6,9 +6,17 @@ from requests import Response
 from pytest_mock import MockerFixture
 
 from cyhole.helius import Helius
-from cyhole.helius.exception import HeliusAccountCountError, HeliusException, HeliusRPCError
+from cyhole.helius.exception import HeliusAccountCountError, HeliusException, HeliusRPCError, HeliusSignatureCountError
 from cyhole.helius.param import HeliusAccountEncoding, HeliusCommitment, HeliusEncoding, HeliusParsedEventsSummaryType, HeliusParserStatus, HeliusSortOrder, HeliusTokenAccountState, HeliusTokenProgram
 from cyhole.helius.schema import (
+    PostSendTransactionBody,
+    PostGetSignatureStatusesBody,
+    PostGetBlockHeightBody,
+    PostGetLatestBlockhashBody,
+    PostSendTransactionResponse,
+    PostGetSignatureStatusesResponse,
+    PostGetBlockHeightResponse,
+    PostGetLatestBlockhashResponse,
     PostGetAssetsByOwnerBody,
     PostGetAssetsByGroupBody,
     PostGetAssetsByCreatorBody,
@@ -1421,6 +1429,288 @@ class TestHelius:
         with pytest.raises(HeliusRPCError):
             async with self.helius.async_client as client:
                 await client.post_get_token_accounts_by_owner(TEST_ACCOUNT_WALLET, PostGetTokenAccountsByOwnerBody(mint = TEST_ACCOUNT_MISSING))
+
+    # ─── sendTransaction ──────────────────────────────────────────────────────
+
+    SIGNED_TRANSACTION = "AQ" + "A" * 86
+
+    def test_post_send_transaction_sync(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "sendTransaction" — synchronous logic.
+
+        Mock Response File: postSendTransaction_default.json (the documented answer
+        shape: a real one would need a transaction sent to mainnet)
+        """
+        mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock("postSendTransaction_default"))
+        response = self.helius.client.post_send_transaction(self.SIGNED_TRANSACTION)
+        assert isinstance(response, PostSendTransactionResponse)
+        assert response.result == TEST_RPC_TRANSACTION_SIGNATURE
+
+    @pytest.mark.asyncio
+    async def test_post_send_transaction_async(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "sendTransaction" — asynchronous logic.
+
+        Mock Response File: postSendTransaction_default.json
+        """
+        mocker.patch("cyhole.core.client.AsyncAPIClient.api", return_value = self._raw_mock("postSendTransaction_default"))
+        async with self.helius.async_client as client:
+            response = await client.post_send_transaction(self.SIGNED_TRANSACTION)
+        assert response.result == TEST_RPC_TRANSACTION_SIGNATURE
+
+    def test_post_send_transaction_request(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "sendTransaction" — request sent to the API.
+
+        Without a body the transaction is read as base64; a body goes with the API's
+        camelCase names.
+        """
+        api = mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock("postSendTransaction_default"))
+
+        self.helius.client.post_send_transaction(self.SIGNED_TRANSACTION)
+        args, kwargs = api.call_args
+        assert args[0] == "POST"
+        assert args[1] == self.helius.url_api
+        assert kwargs["json"] == {
+            "jsonrpc": "2.0", "id": "cyhole", "method": "sendTransaction",
+            "params": [self.SIGNED_TRANSACTION, {"encoding": "base64"}],
+        }
+
+        body = PostSendTransactionBody(
+            encoding = "base64",
+            skip_preflight = True,
+            preflight_commitment = HeliusCommitment.CONFIRMED.value,
+            max_retries = 0,
+            min_context_slot = 484347000,
+        )
+        self.helius.client.post_send_transaction(self.SIGNED_TRANSACTION, body)
+        _, kwargs = api.call_args
+        assert kwargs["json"]["params"][1] == {
+            "encoding": "base64", "skipPreflight": True, "preflightCommitment": "confirmed",
+            "maxRetries": 0, "minContextSlot": 484347000,
+        }
+
+    def test_post_send_transaction_rejects_negative_retries(self) -> None:
+        """A negative `max_retries` is refused before anything is sent."""
+        with pytest.raises(ValidationError):
+            PostSendTransactionBody(max_retries = -1)
+
+    def test_post_send_transaction_rpc_error(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "sendTransaction" — a failed preflight is a JSON-RPC
+        error answer and raises `HeliusRPCError` with the node's data.
+        """
+        data = {"err": "InsufficientFundsForFee", "logs": []}
+        mocker.patch(
+            "cyhole.core.client.APIClient.api",
+            return_value = self._rpc_error_mock(code = -32002, message = "Transaction simulation failed: Insufficient funds for fee", data = data),
+        )
+        with pytest.raises(HeliusRPCError) as error:
+            self.helius.client.post_send_transaction(self.SIGNED_TRANSACTION)
+        assert error.value.code == -32002
+        assert error.value.data == data
+
+    # ─── getSignatureStatuses ─────────────────────────────────────────────────
+
+    UNKNOWN_SIGNATURE = "1" * 64
+
+    def test_post_get_signature_statuses_sync(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getSignatureStatuses" — synchronous logic.
+
+        Mock Response File: postGetSignatureStatuses_default.json (mainnet's public RPC,
+        2026-12-21: a finalized transaction found in the history, and an unknown one)
+        """
+        mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock("postGetSignatureStatuses_default"))
+        body = PostGetSignatureStatusesBody(search_transaction_history = True)
+        response = self.helius.client.post_get_signature_statuses([TEST_RPC_TRANSACTION_SIGNATURE, self.UNKNOWN_SIGNATURE], body)
+        assert isinstance(response, PostGetSignatureStatusesResponse)
+        found, unknown = response.result.value
+        assert unknown is None
+        assert found is not None
+        assert found.slot == 456779503
+        assert found.confirmation_status == "finalized"
+        assert found.confirmations is None
+        assert found.err is None
+        assert found.status == {"Ok": None}
+        assert response.result.context.slot == 484347549
+
+    @pytest.mark.asyncio
+    async def test_post_get_signature_statuses_async(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getSignatureStatuses" — asynchronous logic.
+
+        Mock Response File: postGetSignatureStatuses_default.json
+        """
+        mocker.patch("cyhole.core.client.AsyncAPIClient.api", return_value = self._raw_mock("postGetSignatureStatuses_default"))
+        async with self.helius.async_client as client:
+            response = await client.post_get_signature_statuses([TEST_RPC_TRANSACTION_SIGNATURE, self.UNKNOWN_SIGNATURE])
+        assert len(response.result.value) == 2
+
+    def test_post_get_signature_statuses_request(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getSignatureStatuses" — request sent to the API, with
+        and without the history search.
+        """
+        api = mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock("postGetSignatureStatuses_default"))
+        signatures = [TEST_RPC_TRANSACTION_SIGNATURE, self.UNKNOWN_SIGNATURE]
+
+        self.helius.client.post_get_signature_statuses(signatures)
+        args, kwargs = api.call_args
+        assert args[0] == "POST"
+        assert args[1] == self.helius.url_api
+        assert kwargs["json"] == {"jsonrpc": "2.0", "id": "cyhole", "method": "getSignatureStatuses", "params": [signatures]}
+
+        self.helius.client.post_get_signature_statuses(signatures, PostGetSignatureStatusesBody(search_transaction_history = True))
+        _, kwargs = api.call_args
+        assert kwargs["json"]["params"] == [signatures, {"searchTransactionHistory": True}]
+
+    def test_post_get_signature_statuses_failed_transaction(self, mocker: MockerFixture) -> None:
+        """A transaction that landed and failed reads its error, at its slot."""
+        content = {
+            "jsonrpc": "2.0", "id": "cyhole",
+            "result": {"context": {"slot": 484347549}, "value": [{
+                "slot": 484347500, "confirmations": 12, "confirmationStatus": "confirmed",
+                "err": {"InstructionError": [3, {"Custom": 6001}]},
+                "status": {"Err": {"InstructionError": [3, {"Custom": 6001}]}},
+            }]},
+        }
+        mock_response = Response()
+        mock_response._content = json.dumps(content).encode()
+        mock_response.status_code = 200
+        mock_response.encoding = "utf-8"
+        mocker.patch("cyhole.core.client.APIClient.api", return_value = mock_response)
+        status = self.helius.client.post_get_signature_statuses([TEST_RPC_TRANSACTION_SIGNATURE]).result.value[0]
+        assert status is not None
+        assert status.err == {"InstructionError": [3, {"Custom": 6001}]}
+        assert status.confirmations == 12
+
+    @pytest.mark.parametrize("count", [0, 257])
+    def test_post_get_signature_statuses_count(self, mocker: MockerFixture, count: int) -> None:
+        """No signature, or more than 256, is refused before anything is sent."""
+        api = mocker.patch("cyhole.core.client.APIClient.api")
+        with pytest.raises(HeliusSignatureCountError):
+            self.helius.client.post_get_signature_statuses([self.UNKNOWN_SIGNATURE] * count)
+        api.assert_not_called()
+
+    def test_post_get_signature_statuses_not_a_list(self, mocker: MockerFixture) -> None:
+        """A single signature string is refused: it is not a list of them."""
+        api = mocker.patch("cyhole.core.client.APIClient.api")
+        with pytest.raises(TypeError):
+            self.helius.client.post_get_signature_statuses(TEST_RPC_TRANSACTION_SIGNATURE)  # type: ignore[arg-type]
+        api.assert_not_called()
+
+    # ─── getBlockHeight ───────────────────────────────────────────────────────
+
+    def test_post_get_block_height_sync(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getBlockHeight" — synchronous logic.
+
+        Mock Response File: postGetBlockHeight_default.json (mainnet's public RPC,
+        2026-12-21, finalized)
+        """
+        mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock("postGetBlockHeight_default"))
+        response = self.helius.client.post_get_block_height(PostGetBlockHeightBody(commitment = HeliusCommitment.FINALIZED.value))
+        assert isinstance(response, PostGetBlockHeightResponse)
+        assert response.result == 462348999
+
+    @pytest.mark.asyncio
+    async def test_post_get_block_height_async(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getBlockHeight" — asynchronous logic.
+
+        Mock Response File: postGetBlockHeight_default.json
+        """
+        mocker.patch("cyhole.core.client.AsyncAPIClient.api", return_value = self._raw_mock("postGetBlockHeight_default"))
+        async with self.helius.async_client as client:
+            response = await client.post_get_block_height()
+        assert response.result == 462348999
+
+    def test_post_get_block_height_request(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getBlockHeight" — request sent to the API: no params
+        without a body, the config with one.
+        """
+        api = mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock("postGetBlockHeight_default"))
+
+        self.helius.client.post_get_block_height()
+        args, kwargs = api.call_args
+        assert args[1] == self.helius.url_api
+        assert kwargs["json"] == {"jsonrpc": "2.0", "id": "cyhole", "method": "getBlockHeight", "params": []}
+
+        self.helius.client.post_get_block_height(PostGetBlockHeightBody(commitment = "finalized", min_context_slot = 484347000))
+        _, kwargs = api.call_args
+        assert kwargs["json"]["params"] == [{"commitment": "finalized", "minContextSlot": 484347000}]
+
+    def test_post_get_block_height_rpc_error(self, mocker: MockerFixture) -> None:
+        """A JSON-RPC error answer raises `HeliusRPCError`, not a validation error."""
+        mocker.patch("cyhole.core.client.APIClient.api", return_value = self._rpc_error_mock(code = -32016, message = "Minimum context slot has not been reached"))
+        with pytest.raises(HeliusRPCError) as error:
+            self.helius.client.post_get_block_height(PostGetBlockHeightBody(min_context_slot = 999999999999))
+        assert error.value.code == -32016
+
+    # ─── getLatestBlockhash ───────────────────────────────────────────────────
+
+    def test_post_get_latest_blockhash_sync(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getLatestBlockhash" — synchronous logic.
+
+        Mock Response File: postGetLatestBlockhash_default.json (mainnet's public RPC,
+        2026-12-21, confirmed: valid for 150 blocks past the finalized height read then)
+        """
+        mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock("postGetLatestBlockhash_default"))
+        response = self.helius.client.post_get_latest_blockhash(PostGetLatestBlockhashBody(commitment = HeliusCommitment.CONFIRMED.value))
+        assert isinstance(response, PostGetLatestBlockhashResponse)
+        assert response.result.value.blockhash == "BMY95ciBEoCrqk39D8r8BLXhu2Ywvj6ni4greoxeHuFE"
+        assert response.result.value.last_valid_block_height == 462349149
+        assert response.result.context.slot == 484347547
+
+    @pytest.mark.asyncio
+    async def test_post_get_latest_blockhash_async(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getLatestBlockhash" — asynchronous logic.
+
+        Mock Response File: postGetLatestBlockhash_default.json
+        """
+        mocker.patch("cyhole.core.client.AsyncAPIClient.api", return_value = self._raw_mock("postGetLatestBlockhash_default"))
+        async with self.helius.async_client as client:
+            response = await client.post_get_latest_blockhash()
+        assert response.result.value.last_valid_block_height == 462349149
+
+    def test_post_get_latest_blockhash_request(self, mocker: MockerFixture) -> None:
+        """
+        Unit Test for endpoint "getLatestBlockhash" — request sent to the API.
+        """
+        api = mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock("postGetLatestBlockhash_default"))
+
+        self.helius.client.post_get_latest_blockhash()
+        args, kwargs = api.call_args
+        assert args[1] == self.helius.url_api
+        assert kwargs["json"] == {"jsonrpc": "2.0", "id": "cyhole", "method": "getLatestBlockhash", "params": []}
+
+        self.helius.client.post_get_latest_blockhash(PostGetLatestBlockhashBody(commitment = "confirmed"))
+        _, kwargs = api.call_args
+        assert kwargs["json"]["params"] == [{"commitment": "confirmed"}]
+
+    # ─── another RPC node ─────────────────────────────────────────────────────
+
+    def test_rpc_url_sends_the_rpc_methods_elsewhere(self, mocker: MockerFixture) -> None:
+        """
+        With `rpc_url` the JSON-RPC methods go to that node, and the API key goes to
+        no one on them.
+        """
+        node = "https://api.mainnet-beta.solana.com"
+        other = Helius(api_key = "secret-key", rpc_url = node)
+        assert other.url_api == node
+        api = mocker.patch("cyhole.core.client.APIClient.api", return_value = self._raw_mock("postGetBlockHeight_default"))
+        other.client.post_get_block_height()
+        args, kwargs = api.call_args
+        assert args[1] == node
+        assert "secret-key" not in json.dumps([args, kwargs], default = str)
+
+    def test_rpc_url_default_is_helius(self) -> None:
+        """Without `rpc_url` the JSON-RPC methods go to Helius, as before."""
+        assert Helius(api_key = "k").url_api == "https://mainnet.helius-rpc.com/?api-key=k"
 
     # ─── getTransactionsByAddress ─────────────────────────────────────────────
 
