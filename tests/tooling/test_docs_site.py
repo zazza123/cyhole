@@ -40,5 +40,5 @@ def test_page_addresses_keep_their_html_ending():
 
 
 def test_the_logo_of_the_released_pypi_page_stays():
-    # The PyPI page of 0.4.0 loads this file from main.
-    assert (ROOT / "docs" / "config" / "images" / "logo.png").is_file()
+    # The README is the page of each release on PyPI, and reads the logo from main.
+    assert (ROOT / "docs" / "public" / "config" / "images" / "logo.png").is_file()
