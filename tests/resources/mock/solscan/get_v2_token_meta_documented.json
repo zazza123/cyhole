@@ -1,0 +1,33 @@
+{
+    "success": true,
+    "data": {
+        "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "name": "Jupiter",
+        "symbol": "JUP",
+        "icon": "https://static.jup.ag/jup/icon.png",
+        "decimals": 6,
+        "holder": 934344,
+        "creator": "JUPhop9E8ZfdJ5FNHhxQt4uAih822Vs4QpqsWcewFbq",
+        "create_tx": "4h5iBF43gC88BKrjkuC8RytGtKeMzj7Z93go9tPa3GCgnjgw1sQUsV4N44LCTxDuQ9KL8Sut88Jt1EunXNqptzbZ",
+        "created_time": 1706172863,
+        "metadata": {
+            "name": "Jupiter",
+            "image": "https://static.jup.ag/jup/icon.png",
+            "symbol": "JUP",
+            "description": "JUP is the official governance token for Jupiter.",
+            "twitter": "https://twitter.com/JupiterExchange",
+            "website": "https://jup.ag"
+        },
+        "metadata_uri": "https://static.jup.ag/jup/metadata.json",
+        "mint_authority": null,
+        "freeze_authority": null,
+        "supply": "6999215589596992",
+        "price": 0.4282786885245902,
+        "volume_24h": 54299454,
+        "market_cap": 2997664866.927551,
+        "market_cap_rank": 80,
+        "price_change_24h": -2.76792,
+        "total_dex_vol_24h": 14159420.453125,
+        "dex_vol_change_24h": 2.4651
+    }
+}

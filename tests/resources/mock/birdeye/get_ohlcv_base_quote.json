@@ -2,18 +2,31 @@
     "data": {
         "items": [
             {
-                "c": 24.41362256919705,
-                "h": 24.49053693406104,
-                "l": 24.350683512640458,
-                "o": 24.47148962093433,
-                "type": "15m",
-                "unixTime": 1691998200,
-                "baseAddress": "So11111111111111111111111111111111111111112",
-                "quoteAddress": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-                "vBase": 3409.157415062003,
-                "vQuote": 91515.13598700023
+                "o": 57.253666857831604,
+                "c": 57.126326113914814,
+                "h": 57.28855475390159,
+                "l": 56.97269053458698,
+                "vBase": 1641673.9949032944,
+                "vQuote": 33536104.234738998,
+                "unixTime": 1797944400
+            },
+            {
+                "o": 57.126326113914814,
+                "c": 57.61384693795708,
+                "h": 57.64800590812605,
+                "l": 57.11396649633905,
+                "vBase": 1911707.8736425347,
+                "vQuote": 63740926.88927094,
+                "unixTime": 1797948000
             }
-        ]
+        ],
+        "baseAddress": "So11111111111111111111111111111111111111112",
+        "quoteAddress": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "type": "1H",
+        "isScaledUiTokenBase": false,
+        "isScaledUiTokenQuote": false,
+        "multiplierBase": null,
+        "multiplierQuote": null
     },
     "success": true
 }

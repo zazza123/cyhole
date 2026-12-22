@@ -1,0 +1,41 @@
+{
+    "data": {
+        "items": [
+            {
+                "txHash": "3Tb8WeGmWEPmYC8QuANd5z3aJezqFwwL5UqfP4jj85HCunERDmy3L4XpST8BB2TbgnpzFPe9K2yuhhDevx6vvU2C",
+                "txIndex": 130,
+                "source": "whirlpool",
+                "blockUnixTime": 1797965658,
+                "txType": "add",
+                "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+                "owner": "6NcbT9g7xDTaBpAVJGjfQK4jW81KxBA5zH3nPdQVu9od",
+                "tokens": [
+                    {
+                        "symbol": "SOL",
+                        "decimals": 9,
+                        "address": "So11111111111111111111111111111111111111112",
+                        "amount": 2850000000,
+                        "uiAmount": 2.85,
+                        "price": 57.197044695040574,
+                        "nearestPrice": 57.197044695040574,
+                        "isScaledUiToken": false,
+                        "multiplier": null
+                    },
+                    {
+                        "symbol": "USDC",
+                        "decimals": 6,
+                        "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+                        "amount": 0,
+                        "uiAmount": 0,
+                        "price": 0.99977849,
+                        "nearestPrice": 0.99977849,
+                        "isScaledUiToken": false,
+                        "multiplier": null
+                    }
+                ]
+            }
+        ],
+        "hasNext": true
+    },
+    "success": true
+}

@@ -1,0 +1,21 @@
+{
+    "success": true,
+    "data": [
+        {
+            "collection_id": "fc8dd31116b25e6690d83f6fb102e67ac6a9364dc2b96285d636aed462c4a983",
+            "name": "SMB Gen2",
+            "symbol": "SMB",
+            "floor_price": 32.359,
+            "items": 5069,
+            "marketplaces": [
+                "M2mx93ekt1fmXSVkTrUL9xVFHkmME8HTUi5Cyc5aF7K",
+                "CJsLwbP1iu5DuUikHEJnLfANgKy6stB2uFgvBBHoyxwz",
+                "mmm3XBJg5gk8XJxEKBvdgptZz6SgK4tXvn36sodowMc",
+                "TSWAPaqyCSx2KABk68Shruf4rp7CxcNi8hAsbdwmHbN",
+                "hadeK9DLv9eA7ya5KCTqSvSvRZeJC3JgD5a9Y3CNbvu"
+            ],
+            "volumes": 4106.231117706,
+            "total_vol_prev_24h": 1295.469643436
+        }
+    ]
+}

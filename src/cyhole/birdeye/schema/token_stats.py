@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator
 
+from ._base import UnknownTokenResponse
+
 # classes used on GET "Token - Overview" endpoint
 class GetTokenOverviewData(BaseModel):
     """
@@ -17,17 +19,17 @@ class GetTokenOverviewData(BaseModel):
 
         Attributes:
             address: contract address of the token.
-            decimals: number of decimal places used by the token.
-            symbol: ticker symbol of the token.
-            name: human-readable name of the token.
+            decimals: number of decimal places used by the token; `None` when Birdeye does not know the token.
+            symbol: ticker symbol of the token; `None` when Birdeye does not know the token.
+            name: human-readable name of the token; `None` when Birdeye does not know the token.
             market_cap: current market capitalisation of the token in USD; `None` when Birdeye cannot compute it. (alias `marketCap`)
             fdv: fully-diluted valuation of the token in USD; `None` when Birdeye cannot compute it.
             extensions: free-form dictionary of optional metadata (CoinGecko id, website, social links, etc.); individual values may be `None`, and the whole dict can be `None` when Birdeye has no extra metadata for the token.
             logo_uri: URL of the token logo; `None` if Birdeye does not have a logo for the token. (alias `logoURI`)
-            liquidity: total on-chain liquidity of the token expressed in USD.
-            last_trade_unix_time: unix-second timestamp of the last observed trade involving the token. (alias `lastTradeUnixTime`)
-            last_trade_human_time: ISO-8601 timestamp of the last observed trade involving the token. (alias `lastTradeHumanTime`)
-            price: latest known price of the token expressed in USD.
+            liquidity: total on-chain liquidity of the token expressed in USD; `None` when Birdeye does not know the token.
+            last_trade_unix_time: unix-second timestamp of the last observed trade involving the token; `None` if no trades have been recorded. (alias `lastTradeUnixTime`)
+            last_trade_human_time: ISO-8601 timestamp of the last observed trade involving the token; `None` if no trades have been recorded. (alias `lastTradeHumanTime`)
+            price: latest known price of the token expressed in USD; `None` if no price datapoint is available.
             history_1m_price: snapshot price of the token in USD at the start of the trailing 1m window; `None` if the API has no price datapoint for the start of that window. (alias `history1mPrice`)
             price_change_1m_percent: price change versus the start of the trailing 1m window, expressed in percent; `None` if the change cannot be computed. (alias `priceChange1mPercent`)
             history_5m_price: snapshot price of the token in USD at the start of the trailing 5m window; `None` if the API has no price datapoint for the start of that window. (alias `history5mPrice`)
@@ -272,17 +274,17 @@ class GetTokenOverviewData(BaseModel):
             multiplier: scaling multiplier applied by the API to UI amounts of scaled-UI-amount tokens; `None` when not applicable.
     """
     address: str
-    decimals: int
-    symbol: str
-    name: str
+    decimals: int | None = None
+    symbol: str | None = None
+    name: str | None = None
     market_cap: float | None = Field(alias = "marketCap", default = None)
     fdv: float | None = None
     extensions: dict[str, str | None] | None = None
     logo_uri: str | None = Field(alias = "logoURI", default = None)
-    liquidity: float
-    last_trade_unix_time: int = Field(alias = "lastTradeUnixTime")
-    last_trade_human_time: datetime = Field(alias = "lastTradeHumanTime")
-    price: float
+    liquidity: float | None = None
+    last_trade_unix_time: int | None = Field(alias = "lastTradeUnixTime", default = None)
+    last_trade_human_time: datetime | None = Field(alias = "lastTradeHumanTime", default = None)
+    price: float | None = None
     history_1m_price: float | None = Field(alias = "history1mPrice", default = None)
     price_change_1m_percent: float | None = Field(alias = "priceChange1mPercent", default = None)
     history_5m_price: float | None = Field(alias = "history5mPrice", default = None)
@@ -568,15 +570,15 @@ class GetV3TokenMetaDataItem(BaseModel):
     extensions: dict[str, str | None] | None = None
     logo_uri: str | None = None
 
-class GetV3TokenMetaDataResponse(BaseModel):
+class GetV3TokenMetaDataResponse(UnknownTokenResponse):
     """
         Model used to represent the **Token - Metadata (Single)** endpoint from birdeye API.
 
         Attributes:
-            data: metadata of the requested token.
+            data: metadata of the requested token; `None` when Birdeye does not know the token.
             success: `True` when the API call completed without errors.
     """
-    data: GetV3TokenMetaDataItem
+    data: GetV3TokenMetaDataItem | None
     success: bool
 
 class GetV3TokenMetaDataMultipleResponse(BaseModel):
@@ -585,10 +587,10 @@ class GetV3TokenMetaDataMultipleResponse(BaseModel):
 
         Attributes:
             data: dictionary keyed by token contract address; each value is the metadata payload
-                for that token. Addresses that Birdeye does not recognise are omitted from the dict.
+                for that token, or `None` when Birdeye does not know it.
             success: `True` when the API call completed without errors.
     """
-    data: dict[str, GetV3TokenMetaDataItem]
+    data: dict[str, GetV3TokenMetaDataItem | None]
     success: bool
 
 
@@ -622,7 +624,7 @@ class GetV3TokenMarketDataItem(BaseModel):
     is_scaled_ui_token: bool | None = None
     multiplier: float | None = None
 
-class GetV3TokenMarketDataResponse(BaseModel):
+class GetV3TokenMarketDataResponse(UnknownTokenResponse):
     """
         Model used to represent the **Token - Market Data (Single)** endpoint from birdeye API.
 
@@ -630,7 +632,7 @@ class GetV3TokenMarketDataResponse(BaseModel):
             data: market snapshot of the requested token.
             success: `True` when the API call completed without errors.
     """
-    data: GetV3TokenMarketDataItem
+    data: GetV3TokenMarketDataItem | None
     success: bool
 
 class GetV3TokenMarketDataMultipleResponse(BaseModel):
@@ -639,10 +641,10 @@ class GetV3TokenMarketDataMultipleResponse(BaseModel):
 
         Attributes:
             data: dictionary keyed by token contract address; each value is the market snapshot for
-                that token. Unrecognised addresses are omitted from the dict.
+                that token, or `None` when Birdeye does not know it.
             success: `True` when the API call completed without errors.
     """
-    data: dict[str, GetV3TokenMarketDataItem]
+    data: dict[str, GetV3TokenMarketDataItem | None]
     success: bool
 
 
@@ -1170,10 +1172,10 @@ class GetV3TokenTradeDataMultipleResponse(BaseModel):
 
         Attributes:
             data: dictionary keyed by token contract address; each value is the trading-activity
-                snapshot for that token. Unrecognised addresses are omitted from the dict.
+                snapshot for that token, or `None` when Birdeye does not know it.
             success: `True` when the API call completed without errors.
     """
-    data: dict[str, GetV3TokenTradeDataItem]
+    data: dict[str, GetV3TokenTradeDataItem | None]
     success: bool
 
 # classes used on GET "Token - Liquidity (Single)" and "Token - Liquidity (Multiple)" endpoints

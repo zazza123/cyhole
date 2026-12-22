@@ -1,0 +1,15 @@
+{
+    "jsonrpc": "2.0",
+    "result": {
+        "last_indexed_slot": 484708009,
+        "total": 1,
+        "limit": 1000,
+        "items": [
+            [
+                "4zXUrP5DhWBHR7WaEUgSUNECxU1nU89DC4qyBgnAAojC7gSqC12vGTcC3Akw6tEnppw65K5wMUKLvPyL3BkJmN4M",
+                "MintToCollectionV1"
+            ]
+        ]
+    },
+    "id": "cyhole"
+}

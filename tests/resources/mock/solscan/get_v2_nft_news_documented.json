@@ -1,0 +1,87 @@
+{
+    "success": true,
+    "data": [
+        {
+            "info": {
+                "address": "778ijZKhjvD4ePsBMRsnhk4qSJqikjwS6sBgAeij348Y",
+                "collection": "Time Travelling Benji",
+                "collectionId": "13d27abddf2b05c498551454c7bde30067a5ec38243ea99ea79607c73abb5e41",
+                "collectionKey": "67e49cZfNVbBncyAjR4AKCfVSFF36ApKTC1kcJhPoZjx",
+                "createdTime": 1720414991,
+                "data": {
+                    "name": "Time Travelling Benji #51",
+                    "symbol": "TTB",
+                    "uri": "https://gateway.pinit.io/ipfs/QmTkNJ6ham4BL1Hi6L8hpkjQJsH19qapprvr8CGQDsuDKs/51.json",
+                    "sellerFeeBasisPoints": 690,
+                    "creators": [
+                        {
+                            "address": "4hmD2FWxwVfmizaJjbx32UV6hmTfWwUgTUjXbJ9KNsKy",
+                            "verified": 1,
+                            "share": 0
+                        },
+                        {
+                            "address": "4xxPpyKJAFaJHAYvYavUsrF59rPMCc2kUp7r5zVifzYF",
+                            "verified": 0,
+                            "share": 100
+                        }
+                    ],
+                    "id": 51
+                },
+                "meta": {
+                    "image": "https://na-assets.pinit.io/4xxPpyKJAFaJHAYvYavUsrF59rPMCc2kUp7r5zVifzYF/af6a50f5-214b-4078-931a-198631f92db6/51",
+                    "tokenId": 51,
+                    "name": "Time Travelling Benji #51",
+                    "symbol": "TTB",
+                    "description": "1137 Benjis are noble travelers of both time and space on a quest to seek the « Everything Answer », the ultimate truth that underpinned the cosmos.",
+                    "seller_fee_basis_points": 1000,
+                    "edition": 0,
+                    "attributes": [
+                        {
+                            "trait_type": "benji",
+                            "value": "Benji"
+                        },
+                        {
+                            "trait_type": "biome",
+                            "value": "Ice Era"
+                        },
+                        {
+                            "trait_type": "eyes",
+                            "value": "Sun Glasses"
+                        },
+                        {
+                            "trait_type": "head",
+                            "value": "Top Hat"
+                        },
+                        {
+                            "trait_type": "magic tools",
+                            "value": "Rosa"
+                        },
+                        {
+                            "trait_type": "mood",
+                            "value": "ᛝ"
+                        },
+                        {
+                            "trait_type": "mouth",
+                            "value": "ᛝ"
+                        },
+                        {
+                            "trait_type": "wings",
+                            "value": "ᛝ"
+                        }
+                    ],
+                    "properties": {
+                        "files": [
+                            {
+                                "uri": "https://na-assets.pinit.io/4xxPpyKJAFaJHAYvYavUsrF59rPMCc2kUp7r5zVifzYF/af6a50f5-214b-4078-931a-198631f92db6/51",
+                                "type": "image/gif"
+                            }
+                        ],
+                        "category": "image"
+                    },
+                    "retried": 0
+                },
+                "mintTx": "5GPCPy3Fk6ZGqBPPhjdRRacXrktdrDJkU3edvANjc8MmdBTwXGVRpTeGvh1NkHE5FF2NGxbT95D3Bk3NaRoGL8Dm"
+            }
+        }
+    ]
+}

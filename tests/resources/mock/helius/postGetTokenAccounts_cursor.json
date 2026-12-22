@@ -1,0 +1,28 @@
+{
+    "jsonrpc": "2.0",
+    "result": {
+        "last_indexed_slot": 484708021,
+        "total": 5,
+        "limit": 5,
+        "cursor": "11WrjWT69muy5VzHTU23DkAmLtENgu1Dm9ZtvRmPRGK",
+        "token_accounts": [
+            {
+                "address": "1163pYemGo7LTDRQRdVhNuWgrNFECKycf23Gi2vjCqB",
+                "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+                "owner": "4VsCuKBVf5pdhT8Th6FPsf9gv7KiPX3EzAMggh5oye87",
+                "amount": 5000000,
+                "delegated_amount": 0,
+                "frozen": false
+            },
+            {
+                "address": "118vMc1o2vaSzNhSVxFAobA3qN91XwBkHJU8vgiqjiA",
+                "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+                "owner": "4gxqEyyxtRq5LudXE8XFfid7yXpukTHBkSGsPqSzPpEP",
+                "amount": 8000000,
+                "delegated_amount": 0,
+                "frozen": false
+            }
+        ]
+    },
+    "id": "cyhole"
+}

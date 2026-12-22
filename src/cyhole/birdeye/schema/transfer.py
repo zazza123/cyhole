@@ -66,13 +66,16 @@ class PostTokenTransferItem(BaseModel):
             time: ISO-8601 timestamp of the transfer.
             unix_time: unix-second timestamp matching `time`.
             action: high-level classification of the on-chain action (e.g. `transfer`).
-            flow: direction of the transfer relative to the queried token (`in` / `out`).
+            flow: direction of the transfer (`in` / `out`); `None` when Birdeye does not tell it.
             token_address: contract address of the SPL token transferred.
-            token_info: compact identity payload (`address`, `decimals`, `symbol`, ...) of the token.
+            token_info: compact identity payload (`address`, `decimals`, `symbol`, ...) of the token;
+                `None` outside Solana.
+            decimals: number of decimal places used by the token; `None` on Solana, where it is in
+                `token_info`.
             from_address: wallet address that sent the tokens.
-            from_token_account: SPL token account on the sender side.
+            from_token_account: SPL token account on the sender side; `None` outside Solana.
             to_address: wallet address that received the tokens.
-            to_token_account: SPL token account on the receiver side.
+            to_token_account: SPL token account on the receiver side; `None` outside Solana.
             amount: raw amount transferred, in the token's smallest units (string).
             ui_amount: UI-formatted amount (i.e. `amount / 10**decimals`).
             price: per-token price in USD at the time of the transfer.
@@ -83,13 +86,14 @@ class PostTokenTransferItem(BaseModel):
     time: str
     unix_time: int
     action: str
-    flow: str
+    flow: str | None = None
     token_address: str
-    token_info: PostTokenTransferItemTokenInfo
+    token_info: PostTokenTransferItemTokenInfo | None = None
+    decimals: int | None = None
     from_address: str
-    from_token_account: str
+    from_token_account: str | None = None
     to_address: str
-    to_token_account: str
+    to_token_account: str | None = None
     amount: str
     ui_amount: float
     price: float
@@ -101,11 +105,14 @@ class PostTokenTransferResponse(BaseModel):
 
         Attributes:
             data: paginated list of transfer entries; the API returns the list directly under
-                `data` (no wrapping `items` key). To fetch the next page, reissue the call with
-                the appropriate `cursor` value.
+                `data` (no wrapping `items` key). A page can hold fewer items than the limit, or
+                none, and still have a next page.
+            next_cursor: value to pass as `cursor` in the body to get the next page; `None` on the
+                last page.
             success: `True` when the API call completed without errors.
     """
     data: list[PostTokenTransferItem]
+    next_cursor: str | None = None
     success: bool
 
 

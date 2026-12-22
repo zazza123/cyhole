@@ -1,0 +1,34 @@
+{
+    "success": true,
+    "data": [
+        {
+            "block_id": 276316793,
+            "trans_id": "5nNnNLQemrvYCZZJaxHAZnBLvFNaxRM46tAsyx2h1XoC8Xfi5Df773hyEgQtgb4yQJA11zkAGwVgsXTmDnjmnXea",
+            "block_time": 1720410820,
+            "activity_type": "ACTIVITY_AGG_TOKEN_SWAP",
+            "from_address": "DCAKuApAuZtVNYLk3KTAVW9GLWVvPbnb5CxxRRmVgcTr",
+            "sources": [
+                "2wT8Yq49kHgDzXuPxZSaeLaH1qbmGXtEyPy64bL7aD3c"
+            ],
+            "platform": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+            "routers": {
+                "token1": "So11111111111111111111111111111111111111112",
+                "token1_decimals": 9,
+                "amount1": 1392500000,
+                "token2": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+                "token2_decimals": 5,
+                "amount2": 885074062301,
+                "child_routers": [
+                    {
+                        "token1": "So11111111111111111111111111111111111111112",
+                        "token1_decimals": 9,
+                        "amount1": "1392500000",
+                        "token2": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+                        "token2_decimals": 5,
+                        "amount2": "885074062301"
+                    }
+                ]
+            }
+        }
+    ]
+}

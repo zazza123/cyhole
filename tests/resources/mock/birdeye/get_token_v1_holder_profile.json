@@ -1,64 +1,113 @@
 {
-  "success": true,
-  "data": {
-    "token": {
-      "creation_time": 1743621183,
-      "market_cap": 76953.927132964,
-      "liquidity": 31093.1204999,
-      "volume_1h": 98369093.075709,
-      "volume_1h_usd": 7724.716658279683,
-      "buy_volume_1h": 55864766.46463199,
-      "buy_volume_1h_usd": 4389.081586003591,
-      "sell_volume_1h": 42504326.61107701,
-      "sell_volume_1h_usd": 3335.6350722760917,
-      "is_scaled_ui_token": false,
-      "top10_holder": {
-        "hold_amount": "328262230.042939",
-        "percent_of_supply": 32.82937
-      }
+    "data": {
+        "token": {
+            "buy_volume_1h": 17617119.886391997,
+            "buy_volume_1h_usd": 17615941.452435043,
+            "creation_time": 1602610673,
+            "is_scaled_ui_token": false,
+            "liquidity": 479452230.25243,
+            "market_cap": 6362424266.668187,
+            "multiplier": null,
+            "sell_volume_1h": 19530162.162808,
+            "sell_volume_1h_usd": 19528871.446742743,
+            "top10_holder": {
+                "hold_amount": "3452178023.835618",
+                "percent_of_supply": 41.71579
+            },
+            "volume_1h": 37147282.0492,
+            "volume_1h_usd": 37144812.89917779
+        },
+        "holder_summary": {
+            "total_holder": 10298121,
+            "total_holding": 8275470303.92088,
+            "percent_of_supply": 100
+        },
+        "tags": [
+            {
+                "tag": "bundler",
+                "holder_count": 0,
+                "hold_amount": "0",
+                "percent_of_supply": 0,
+                "buy_volume": "0",
+                "sell_volume": "0",
+                "buy_volume_usd": "0",
+                "sell_volume_usd": "0",
+                "avg_buy_price": null,
+                "pnl": "0"
+            },
+            {
+                "tag": "sniper",
+                "holder_count": 0,
+                "hold_amount": "0",
+                "percent_of_supply": 0,
+                "buy_volume": "0",
+                "sell_volume": "0",
+                "buy_volume_usd": "0",
+                "sell_volume_usd": "0",
+                "avg_buy_price": null,
+                "pnl": "0"
+            },
+            {
+                "tag": "insider",
+                "holder_count": 0,
+                "hold_amount": "0",
+                "percent_of_supply": 0,
+                "buy_volume": "0",
+                "sell_volume": "0",
+                "buy_volume_usd": "0",
+                "sell_volume_usd": "0",
+                "avg_buy_price": null,
+                "pnl": "0"
+            },
+            {
+                "tag": "dev",
+                "holder_count": 1,
+                "hold_amount": "20.039815",
+                "percent_of_supply": 0,
+                "buy_volume": "0",
+                "sell_volume": "0",
+                "buy_volume_usd": "0",
+                "sell_volume_usd": "0",
+                "avg_buy_price": null,
+                "pnl": "0"
+            },
+            {
+                "tag": "smart_trader",
+                "holder_count": 4050,
+                "hold_amount": "27978310.808016",
+                "percent_of_supply": 0.33809,
+                "buy_volume": "1846582246.27694",
+                "sell_volume": "1701191966.8674896",
+                "buy_volume_usd": "1846378638.227511",
+                "sell_volume_usd": "1700864085.5563838",
+                "avg_buy_price": "0.99988974",
+                "pnl": "-161532.85614496178"
+            },
+            {
+                "tag": "kol",
+                "holder_count": 930,
+                "hold_amount": "2493161.614352",
+                "percent_of_supply": 0.03013,
+                "buy_volume": "784166808.7336673",
+                "sell_volume": "577162173.508569",
+                "buy_volume_usd": "784039241.4644089",
+                "sell_volume_usd": "577089568.3174129",
+                "avg_buy_price": "0.99983732",
+                "pnl": "4607.531196807016"
+            },
+            {
+                "tag": "whales",
+                "holder_count": 1489,
+                "hold_amount": "6061047777.530061",
+                "percent_of_supply": 73.24113,
+                "buy_volume": "79946426977.75447",
+                "sell_volume": "86783986918.43762",
+                "buy_volume_usd": "79935000041.75983",
+                "sell_volume_usd": "86774067235.97897",
+                "avg_buy_price": "0.99985707",
+                "pnl": "2469198.2236935305"
+            }
+        ]
     },
-    "holder_summary": {
-      "total_holder": 409,
-      "total_holding": 516552632.417262,
-      "percent_of_supply": 51.660209
-    },
-    "tags": [
-      {
-        "tag": "bundler",
-        "holder_count": 404,
-        "hold_amount": "504468333.328127",
-        "percent_of_supply": 50.45166,
-        "buy_volume": "2323780188.2655096",
-        "sell_volume": "1845315786.9764643",
-        "buy_volume_usd": "329574.1593590265",
-        "sell_volume_usd": "259958.9376750694",
-        "avg_buy_price": "0.00014183",
-        "pnl": "-36019.85710298"
-      },
-      {
-        "tag": "sniper",
-        "holder_count": 0,
-        "hold_amount": "0",
-        "percent_of_supply": 0,
-        "buy_volume": "0",
-        "sell_volume": "0",
-        "buy_volume_usd": "0",
-        "sell_volume_usd": "0",
-        "avg_buy_price": "0",
-        "pnl": "0"
-      },
-      {
-        "tag": "dev",
-        "holder_count": 1,
-        "hold_amount": "0",
-        "percent_of_supply": 0,
-        "buy_volume": "82538461.538461",
-        "sell_volume": "82538461.538461",
-        "buy_volume_usd": "209.95208323574846",
-        "sell_volume_usd": "332.72892173159056",
-        "avg_buy_price": "0.00000254",
-        "pnl": "122.77683849584209"
-      }
-    ]
-  }
+    "success": true
 }

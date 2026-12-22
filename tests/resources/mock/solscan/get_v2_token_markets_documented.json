@@ -1,0 +1,20 @@
+{
+    "success": true,
+    "data": [
+        {
+            "pool_id": "FFcYgSSgWHforA9rXXkA48p8YFoz8TSW85Jpo3CQHDyS",
+            "program_id": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA",
+            "token_1": "Cm6fNnMk7NfzStP9CZpsQA2v3jjzbcYGAxdJySmHpump",
+            "token_2": "So11111111111111111111111111111111111111112",
+            "token_account_1": "E2FpVwec153waKKZBUhDKqJCtEZP7eTYD7pd7b4XuoBB",
+            "token_account_2": "6x9phiqV6MqQoRaoqKfTA6E8eWCqaRsoH9arq22KrstD",
+            "total_trades_24h": 2616,
+            "total_trades_prev_24h": 4175,
+            "total_volume_24h": 471318.87290519784,
+            "total_volume_prev_24h": 761765.1734031036,
+            "total_tvl": 827202.6155186555,
+            "num_trader_24h": 811,
+            "num_trader_prev_24h": 1115
+        }
+    ]
+}

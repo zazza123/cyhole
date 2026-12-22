@@ -9,7 +9,8 @@ class GetTokenHolderItem(BaseModel):
         Attributes:
             mint: contract address of the SPL token being held.
             owner: wallet address that owns the token balance.
-            token_account: SPL token account address holding the balance for `owner`.
+            token_account: SPL token account address holding the balance for `owner`; `None` outside
+                Solana.
             amount: raw amount held, expressed in the token's smallest units (string).
             decimals: number of decimal places used by the token.
             ui_amount: UI-formatted amount (i.e. `amount` divided by `10 ** decimals`) as a number.
@@ -20,7 +21,7 @@ class GetTokenHolderItem(BaseModel):
     """
     mint: str
     owner: str
-    token_account: str
+    token_account: str | None = None
     amount: str
     decimals: int
     ui_amount: float
@@ -32,9 +33,10 @@ class GetTokenHolderData(BaseModel):
         Payload of the v3 Token - Holder response.
 
         Attributes:
-            items: ranked list of top holder entries (largest balance first by default).
+            items: ranked list of top holder entries (largest balance first by default); empty for a
+                token nobody holds.
     """
-    items: list[GetTokenHolderItem]
+    items: list[GetTokenHolderItem] = []
 
 class GetTokenHolderResponse(BaseModel):
     """
@@ -105,12 +107,15 @@ class GetHolderDistributionEntry(BaseModel):
         Single holder entry in a Token - Holder Distribution response.
 
         Attributes:
-            wallet: wallet (or SPL token-account, depending on the request `address_type`) address.
+            wallet: wallet address; `None` when the request asks for token accounts
+                (`address_type`).
+            token_account: SPL token account address; `None` when the request asks for wallets.
             holding: balance of the holder expressed in UI units, as a string to preserve precision.
-            percent_of_supply: share of the token's total supply held, expressed as a fraction in
-                `[0, 1]`.
+            percent_of_supply: share of the token's total supply held, expressed as a percent
+                (`[0, 100]`).
     """
-    wallet: str
+    wallet: str | None = None
+    token_account: str | None = None
     holding: str
     percent_of_supply: float
 
@@ -147,8 +152,8 @@ class GetHolderDistributionSummary(BaseModel):
         Attributes:
             total_holding: cumulative balance of matched holders in UI units, as a string to preserve
                 precision.
-            percent_of_supply: cumulative `total_holding` expressed as a fraction (`[0, 1]`) of total
-                supply.
+            percent_of_supply: cumulative `total_holding` expressed as a percent (`[0, 100]`) of
+                total supply.
             wallet_count: number of distinct holders that matched the filter range.
     """
     total_holding: str
@@ -162,16 +167,17 @@ class GetHolderDistributionData(BaseModel):
         Attributes:
             token_address: contract address of the token the distribution refers to.
             mode: filter mode actually applied (`top` or `percent`).
-            range: supply-share range used by the filter.
+            range: supply-share range used by the filter; `None` when Birdeye does not repeat it.
             holders: list of individual holder entries (empty when `include_list=false`).
-            pagination: pagination metadata describing the returned batch and total match count.
+            pagination: pagination metadata describing the returned batch and total match count; `None`
+                when Birdeye does not send it.
             summary: cumulative figures over the holders that matched the filter range.
     """
     token_address: str
     mode: str
-    range: GetHolderDistributionRange
+    range: GetHolderDistributionRange | None = None
     holders: list[GetHolderDistributionEntry]
-    pagination: GetHolderDistributionPagination
+    pagination: GetHolderDistributionPagination | None = None
     summary: GetHolderDistributionSummary
 
 class GetHolderDistributionResponse(BaseModel):
@@ -211,7 +217,8 @@ class GetHolderProfileTagBreakdown(BaseModel):
             holder_count: number of distinct wallets currently classified under `tag`.
             hold_amount: cumulative holding of wallets in this tag, in UI units (string).
             percent_of_supply: cumulative `hold_amount` expressed as a percent (`[0, 100]`) of total supply.
-            avg_buy_price: average buy price (USD) across the wallets in this tag (string).
+            avg_buy_price: average buy price (USD) across the wallets in this tag (string); `None` when
+                none of them bought the token.
             buy_volume: cumulative buy volume of wallets in this tag, in the token UI units (string).
             buy_volume_usd: cumulative buy volume of wallets in this tag, expressed in USD (string).
             sell_volume: cumulative sell volume of wallets in this tag, in the token UI units (string).
@@ -222,7 +229,7 @@ class GetHolderProfileTagBreakdown(BaseModel):
     holder_count: int
     hold_amount: str
     percent_of_supply: float
-    avg_buy_price: str
+    avg_buy_price: str | None = None
     buy_volume: str
     buy_volume_usd: str
     sell_volume: str
@@ -310,7 +317,8 @@ class GetTokenHolderPositionItem(BaseModel):
                 `insider`, `dev`, `smart_trader`); empty when no tags are assigned.
             hold_amount: current balance of the wallet in the token, in UI units (string).
             percent_of_supply: current balance expressed as a percent (`[0, 100]`) of total supply.
-            avg_buy_price: volume-weighted average buy price across all of the wallet's buy trades, in USD (string).
+            avg_buy_price: volume-weighted average buy price across all of the wallet's buy trades, in USD
+                (string); `None` when the wallet never bought the token.
             buy_count: number of buy trades executed by the wallet on the token over the lookup window.
             buy_volume: cumulative buy volume in the token UI units (string).
             buy_volume_usd: cumulative buy volume in USD (string).
@@ -318,13 +326,14 @@ class GetTokenHolderPositionItem(BaseModel):
             sell_volume: cumulative sell volume in the token UI units (string).
             sell_volume_usd: cumulative sell volume in USD (string).
             pnl: cumulative profit-and-loss for this wallet on the token, in USD (string).
-            first_trade_at: ISO-8601 timestamp of the wallet's first observed trade on the token.
+            first_trade_at: ISO-8601 timestamp of the wallet's first observed trade on the token; `None`
+                when the wallet never traded it, for example when it only received a transfer.
     """
     wallet_address: str
     labels: list[str] = []
     hold_amount: str
     percent_of_supply: float
-    avg_buy_price: str
+    avg_buy_price: str | None = None
     buy_count: int
     buy_volume: str
     buy_volume_usd: str
@@ -332,7 +341,7 @@ class GetTokenHolderPositionItem(BaseModel):
     sell_volume: str
     sell_volume_usd: str
     pnl: str
-    first_trade_at: str
+    first_trade_at: str | None = None
 
 class GetTokenHolderPositionsResponse(BaseModel):
     """

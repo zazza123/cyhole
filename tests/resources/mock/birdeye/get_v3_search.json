@@ -1,36 +1,38 @@
 {
-    "success": true,
     "data": {
         "items": [
             {
                 "type": "token",
                 "result": [
                     {
-                        "name": "Wrapped SOL",
-                        "symbol": "SOL",
-                        "address": "So11111111111111111111111111111111111111112",
-                        "decimals": 9,
-                        "fdv": 85000000000.0,
-                        "market_cap": 73000000000.0,
-                        "liquidity": 500000000.0,
-                        "price": 150.5,
-                        "price_change_24h_percent": 2.3,
-                        "volume_24h_usd": 1000000000.0,
-                        "volume_24h_change_percent": 5.0,
-                        "trade_24h": 500000,
-                        "trade_24h_change_percent": 3.0,
-                        "buy_24h": 250000,
-                        "buy_24h_change_percent": 2.0,
-                        "sell_24h": 250000,
-                        "sell_24h_change_percent": 1.0,
-                        "unique_wallet_24h": 100000,
-                        "unique_view_24h_change_percent": 1.5,
-                        "last_trade_unix_time": 1700000000,
-                        "logoURI": "https://raw.githubusercontent.com/solana-labs/token-list/main/assets/mainnet/So11111111111111111111111111111111111111112/logo.png",
+                        "name": "Bonk",
+                        "symbol": "Bonk",
+                        "address": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
                         "network": "solana",
-                        "verify_status": "verified",
-                        "created_at": "2021-01-01T00:00:00",
-                        "num_markets": 100
+                        "decimals": 5,
+                        "logo_uri": "https://arweave.net/hQiPZOsRZXGXBJd_82PhVdlM_hACsT_q6wqwf5cSY7I",
+                        "fdv": 164864942.11955547,
+                        "liquidity": 4082080.4001896684,
+                        "price": 1.8735877291258852e-06,
+                        "price_change_24h_percent": -1.7485499876443458,
+                        "sell_24h": 15847,
+                        "sell_24h_change_percent": -5.362794864138549,
+                        "buy_24h": 15877,
+                        "buy_24h_change_percent": -4.802734140784266,
+                        "unique_wallet_24h": 3033,
+                        "unique_wallet_24h_change_percent": 1.88108834397044,
+                        "trade_24h": 31724,
+                        "trade_24h_change_percent": -5.083325853454208,
+                        "volume_24h_change_percent": 0.6522347310886636,
+                        "volume_24h_usd": 489576.97675777215,
+                        "last_trade_unix_time": 1797966027,
+                        "last_trade_human_time": "2026-12-22T19:00:27",
+                        "verified": true,
+                        "market_cap": 164828855.28814495,
+                        "supply": 87974986559634,
+                        "updated_time": 1797966027,
+                        "is_scaled_ui_token": false,
+                        "multiplier": null
                     }
                 ]
             },
@@ -38,20 +40,23 @@
                 "type": "market",
                 "result": [
                     {
-                        "name": "SOL-USDC",
-                        "address": "58oQChx4yWmvKdwLLZzBi4ChoCc2fqCUWaS3uEDpkktD",
-                        "source": "Raydium",
-                        "base_address": "So11111111111111111111111111111111111111112",
-                        "quote_address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
-                        "liquidity": 45000000.0,
-                        "price": 150.5,
-                        "volume_24h_usd": 300000000.0,
-                        "logoURI": null,
-                        "network": "solana",
-                        "created_at": "2021-03-01T00:00:00"
+                        "name": "BONK-WETH",
+                        "address": "0x6766b8fC33192Ea986e359Fe2e3Ce99C1fBC07e1",
+                        "network": "arbitrum",
+                        "liquidity": null,
+                        "unique_wallet_24h": 0,
+                        "trade_24h": 0,
+                        "trade_24h_change_percent": null,
+                        "volume_24h_usd": 0,
+                        "amount_base": 1979770715.1243162,
+                        "amount_quote": 5.0992951086855e-05,
+                        "base_mint": "0x6ece00Aba1Ff5286bb6D05561deF5dE75de9C78A",
+                        "quote_mint": "0xbb06443B30E6DFe896b4d6d10504Cf2b46326C06",
+                        "creation_time": "2023-03-26T07:19:59.886Z"
                     }
                 ]
             }
         ]
-    }
+    },
+    "success": true
 }
