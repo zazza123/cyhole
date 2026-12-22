@@ -1,0 +1,11 @@
+{#-
+  The page of an address that does not exist. Replaces Zensical's 404.html.
+-#}
+{% extends "main.html" %}
+{% block content %}
+  <div class="cy-not-found">
+    {% include ".icons/material/star-four-points-outline.svg" %}
+    <h1>404 - Not found</h1>
+    <p>There is nothing here. The <a href="{{ config.site_url | d('/', true) }}">home page</a> or the search can help you find what you were looking for.</p>
+  </div>
+{% endblock %}

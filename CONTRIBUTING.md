@@ -11,7 +11,7 @@ process; how the library is built is written elsewhere.
 | [`README.md`](README.md) and the [documentation](https://zazza123.github.io/cyhole/) | What cyhole is and how to use it |
 | `CONTRIBUTING.md` | How work moves forward — this file |
 | [`CLAUDE.md`](CLAUDE.md) | How the library is built: layers, naming, docstrings, testing |
-| [New `Interaction`](docs/development/new-interaction.md) | How to add an API, with a worked example |
+| [New `Interaction`](docs/public/development/new-interaction.md) | How to add an API, with a worked example |
 | [`.claude/skills/`](.claude/skills/) | How to carry out a procedure, step by step — written for coding agents, readable by anyone |
 | [`AGENTS.md`](AGENTS.md) | Where coding agents other than Claude Code find all of the above |
 
@@ -46,16 +46,16 @@ The checks a pull request must pass — CI runs the same ones:
 ```bash
 uv run ruff check src/cyhole tests scripts
 uv run pytest
-uv run mkdocs build --strict   # when documentation or docstrings changed
+uv run zensical build --strict   # when documentation or docstrings changed
 ```
 
 The tests need no API key and no internet access: they read the responses saved
 in `tests/resources/mock/`. To call the real APIs, copy
 `tests/test.default.ini` to `tests/test.ini`, which git ignores, and edit the
-copy; [Testing](docs/development/testing.md) explains how. **Never commit an API
+copy; [Testing](docs/public/development/testing.md) explains how. **Never commit an API
 key**, and check that a response you saved does not contain one.
 
-To preview the documentation site: `uv run mkdocs serve`.
+To preview the documentation site: `uv run zensical serve`.
 
 ## Issues
 
@@ -98,9 +98,9 @@ Issues are classified along independent axes. Only `type:` is mandatory.
 
 | `area:` | Code | Documentation |
 |---|---|---|
-| `core` | `src/cyhole/core/` | `docs/development/core/` |
-| `interactions` | `src/cyhole/<name>/`, its tests and saved responses | `docs/interactions/<name>/` |
-| `docs` | `docs/`, `mkdocs.yml`, docstrings | — |
+| `core` | `src/cyhole/core/` | `docs/public/development/core/` |
+| `interactions` | `src/cyhole/<name>/`, its tests and saved responses | `docs/public/interactions/<name>/` |
+| `docs` | `docs/`, `zensical.toml`, docstrings | — |
 | `ci` | `.github/`, `scripts/`, `tests/tooling/`, `pyproject.toml` | — |
 
 **`interaction:` is which API is involved**, independently of `area:` — a page
@@ -340,14 +340,14 @@ written down:
    - `tests/test_<name>.py` tests both, on responses saved in
      `tests/resources/mock/<name>/`, and `tests/config.py` and
      `tests/test.default.ini` have its section;
-   - `docs/interactions/<name>/` has its six pages, listed in the `nav` of
-     `mkdocs.yml`, and the tables of `README.md` and
-     `docs/interactions/index.md` name it;
+   - `docs/public/interactions/<name>/` has its six pages, listed in the `nav` of
+     `zensical.toml`, and the tables of `README.md` and
+     `docs/public/interactions/index.md` name it;
    - the `interaction:<name>` label is in `.github/labels.yml`, with an option
      in the *Interaction* menu of every issue form. A test fails if the two
      drift apart.
 
-[New `Interaction`](docs/development/new-interaction.md) walks through an
+[New `Interaction`](docs/public/development/new-interaction.md) walks through an
 example, and the
 [`cyhole-interaction-creation`](.claude/skills/cyhole-interaction-creation/SKILL.md)
 skill lists every step. Changes to an existing one follow

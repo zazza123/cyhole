@@ -1,0 +1,145 @@
+/* cyhole theme: black and white, the star, the home hero. */
+
+[data-md-color-scheme="default"] {
+  --cy-ink: #111113;
+  --cy-paper: #ffffff;
+
+  --md-default-bg-color: var(--cy-paper);
+  --md-default-fg-color: #111113de;
+  --md-default-fg-color--light: #11111399;
+  --md-default-fg-color--lighter: #11111352;
+  --md-default-fg-color--lightest: #11111314;
+}
+
+[data-md-color-scheme="slate"] {
+  --cy-ink: #f4f4f5;
+  --cy-paper: #0c0c0e;
+
+  --md-hue: 240;
+  --md-default-bg-color: var(--cy-paper);
+  --md-default-bg-color--light: #0c0c0eb3;
+  --md-default-bg-color--lighter: #0c0c0e4d;
+  --md-default-bg-color--lightest: #0c0c0e1f;
+  --md-default-fg-color: #f4f4f5de;
+  --md-default-fg-color--light: #f4f4f5a3;
+  --md-default-fg-color--lighter: #f4f4f552;
+  --md-default-fg-color--lightest: #f4f4f51f;
+  --md-code-bg-color: #18181b;
+}
+
+[data-md-color-scheme="default"],
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #111113;
+  --md-primary-fg-color--light: #27272a;
+  --md-primary-fg-color--dark: #000000;
+  --md-primary-bg-color: #f4f4f5;
+  --md-primary-bg-color--light: #f4f4f5b3;
+  --md-accent-fg-color: var(--cy-ink);
+  --md-accent-fg-color--transparent: color-mix(in srgb, var(--cy-ink) 8%, transparent);
+  --md-accent-bg-color: var(--cy-paper);
+  --md-accent-bg-color--light: color-mix(in srgb, var(--cy-paper) 70%, transparent);
+  --md-typeset-a-color: var(--cy-ink);
+}
+
+/* The palette has no colour to tell a link from the text, so links are underlined. */
+.md-typeset :is(p, li, td, dd, figcaption) a:not(.md-button, .headerlink, .cy-credit) {
+  text-decoration: underline;
+  text-decoration-color: var(--md-default-fg-color--lighter);
+  text-underline-offset: 0.2em;
+}
+
+.md-typeset :is(p, li, td, dd, figcaption) a:not(.md-button, .headerlink, .cy-credit):is(:hover, :focus) {
+  text-decoration-color: currentcolor;
+}
+
+/* API reference: the members of a class or module are indented under it. */
+div.doc-contents:not(.first) {
+  padding-left: 10px;
+  border-left: 3px solid var(--md-code-bg-color);
+  margin-bottom: 25px;
+}
+
+/* Home page hero: the star next to the name, the title for screen readers. */
+.md-typeset .cy-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-block: 0.5rem 2rem;
+}
+
+.md-typeset .cy-hero svg {
+  width: 6rem;
+  height: 6rem;
+  flex: none;
+  fill: currentcolor;
+}
+
+.md-typeset .cy-hero__text {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.md-typeset .cy-hero h1 {
+  margin: 0;
+  font-size: 3.2rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset .cy-hero p {
+  margin: 0.4rem 0 0;
+  font-size: 1rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .cy-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.7rem;
+}
+
+.md-typeset .cy-badges img {
+  display: block;
+  height: 20px;
+}
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .cy-hero svg {
+    width: 3.6rem;
+    height: 3.6rem;
+  }
+}
+
+/* 404 page */
+.md-typeset .cy-not-found {
+  margin-block: 2rem;
+  text-align: center;
+}
+
+.md-typeset .cy-not-found svg {
+  width: 6rem;
+  height: 6rem;
+  fill: currentcolor;
+}
+
+/* Footer credit: the Andromeda Labs mark at its 24 px minimum size, then the name */
+.md-copyright .cy-credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  vertical-align: middle;
+}
+
+.md-copyright .cy-credit img {
+  width: 24px;
+  height: 24px;
+}
+
+[data-md-color-scheme="default"] .md-copyright .cy-credit img[src$="#only-dark"],
+[data-md-color-scheme="slate"] .md-copyright .cy-credit img[src$="#only-light"] {
+  display: none;
+}

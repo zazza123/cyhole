@@ -69,10 +69,10 @@ Run every gate and read its output — never tick a gate you did not run:
 ```bash
 uv run ruff check src/cyhole tests scripts
 uv run pytest
-uv run mkdocs build --strict   # docs/, mkdocs.yml or a docstring changed
+uv run zensical build --strict   # docs/, zensical.toml or a docstring changed
 ```
 
-If the change alters behaviour, update `docs/` with the
+If the change alters behaviour, update `docs/public/` with the
 `cyhole-writing-documentation` skill.
 
 ## Opening the pull request

@@ -32,7 +32,7 @@ uv run coverage run -m pytest
 uv run ruff check src/cyhole tests scripts
 
 # Build the documentation
-uv run mkdocs build --strict
+uv run zensical build --strict
 ```
 
 ## Test Configuration
@@ -104,14 +104,14 @@ def _get_foo(self, sync: bool) -> FooResponse | Coroutine[None, None, FooRespons
 ## Coding Standards
 
 - Python 3.12+. All code fully typed. Use `list`/`dict`/`str | None` — not `List`/`Dict`/`Optional`.
-- All classes, methods, and functions need docstrings with `Parameters`, `Returns`, `Raises` sections (mkdocs-compatible).
-- For `pydantic.BaseModel` subclasses (response/body schemas, sub-schemas), use the `Attributes:` section to document fields — **not** `Parameters:`. Griffe (mkdocstrings' parser) matches `Parameters:` against the function/`__init__` signature and will raise "Parameter X does not appear in the function signature" warnings on pydantic classes, aborting `mkdocs build --strict`.
+- All classes, methods, and functions need docstrings with `Parameters`, `Returns`, `Raises` sections (Google style, read by mkdocstrings).
+- For `pydantic.BaseModel` subclasses (response/body schemas, sub-schemas), use the `Attributes:` section to document fields — **not** `Parameters:`. Griffe (mkdocstrings' parser) matches `Parameters:` against the function/`__init__` signature and raises "Parameter X does not appear in the function signature" on pydantic classes, which `tests/tooling/test_docstrings.py` refuses.
 - Operators surrounded by spaces: `x = 1`, not `x=1`.
 - **If an endpoint takes more than ~3 meaningful inputs, define a Pydantic model and accept it as a single argument** instead of enumerating every param on the method signature. For POST endpoints name it `Post{EndpointName}Body` (the historical name) and pass it via `json = body.model_dump(exclude_none = True)`. For GET endpoints with many filters name it `Get{EndpointName}Query` and pass its `model_dump(exclude_none = True)` (or its fields) as `params`. This applies even when the API doesn't have a "body" — the goal is keeping the method signature usable. Example: `GetV3TokenListQuery` (57 filters) on Birdeye.
 
 ### Functional descriptions are mandatory
 
-`cyhole` is a **library consumed by end-users** as their central interface to crypto APIs. Users rely on docstrings (rendered into the mkdocs site) to understand what each endpoint does without reading the upstream API docs. Two surfaces require special care:
+`cyhole` is a **library consumed by end-users** as their central interface to crypto APIs. Users rely on docstrings (rendered into the documentation site) to understand what each endpoint does without reading the upstream API docs. Two surfaces require special care:
 
 - **Endpoint methods** (private `_{verb}_{name}` on the `Interaction` class, plus public `{verb}_{name}` on sync and async clients): the docstring MUST open with a one-or-two-sentence functional description explaining *what the endpoint returns, what it is useful for, and any important caveats* — not just restate the method name. The `Parameters` section must describe each parameter's meaning, units, defaults, and any valid-value enum it must come from.
 - **Schema classes** (response models, POST body models, sub-schemas in `schema.py`): every class needs a docstring saying what it represents, and every documented field needs a description covering its meaning, units, and the condition under which it is `None` (for optional fields).
@@ -123,7 +123,7 @@ If a function or schema lacks a functional description, the change is not comple
 These checks are mandatory before declaring any task done. Run them and fix anything they surface — do not commit or open a PR with outstanding warnings.
 
 - **After any code change in `src/`**: run `uv run ruff check src/cyhole tests scripts` and resolve every reported issue.
-- **After any docs change** (anything in `docs/`, `mkdocs.yml`, or any docstring referenced by mkdocstrings — i.e. virtually every change in `src/cyhole/`): run `uv run mkdocs build --strict` and ensure it completes with zero WARNINGs and zero ERRORs. Strict mode aborts on warnings, so this catches broken cross-references, missing modules, and griffe docstring issues that the non-strict build silently hides.
+- **After any docs change** (anything in `docs/public/`, `zensical.toml`, or any docstring referenced by mkdocstrings — i.e. virtually every change in `src/cyhole/`): run `uv run zensical build --strict` and `uv run pytest tests/tooling`. The strict build refuses broken links, cross-references and missing modules. It only prints docstring mistakes, so the tests are what refuses those, and pages missing from the navigation.
 
 ## Scaling patterns for large interactions
 
@@ -180,6 +180,6 @@ The same split applies to tests when a single `test_{name}.py` becomes unwieldy:
 2. Add `{name}` section to `tests/test.default.ini` with `mock_response` and `mock_folder`.
 3. Extend `tests/config.py` for the new interaction.
 4. Create `tests/test_{name}.py` and `tests/resources/mock/{name}/` fixture folder.
-5. Create `docs/interactions/{name}/` with 6 markdown files.
-6. Register in `mkdocs.yml` under `nav.Interactions`.
+5. Create `docs/public/interactions/{name}/` with 6 markdown files.
+6. Register in `zensical.toml`, in the *Interactions* list of `nav`.
 7. Add `interaction:{name}` to `.github/labels.yml` and to the *Interaction* menu of every form in `.github/ISSUE_TEMPLATE/`.
