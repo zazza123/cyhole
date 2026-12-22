@@ -1,113 +1,138 @@
-name: tests
+name: CI
 
+# The validation gate: lint, the test suite on every supported Python, the
+# oldest dependency versions pyproject.toml allows, and the documentation build.
+# Runs on every pull request to main and on every push to main, whatever files
+# changed: a required check that is skipped would block the pull request.
+#
+# `ci-success` is the only check of this file to mark as required: it fails when
+# any job failed or was cancelled.
+#
+# Every job has a time limit a few times its usual duration, here and in the
+# other workflows: a step that hangs fails its job within minutes, where it
+# would hold the pull request until GitHub's own limit of six hours.
+#
+# Tool versions (ruff, pytest, …) come from uv.lock, so a new release of a tool
+# cannot turn this red without a deliberate lockfile change.
+#
+# publish-smokeshow.yml finds this workflow by its name.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'tests/**'
-      - '.github/workflows/execute-tests.yml'
   pull_request:
     branches: [main]
-    paths:
-      - 'src/**'
-      - 'tests/**'
-      - '.github/workflows/execute-tests.yml'
-  release:
-    types: [created]
+  push:
+    branches: [main]
+  workflow_call:
 
 permissions: {}
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   lint:
-    name: execute the lint on cyhole code and tests code
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
-
-      # setup python
-      - name: setup python
-        uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-
-      # manage caches
-      - name: create cache
-        uses: actions/cache@v6
-        id: cache
-        with:
-          path: ${{ env.pythonLocation }}
-          key: ${{ runner.os }}-py-${{ env.pythonLocation }}-${{ hashFiles('pyproject.toml') }}-lint
-
-      # install dependencies
-      - name: install pip and dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
-        run: |
-          pip install --upgrade pip
-          pip install -e ".[test]"
-
-      # execute lint
-      - name: execute lint
-        run: ruff check src/cyhole tests
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - run: uv run ruff check src/cyhole tests scripts
 
   test:
-    name: execute the tests on the library code
-    runs-on: ubuntu-24.04
+    name: test (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
     strategy:
+      fail-fast: false
       matrix:
-        python-version:
-          - "3.12"
+        python: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
-
-      # setup test configuration
-      - name: rename file
-        run: mv tests/test.default.ini tests/test.ini
-
-      # setup environment
-      - name: setup python
-        uses: actions/setup-python@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
 
-      # manage caches
-      - name: create cache
-        uses: actions/cache@v6
-        id: cache
-        with:
-          path: ${{ env.pythonLocation }}
-          key: ${{ runner.os }}-py-${{ env.pythonLocation }}-${{ hashFiles('pyproject.toml') }}-test
-
-      # install dependencies
-      - name: install pip and dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
+      # One version measures the coverage, the others only run the tests.
+      - name: Run the suite
+        if: ${{ matrix.python != '3.12' }}
+        run: uv run pytest
+      - name: Run the suite and measure the coverage
+        if: ${{ matrix.python == '3.12' }}
         run: |
-          pip install --upgrade pip
-          pip install -e ".[test]"
-
-      # execute tests
-      - name: execute pytest coverage
-        run: coverage run -m pytest -v tests
+          uv run coverage run -m pytest
+          uv run coverage report -m --fail-under=95
+          uv run coverage html --show-contexts --title "Coverage Report - cyhole ($GITHUB_SHA)"
         env:
-          CONTEXT: ${{ runner.os }}-py${{ matrix.python-version }}
-      - name: generate coverage report
-        run: coverage report -m --fail-under=95
-
-      # generate/upload coverage HTML
-      - name: generate coverage html
-        run: coverage html --show-contexts --title "Coverage Report - cyhole ($GITHUB_SHA)"
-      - name: upload coverage html
-        uses: actions/upload-artifact@v7
+          CONTEXT: ${{ runner.os }}-py${{ matrix.python }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ matrix.python == '3.12' }}
         with:
           name: coverage-html
           path: htmlcov
+
+  lowest:
+    name: test (oldest dependencies)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      # Resolves the oldest version pyproject.toml allows for every direct
+      # dependency, so a floor that is too low fails here rather than at a
+      # user's. No --locked: this resolves a different set on purpose; --no-sync
+      # keeps `uv run` from syncing back to the lockfile.
+      - run: uv sync --resolution lowest-direct
+      - run: uv run --no-sync pytest
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - run: uv run mkdocs build --strict
+
+  ci-success:
+    if: always()
+    needs: [lint, test, lowest, docs]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      RESULTS: ${{ join(needs.*.result, ' ') }}
+    steps:
+      - name: Verify that no job failed
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" = "failure" ] || [ "$result" = "cancelled" ]; then
+              echo "::error::A required CI job did not pass."
+              exit 1
+            fi
+          done
+          echo "All CI jobs passed."

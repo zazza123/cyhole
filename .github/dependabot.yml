@@ -1,0 +1,40 @@
+version: 2
+# Monthly, with every minor and patch update of an ecosystem grouped into ONE
+# pull request: ungrouped updates open one pull request per dependency, and
+# each is tested alone, so a combination that only breaks together is never
+# exercised. Major updates are left out of the group, so each arrives in its own
+# pull request — its breaking changes deserve to be read on their own.
+#
+# The DEP prefix gives titles like "DEP: Bump …". The convention gate exempts
+# Dependabot by author, and the changelog label files the update under
+# Maintenance.
+updates:
+  - package-ecosystem: uv
+    directory: "/"
+    # A library's lower bounds are a promise to its users: `widen` only ever
+    # raises an upper bound (for a new major), never a floor. Updates within the
+    # ranges touch uv.lock only.
+    versioning-strategy: widen
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "python"]
+    commit-message:
+      prefix: "DEP"
+    groups:
+      python:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    labels: ["dependencies", "github-actions"]
+    commit-message:
+      prefix: "DEP"
+    groups:
+      github-actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
