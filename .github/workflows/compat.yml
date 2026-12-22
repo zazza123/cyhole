@@ -1,0 +1,94 @@
+name: Compatibility
+
+# Once a week, the suite against the newest versions the declared ranges allow.
+# cyhole sets no upper bound on its dependencies, so whoever installs it gets the
+# newest ones; this finds a release that breaks cyhole before a user does.
+#
+# A failed scheduled run opens an issue, or adds a comment to the one it opened
+# before and is still open. The issue says which packages are newer than the
+# lockfile and which tests failed (scripts/compat_report.py, tested in
+# tests/tooling/). A run started by hand reports nothing: who started it is
+# watching it.
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  newest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.14"
+      # The lockfile is upgraded in the runner only. What uv prints says which
+      # packages are newer than the committed ones; --no-sync keeps `uv run` on
+      # the upgraded environment.
+      - name: Upgrade every dependency
+        run: |
+          set -euo pipefail
+          uv lock --upgrade 2>&1 | tee upgraded.txt
+          uv sync
+      # The step stops before the job does, so a suite that hangs still gets its
+      # report: a job stopped by its own limit runs no further step.
+      - name: Run the suite
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          uv run --no-sync pytest 2>&1 | tee pytest.txt
+      - name: Write the report
+        if: ${{ failure() }}
+        run: python3 scripts/compat_report.py upgraded.txt pytest.txt > report.md
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: compat-report
+          path: report.md
+
+  report:
+    # This job holds the permission to write issues and runs no code of the
+    # repository or of its dependencies: it only posts what `newest` wrote.
+    needs: newest
+    if: ${{ always() && needs.newest.result != 'success' && github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      TITLE: The weekly compatibility run failed
+    steps:
+      - uses: actions/download-artifact@v8
+        # A run that was stopped by its time limit wrote no report.
+        continue-on-error: true
+        with:
+          name: compat-report
+      - name: Open an issue, or add to the one that is open
+        run: |
+          set -euo pipefail
+          if [ ! -s report.md ]; then
+            echo "The weekly compatibility run ended without a report: $RUN_URL" > report.md
+          fi
+          open="$(
+            gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" \
+              --json number,title --jq '.[] | "\(.number)\t\(.title)"' |
+              awk -F'\t' -v title="$TITLE" '$2 == title { print $1; exit }'
+          )"
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body-file report.md
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file report.md \
+              --label "type:fix" --label "status:needs-triage"
+          fi
