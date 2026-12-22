@@ -1393,9 +1393,9 @@ def test_raise_keeps_the_status_of_an_unreadable_body() -> None:
         Unit Test used to check that an error whose body is not Jupiter's error schema
         (as "Failed to get quotes") keeps its HTTP status.
     """
-    from cyhole.jupiter.exception import JupiterException
+    from cyhole.jupiter.exception import JupiterResponseError
 
     error = Jupiter()._raise(_http_error(503, b'{"requestId": "x", "error": "Failed to get quotes"}'))
 
-    assert type(error) is JupiterException
+    assert type(error) is JupiterResponseError
     assert error.status_code == 503

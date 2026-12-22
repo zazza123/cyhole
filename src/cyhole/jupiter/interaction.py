@@ -18,7 +18,6 @@ from ..jupiter.schema import (
     PostSwapSubmitBody,
     PostSwapSubmitResponse,
     # Token API
-    GetTokenInfo,
     GetTokenSearchResponse,
     GetTokenTagResponse,
     GetTokenCategoryResponse,
@@ -35,8 +34,8 @@ from ..jupiter.schema import (
     PostRecurringExecuteResponse
 )
 from ..jupiter.exception import (
-    JupiterException,
     JupiterApiTierError,
+    JupiterResponseError,
     JupiterNoRouteFoundError,
     JupiterComputeAmountThresholdError,
     JupiterInvalidRequest,
@@ -162,15 +161,31 @@ class Jupiter(Interaction):
                 content_raw = self.client.api(type, url, *args, **kwargs)
             except HTTPError as e:
                 raise self._raise(e) from e
-            return response_model(**content_raw.json())
+            return self.validate_response(response_model, content_raw.json())
         else:
             async def async_request():
                 try:
                     content_raw = await self.async_client.api(type, url, *args, **kwargs)
                 except HTTPError as e:
                     raise self._raise(e) from e
-                return response_model(**content_raw.json())
+                return self.validate_response(response_model, content_raw.json())
             return async_request()
+
+    def validate_response(self, response_model: Type[ResponseModel], content: Any) -> ResponseModel:
+        """
+            Parse a Jupiter answer. The Token API answers with a plain list of tokens, which
+            becomes the `tokens` of its response models.
+
+            Parameters:
+                response_model: the `pydantic.BaseModel` model used to parse the response.
+                content: the decoded JSON content of the response.
+
+            Returns:
+                The content parsed into `response_model`.
+        """
+        if isinstance(content, list) and issubclass(response_model, GetTokenSearchResponse):
+            content = {"tokens": content}
+        return super().validate_response(response_model, content)
 
     @overload
     def _get_price(self, sync: Literal[True], address: list[str]) -> GetPriceResponse: ...
@@ -192,6 +207,10 @@ class Jupiter(Interaction):
 
             Returns:
                 mapping of token mint address to price data.
+
+            Raises:
+                JupiterRateLimitError: if the API answers 429.
+                JupiterException: if the API returns another error.
         """
 
         # set params
@@ -200,14 +219,7 @@ class Jupiter(Interaction):
         }
 
         # execute request
-        if sync:
-            content_raw = self.client.api(RequestType.GET.value, self.url_api_price, params = params)
-            return GetPriceResponse.model_validate(content_raw.json())
-        else:
-            async def async_request():
-                content_raw = await self.async_client.api(RequestType.GET.value, self.url_api_price, params = params)
-                return GetPriceResponse.model_validate(content_raw.json())
-            return async_request()
+        return self.api_return_model(sync, RequestType.GET.value, self.url_api_price, GetPriceResponse, params = params)
 
     @overload
     def _get_swap_order(self, sync: Literal[True], params: GetSwapOrderParams) -> GetSwapOrderResponse: ...
@@ -331,6 +343,10 @@ class Jupiter(Interaction):
 
             Returns:
                 Information of the tokens.
+
+            Raises:
+                JupiterRateLimitError: if the API answers 429.
+                JupiterException: if the API returns another error.
         """
         # set url
         url = self.url_api_token + "search"
@@ -345,16 +361,7 @@ class Jupiter(Interaction):
         }
 
         # execute request
-        if sync:
-            content_raw = self.client.api(RequestType.GET.value, url, params = params)
-            tokens = [GetTokenInfo(**token) for token in content_raw.json()["tokens"]]
-            return GetTokenSearchResponse(tokens = tokens)
-        else:
-            async def async_request():
-                content_raw = await self.async_client.api(RequestType.GET.value, url, params = params)
-                tokens = [GetTokenInfo(**token) for token in content_raw.json()["tokens"]]
-                return GetTokenSearchResponse(tokens = tokens)
-            return async_request()
+        return self.api_return_model(sync, RequestType.GET.value, url, GetTokenSearchResponse, params = params)
 
     @overload
     def _get_token_tag(self, sync: Literal[True], tag: str | JupiterTokenTagType) -> GetTokenTagResponse: ...
@@ -374,6 +381,10 @@ class Jupiter(Interaction):
 
             Returns:
                 List of Jupiter's tokens list.
+
+            Raises:
+                JupiterRateLimitError: if the API answers 429.
+                JupiterException: if the API returns another error.
         """
         # check param consistency
         tag_str = tag if isinstance(tag, str) else tag.value
@@ -386,14 +397,7 @@ class Jupiter(Interaction):
         }
 
         # execute request
-        if sync:
-            content_raw = self.client.api(RequestType.GET.value, url, params = params)
-            return GetTokenTagResponse(tokens = content_raw.json())
-        else:
-            async def async_request():
-                content_raw = await self.async_client.api(RequestType.GET.value, url, params = params)
-                return GetTokenTagResponse(tokens = content_raw.json())
-            return async_request()
+        return self.api_return_model(sync, RequestType.GET.value, url, GetTokenTagResponse, params = params)
 
     @overload
     def _get_token_category(self, sync: Literal[True], category: str | JupiterTokenCategory, interval: str | JupiterTokenInterval) -> GetTokenCategoryResponse: ...
@@ -412,6 +416,10 @@ class Jupiter(Interaction):
 
             Returns:
                 List of Jupiter's tokens list.
+
+            Raises:
+                JupiterRateLimitError: if the API answers 429.
+                JupiterException: if the API returns another error.
         """
         # check inputs
         category_str = category if isinstance(category, str) else category.value
@@ -424,14 +432,7 @@ class Jupiter(Interaction):
         url = self.url_api_token + f"{category_str}/{interval_str}"
 
         # execute request
-        if sync:
-            content_raw = self.client.api(RequestType.GET.value, url)
-            return GetTokenCategoryResponse(tokens = content_raw.json())
-        else:
-            async def async_request():
-                content_raw = await self.async_client.api(RequestType.GET.value, url)
-                return GetTokenCategoryResponse(tokens = content_raw.json())
-            return async_request()
+        return self.api_return_model(sync, RequestType.GET.value, url, GetTokenCategoryResponse)
 
     @overload
     def _get_token_recent(self, sync: Literal[True], limit: int | None = None) -> GetTokenRecentResponse: ...
@@ -449,6 +450,10 @@ class Jupiter(Interaction):
 
             Returns:
                 List of Jupiter's recently created tokens.
+
+            Raises:
+                JupiterRateLimitError: if the API answers 429.
+                JupiterException: if the API returns another error.
         """
         # set params
         url = self.url_api_token + "recent"
@@ -457,14 +462,7 @@ class Jupiter(Interaction):
             params["limit"] = limit
 
         # execute request
-        if sync:
-            content_raw = self.client.api(RequestType.GET.value, url, params = params)
-            return GetTokenRecentResponse(tokens = content_raw.json())
-        else:
-            async def async_request():
-                content_raw = await self.async_client.api(RequestType.GET.value, url, params = params)
-                return GetTokenRecentResponse(tokens = content_raw.json())
-            return async_request()
+        return self.api_return_model(sync, RequestType.GET.value, url, GetTokenRecentResponse, params = params)
 
     @overload
     def _get_token_verify_check_eligibility(self, sync: Literal[True], token_id: str) -> GetTokenVerifyCheckEligibilityResponse: ...
@@ -807,7 +805,7 @@ class Jupiter(Interaction):
                 return PostRecurringExecuteResponse(**content_raw.json())
             return async_request()
 
-    def _raise(self, exception: HTTPError) -> JupiterException:
+    def _raise(self, exception: HTTPError) -> JupiterResponseError:
         """
             Internal function used to raise the correct 
             Jupiter exception according to the error code 
@@ -824,30 +822,25 @@ class Jupiter(Interaction):
                 JupiterNoRouteFoundError: for error code `COULD_NOT_FIND_ANY_ROUTE` 
                     during the creation of a quote.
                 JupiterInvalidRequest: for error code `INVALID_REQUEST`.
-                JupiterException: general exception raised when an unknown 
+                JupiterResponseError: general exception raised when an unknown 
                     error code is found or a different error is found.
         """
         response = exception.response
         if response is None:
-            return JupiterException(str(exception))
+            return JupiterResponseError(str(exception), exception)
 
-        status = response.status_code
-        jupiter_exception: JupiterException
-        if status == 429:
-            jupiter_exception = JupiterRateLimitError(response.content.decode())
-        else:
-            try:
-                error = JupiterHTTPError(**response.json())
-                match error.code:
-                    case "COULD_NOT_FIND_ANY_ROUTE":
-                        jupiter_exception = JupiterNoRouteFoundError(error.msg)
-                    case "CANNOT_COMPUTE_OTHER_AMOUNT_THRESHOLD":
-                        jupiter_exception = JupiterComputeAmountThresholdError(error.msg)
-                    case "INVALID_REQUEST":
-                        jupiter_exception = JupiterInvalidRequest(error.msg)
-                    case _:
-                        jupiter_exception = JupiterException(error.model_dump_json())
-            except Exception:
-                jupiter_exception = JupiterException(response.content.decode())
-        jupiter_exception.status_code = status
-        return jupiter_exception
+        if response.status_code == 429:
+            return JupiterRateLimitError(response.content.decode(), exception)
+        try:
+            error = JupiterHTTPError(**response.json())
+        except Exception:
+            return JupiterResponseError(response.content.decode(), exception)
+        match error.code:
+            case "COULD_NOT_FIND_ANY_ROUTE":
+                return JupiterNoRouteFoundError(error.msg, exception)
+            case "CANNOT_COMPUTE_OTHER_AMOUNT_THRESHOLD":
+                return JupiterComputeAmountThresholdError(error.msg, exception)
+            case "INVALID_REQUEST":
+                return JupiterInvalidRequest(error.msg, exception)
+            case _:
+                return JupiterResponseError(error.model_dump_json(), exception)
