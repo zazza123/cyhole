@@ -114,8 +114,8 @@ class Helius(Interaction):
         self.url_api_enhanced = f"https://api-{network.value}.helius-rpc.com"
         self.url_api_parsed_events = f"https://{network.value}.helius-rpc.com/v1/parsed-events"
         self.url_websocket = f"wss://{network.value}.helius-rpc.com/?api-key={api_key}"
-        self.client = HeliusClient(self)
-        self.async_client = HeliusAsyncClient(self)
+        self.client: HeliusClient = HeliusClient(self, headers = self.headers)
+        self.async_client: HeliusAsyncClient = HeliusAsyncClient(self, headers = self.headers)
 
     def websocket(
         self,
@@ -761,9 +761,13 @@ class Helius(Interaction):
     def _post_get_account_info(self, sync: Literal[False], address: str, body: PostGetAccountInfoBody | None = None) -> Coroutine[None, None, PostGetAccountInfoResponse]: ...
     @overload
     def _post_get_account_info(self, sync: Literal[False], address: list[str], body: PostGetAccountInfoBody | None = None) -> Coroutine[None, None, PostGetMultipleAccountsResponse]: ...
+    @overload
+    def _post_get_account_info(self, sync: Literal[True], address: str | list[str], body: PostGetAccountInfoBody | None = None) -> PostGetAccountInfoResponse | PostGetMultipleAccountsResponse: ...
+    @overload
+    def _post_get_account_info(self, sync: Literal[False], address: str | list[str], body: PostGetAccountInfoBody | None = None) -> Coroutine[None, None, PostGetAccountInfoResponse | PostGetMultipleAccountsResponse]: ...
     def _post_get_account_info(
         self, sync: bool, address: str | list[str], body: PostGetAccountInfoBody | None = None
-    ) -> PostGetAccountInfoResponse | PostGetMultipleAccountsResponse | Coroutine[None, None, PostGetAccountInfoResponse] | Coroutine[None, None, PostGetMultipleAccountsResponse]:
+    ) -> PostGetAccountInfoResponse | PostGetMultipleAccountsResponse | Coroutine[None, None, PostGetAccountInfoResponse | PostGetMultipleAccountsResponse]:
         """
         This function refers to the **getAccountInfo** and **getMultipleAccounts**
         standard Solana RPC methods, served by the Helius RPC endpoint: one address calls

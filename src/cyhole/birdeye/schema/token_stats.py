@@ -657,7 +657,7 @@ class GetV3TokenTradeDataItem(BaseModel):
         the API's JSON shape; no aliases are needed.
 
         Attributes:
-            address: contract address of the token on the selected chain.
+            address: contract address of the token on the selected chain; `None` if the API omits it.
             holder: number of distinct holders of the token; `None` if undetermined.
             market: number of active markets (trading pairs) Birdeye tracks for the token; `None` if undetermined.
             last_trade_unix_time: unix-second timestamp of the last observed trade; `None` if no trades have been recorded.
@@ -902,7 +902,7 @@ class GetV3TokenTradeDataItem(BaseModel):
             is_scaled_ui_token: `True` when the token is a scaled-UI-amount SPL token (Solana only); `None` outside Solana or when undetermined.
             multiplier: scaling multiplier applied by the API to UI amounts of scaled-UI-amount tokens; `None` when not applicable.
     """
-    address: str = None
+    address: str | None = None
     holder: int | None = None
     market: int | None = None
     last_trade_unix_time: int | None = None

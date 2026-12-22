@@ -45,6 +45,8 @@ The checks a pull request must pass — CI runs the same ones:
 
 ```bash
 uv run ruff check src/cyhole tests scripts
+uv run pyright
+uv run mypy tests/typing_usage.py
 uv run pytest
 uv run zensical build --strict   # when documentation or docstrings changed
 ```
@@ -245,7 +247,7 @@ page` is enough — while a new feature starts from an issue where
 the approach was agreed. Branch names and titles must be single-line printable
 text.
 
-Linting, the test suite on every supported Python, a run against the oldest
+Linting, the type checks, the test suite on every supported Python, a run against the oldest
 dependency versions `pyproject.toml` allows, and the documentation build run in
 CI too. All of them must be green before merging.
 
@@ -342,7 +344,7 @@ written down:
      `tests/test.default.ini` have its section;
    - `docs/public/interactions/<name>/` has its six pages, listed in the `nav` of
      `zensical.toml`, and the tables of `README.md` and
-     `docs/public/interactions/index.md` name it;
+     `docs/public/index.md` name it;
    - the `interaction:<name>` label is in `.github/labels.yml`, with an option
      in the *Interaction* menu of every issue form. A test fails if the two
      drift apart.

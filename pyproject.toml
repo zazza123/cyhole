@@ -24,6 +24,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
     "Intended Audience :: Developers",
     "Intended Audience :: Information Technology",
     "Intended Audience :: Financial and Insurance Industry"
@@ -47,7 +48,9 @@ dev = [
     "pytest-asyncio>=0.23.7",
     "coverage>=7.5.3",
     "pyyaml>=6.0.2",
-    "ruff>=0.4.6"
+    "ruff>=0.4.6",
+    "pyright>=1.1.400",
+    "mypy>=1.13",
 ]
 docs = [
     "mkdocstrings-python>=1.10.0",
@@ -86,3 +89,8 @@ omit = [
 # pyupgrade, ...) and an unpinned ruff would otherwise start failing CI on
 # code nobody touched.
 select = ["E4", "E7", "E9", "F"]
+
+[tool.pyright]
+include = ["src", "tests/typing_usage.py"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"

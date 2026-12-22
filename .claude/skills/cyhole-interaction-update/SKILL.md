@@ -78,9 +78,16 @@ If the user already supplied the change list, skip the diff and accept it direct
 
 ## Step 3: Create the Branch
 
+The branch needs an issue. Follow the `cyhole-contributing-workflow` skill to
+open it, then:
+
 ```bash
-git checkout -b {name}-interaction-update
+git switch main && git pull
+git switch -c <type>/<issue>-{name}-<slug>
 ```
+
+`<type>` follows the issue's `type:` label: `feat` for a new endpoint, `fix` for a
+correction. CI refuses any other form.
 
 ---
 
@@ -248,7 +255,7 @@ def _{request_type}_{endpoint_name}(self, sync: bool, ...) -> {Response}Model | 
 
 **Always use `self.api_return_model(sync, type, url, ResponseModel, **kwargs)`** for the dispatch — never write the manual `if sync: ... else: async def async_request(): ...` ladder. The helper forwards every keyword (`params=`, `json=`, `headers=`) to `client.api()`.
 
-**Consolidated single/multiple endpoint pairs.** When the API exposes a `.../single` and `.../multiple` pair whose only delta is input cardinality, expose them as one polymorphic method with four `@overload` declarations narrowing the return type on `sync` × cardinality. Routing happens inside the method body by `isinstance(address, str)`:
+**Consolidated single/multiple endpoint pairs.** When the API exposes a `.../single` and `.../multiple` pair whose only delta is input cardinality, expose them as one polymorphic method with six `@overload` declarations: one address, a list, and the union of the two, each for both values of `sync`. Routing happens inside the method body by `isinstance(address, str)`:
 
 ```python
 @overload
@@ -256,6 +263,9 @@ def _get_v3_token_meta_data(self, sync: Literal[True], address: str) -> GetV3Tok
 
 @overload
 def _get_v3_token_meta_data(self, sync: Literal[True], address: list[str]) -> GetV3TokenMetaDataMultipleResponse: ...
+
+@overload
+def _get_v3_token_meta_data(self, sync: Literal[True], address: str | list[str]) -> GetV3TokenMetaDataResponse | GetV3TokenMetaDataMultipleResponse: ...
 # … same for sync: Literal[False] returning Coroutine[..., ...]
 
 def _get_v3_token_meta_data(self, sync: bool, address: str | list[str]) -> ...:
@@ -354,9 +364,9 @@ In `interaction.py.__init__`:
 def __init__(self, api_key: str | None = None, headers: Any | None = None) -> None:
     super().__init__(headers)
     if api_key:
-        self._headers["X-API-KEY"] = api_key  # replace with actual header name
-    self.client = {Name}Client(self)
-    self.async_client = {Name}AsyncClient(self)
+        self.headers = {**(self.headers or {}), "X-API-KEY": api_key}  # replace with actual header name
+    self.client: {Name}Client = {Name}Client(self, headers = self.headers)
+    self.async_client: {Name}AsyncClient = {Name}AsyncClient(self, headers = self.headers)
 ```
 
 Update the class docstring in `interaction.py` to document the new auth requirement.
@@ -400,6 +410,8 @@ uv run pytest tests/test_{name}.py -v
 
 # 2. Lint must be clean for the modified code
 uv run ruff check src/cyhole tests scripts
+uv run pyright
+uv run mypy tests/typing_usage.py
 
 # 3. Docs build must succeed in strict mode, and the docstrings must be readable
 uv run zensical build --strict
@@ -426,12 +438,12 @@ Fix every issue before proceeding. Common failures:
 - [ ] Every documented field describes meaning, units, and `None` conditions
 - [ ] Every new or modified private endpoint method (`_{verb}_{name}`) has a true functional description (what the endpoint returns, why a user would call it), not just a name restatement
 - [ ] All param enum members have docstrings
-- [ ] Overload pattern correct on every private method (two `@overload` + implementation; **four** for consolidated single/multiple endpoints)
+- [ ] Overload pattern correct on every private method (two `@overload` + implementation; **six** for consolidated single/multiple endpoints)
 - [ ] `api_return_model` used — no raw `client.api()` and no manual `if sync: ... else: async def async_request(): ...` ladder in `interaction.py`
 - [ ] Endpoints with >3 inputs accept a `Post{Name}Body` / `Get{Name}Query` Pydantic model rather than enumerating params; the body/query is serialised via `model_dump(exclude_none = True)`
 - [ ] Sibling `.../single` and `.../multiple` endpoints consolidated under one polymorphic method with `address: str | list[str]`; sync + async clients mirror the overloads
 - [ ] If `schema.py` was split into a sub-package, the split happens in a standalone `REF:` commit before any new-endpoint commit; `schema/__init__.py` re-exports every public name so existing imports keep working
-- [ ] `uv run ruff check src/cyhole tests scripts` is clean
+- [ ] `uv run ruff check src/cyhole tests scripts`, `uv run pyright` and `uv run mypy tests/typing_usage.py` are clean
 - [ ] `uv run zensical build --strict` and `uv run pytest tests/tooling` pass
 - [ ] `uv run pytest tests/test_{name}.py` passes
 
@@ -447,4 +459,4 @@ Fix every issue before proceeding. Common failures:
 | POST body schema | `Post{EndpointName}Body` | `PostRecurringCreateOrderBody` |
 | Param enum | `{Name}{ParamName}` | `JupiterRecurringType` |
 | Mock file | `{endpointMethodName}_{info}.json` | `getRecurringOrders_default.json` |
-| Branch | `{name}-interaction-update` | `jupiter-interaction-update` |
+| Branch | `<type>/<issue>-{name}-<slug>` | `feat/12-jupiter-recurring-orders` |

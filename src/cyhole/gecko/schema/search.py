@@ -62,7 +62,7 @@ class SearchIncluded(IncludedResource):
     Attributes:
         attributes: resource attributes.
     """
-    attributes: SearchIncludedAttributes
+    attributes: SearchIncludedAttributes  # pyright: ignore[reportIncompatibleVariableOverride]
 
 
 class GetSearchPoolsResponse(BaseModel):

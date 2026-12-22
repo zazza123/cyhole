@@ -245,8 +245,8 @@ class Sun(Interaction):
         super().__init__(headers)
 
         # clients
-        self.client = SunClient(self)
-        self.async_client = SunAsyncClient(self)
+        self.client: SunClient = SunClient(self, headers = self.headers)
+        self.async_client: SunAsyncClient = SunAsyncClient(self, headers = self.headers)
 
         # API urls
         self.url_api = "https://sun.net/"

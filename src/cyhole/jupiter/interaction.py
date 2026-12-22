@@ -117,8 +117,8 @@ class Jupiter(Interaction):
         self.headers: dict[str, str]
 
         # clients
-        self.client = JupiterClient(self, headers = self.headers)
-        self.async_client = JupiterAsyncClient(self, self.headers)
+        self.client: JupiterClient = JupiterClient(self, headers = self.headers)
+        self.async_client: JupiterAsyncClient = JupiterAsyncClient(self, self.headers)
 
         # API urls
         self.url_api_recurring = "https://api.jup.ag/recurring/v1/"
@@ -816,7 +816,8 @@ class Jupiter(Interaction):
             Parameters:
                 exception: the HTTP error returned from Jupiter API.
 
-            Every exception returned carries the HTTP status in `status_code`.
+            Every exception returned carries the HTTP status in `status_code`, `None` when
+            the error came without a response.
 
             Raises:
                 JupiterRateLimitError: for HTTP status 429, whatever the body.
@@ -826,13 +827,17 @@ class Jupiter(Interaction):
                 JupiterException: general exception raised when an unknown 
                     error code is found or a different error is found.
         """
-        status = getattr(exception.response, "status_code", None)
+        response = exception.response
+        if response is None:
+            return JupiterException(str(exception))
+
+        status = response.status_code
         jupiter_exception: JupiterException
         if status == 429:
-            jupiter_exception = JupiterRateLimitError(exception.response.content.decode())
+            jupiter_exception = JupiterRateLimitError(response.content.decode())
         else:
             try:
-                error = JupiterHTTPError(**exception.response.json())
+                error = JupiterHTTPError(**response.json())
                 match error.code:
                     case "COULD_NOT_FIND_ANY_ROUTE":
                         jupiter_exception = JupiterNoRouteFoundError(error.msg)
@@ -843,6 +848,6 @@ class Jupiter(Interaction):
                     case _:
                         jupiter_exception = JupiterException(error.model_dump_json())
             except Exception:
-                jupiter_exception = JupiterException(exception.response.content.decode())
+                jupiter_exception = JupiterException(response.content.decode())
         jupiter_exception.status_code = status
         return jupiter_exception

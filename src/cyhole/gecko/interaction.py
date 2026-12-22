@@ -89,8 +89,8 @@ class Gecko(Interaction):
             self.url_api = "https://api.geckoterminal.com/api/v2/"
 
         # clients
-        self.client = GeckoClient(self, headers = request_headers)
-        self.async_client = GeckoAsyncClient(self, headers = request_headers)
+        self.client: GeckoClient = GeckoClient(self, headers = request_headers)
+        self.async_client: GeckoAsyncClient = GeckoAsyncClient(self, headers = request_headers)
 
     # -----------------------------------------------------------------------
     # Networks
