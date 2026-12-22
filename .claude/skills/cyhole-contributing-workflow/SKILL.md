@@ -69,6 +69,7 @@ Run every gate and read its output — never tick a gate you did not run:
 ```bash
 uv run ruff check src/cyhole tests scripts
 uv run pyright
+uv run mypy tests/typing_usage.py
 uv run pytest
 uv run zensical build --strict   # docs/, zensical.toml or a docstring changed
 ```

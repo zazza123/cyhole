@@ -186,8 +186,9 @@ class {Name}(Interaction):
     def __init__(self, api_key: str | None = None, headers: Any | None = None) -> None:
         # Only include api_key param if the API requires authentication
         super().__init__(headers)
-        self.client = {Name}Client(self)
-        self.async_client = {Name}AsyncClient(self)
+        # The annotations are needed: without them mypy sees the base clients, with no endpoint
+        self.client: {Name}Client = {Name}Client(self, headers = self.headers)
+        self.async_client: {Name}AsyncClient = {Name}AsyncClient(self, headers = self.headers)
         self.url_api = "https://api.{name}.com/"  # replace with actual base URL
 
     # --- Per endpoint: overloads + implementation ---
@@ -231,7 +232,7 @@ class {Name}(Interaction):
   return self.api_return_model(sync, RequestType.POST.value, url, FooResponse, json = body.model_dump(exclude_none = True), headers = headers)
   ```
 - If the endpoint takes more than ~3 meaningful inputs, define a Pydantic model and accept it as a single argument: `Post{EndpointName}Body` for POST endpoints, `Get{EndpointName}Query` for GETs with many filters. Pass it via `json = body.model_dump(exclude_none = True)` (POST) or `params = query.model_dump(exclude_none = True)` (GET). `exclude_none = True` keeps unset filters out of the request.
-- **Consolidate single + multiple endpoint pairs.** When the API exposes a sibling pair like `.../single` and `.../multiple` whose only delta is input cardinality and response shape, expose them as one polymorphic cyhole method with `address: str | list[str]` (or equivalent). Four overloads — `(sync=True, str)`, `(sync=True, list[str])`, `(sync=False, str)`, `(sync=False, list[str])` — narrow the return type for callers. Routing inside the method picks the URL and response model based on `isinstance(address, str)`. Define distinct `…Response` and `…MultipleResponse` schemas (the payload shapes differ). This pattern works even when the two endpoints use different HTTP verbs (GET single + POST batch). See CLAUDE.md → "Scaling patterns for large interactions" for the full example.
+- **Consolidate single + multiple endpoint pairs.** When the API exposes a sibling pair like `.../single` and `.../multiple` whose only delta is input cardinality and response shape, expose them as one polymorphic cyhole method with `address: str | list[str]` (or equivalent). Six overloads narrow the return type for callers: `str`, `list[str]` and `str | list[str]`, each for `sync=True` and `sync=False`. The pair for the union is what lets the clients pass their own argument on. Routing inside the method picks the URL and response model based on `isinstance(address, str)`. Define distinct `…Response` and `…MultipleResponse` schemas (the payload shapes differ). This pattern works even when the two endpoints use different HTTP verbs (GET single + POST batch). See CLAUDE.md → "Scaling patterns for large interactions" for the full example.
 - Authentication: add API key to headers in `__init__` if required
 - **The functional description on the private method docstring is mandatory.** `cyhole` is a user-facing library and this docstring is what end-users see in the documentation site. Public client methods are intentionally thin wrappers; users land on the private method's docs via the cross-reference link. If the description is missing or just restates the name, the endpoint is not done.
 
@@ -580,6 +581,7 @@ uv run pytest tests/test_{name}.py -v
 # 2. Lint must be clean for the new code
 uv run ruff check src/cyhole tests scripts
 uv run pyright
+uv run mypy tests/typing_usage.py
 
 # 3. Docs build must succeed in strict mode, and the docstrings must be readable
 uv run zensical build --strict
@@ -601,7 +603,7 @@ Before declaring the implementation complete, verify:
 
 - [ ] All 6 source files created in `src/cyhole/{name}/`
 - [ ] `__init__.py` exports only the main class
-- [ ] Every endpoint has `@overload` × 2 + implementation (× 4 for consolidated single/multiple endpoints)
+- [ ] Every endpoint has `@overload` × 2 + implementation (× 6 for consolidated single/multiple endpoints)
 - [ ] `api_return_model` used (no raw `client.api()` and no manual sync/async ladder in interaction.py)
 - [ ] Endpoints with >3 params use a `Post{Name}Body` (POST) or `Get{Name}Query` (GET) Pydantic model, serialised with `model_dump(exclude_none = True)`
 - [ ] Sibling `.../single` and `.../multiple` endpoints consolidated under one polymorphic method with `str | list[str]` argument; sync + async clients mirror the overloads for narrowed return types
@@ -619,10 +621,11 @@ Before declaring the implementation complete, verify:
 - [ ] `interaction.md` uses class-level `:::` with `filters: ["^_"]` (not module-level)
 - [ ] `index.md` uses grid cards for Content section and full Endpoints table with all methods
 - [ ] `zensical.toml` updated, in the `Interactions` list of `nav`
-- [ ] `README.md` interactions table updated with new row for `{name}`
+- [ ] Interactions tables of `README.md` and `docs/public/index.md` updated with a new row for `{name}`
+- [ ] `tests/typing_usage.py` checks the type of the new client
 - [ ] `interaction:{name}` added to `.github/labels.yml` and to the *Interaction* menu of every form in `.github/ISSUE_TEMPLATE/`
 - [ ] No API key in the saved mock responses
-- [ ] `uv run ruff check src/cyhole tests scripts` and `uv run pyright` are clean
+- [ ] `uv run ruff check src/cyhole tests scripts`, `uv run pyright` and `uv run mypy tests/typing_usage.py` are clean
 - [ ] `uv run zensical build --strict` and `uv run pytest tests/tooling` pass
 - [ ] `uv run pytest tests/test_{name}.py` passes
 

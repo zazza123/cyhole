@@ -33,6 +33,7 @@ uv run ruff check src/cyhole tests scripts
 
 # Check the types
 uv run pyright
+uv run mypy tests/typing_usage.py
 
 # Build the documentation
 uv run zensical build --strict
@@ -83,6 +84,8 @@ user → async with interaction.async_client as c: await c.get_foo()   # async
 | Param enum | `{Name}ParamName` |
 | Exception base | `{Name}Exception` |
 
+**Clients** are annotated and receive the headers: `self.client: FooClient = FooClient(self, headers = self.headers)`, and the same for `async_client`. Without the annotation mypy sees the base client, which has no endpoint; without the headers the API key is never sent.
+
 **Overload pattern** — every private method requires two `@overload` declarations:
 
 ```python
@@ -125,7 +128,7 @@ If a function or schema lacks a functional description, the change is not comple
 
 These checks are mandatory before declaring any task done. Run them and fix anything they surface — do not commit or open a PR with outstanding warnings.
 
-- **After any code change in `src/`**: run `uv run ruff check src/cyhole tests scripts` and `uv run pyright` and resolve every reported issue. The package ships its types (`py.typed`), so a wrong annotation reaches the users' own type checkers.
+- **After any code change in `src/`**: run `uv run ruff check src/cyhole tests scripts`, `uv run pyright` and `uv run mypy tests/typing_usage.py`, and resolve every reported issue. The package ships its types (`py.typed`), so a wrong annotation reaches the users' own type checkers.
 - **After any docs change** (anything in `docs/public/`, `zensical.toml`, or any docstring referenced by mkdocstrings — i.e. virtually every change in `src/cyhole/`): run `uv run zensical build --strict` and `uv run pytest tests/tooling`. The strict build refuses broken links, cross-references and missing modules. It only prints docstring mistakes, so the tests are what refuses those, and pages missing from the navigation.
 
 ## Scaling patterns for large interactions
