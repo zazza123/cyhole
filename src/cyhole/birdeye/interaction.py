@@ -498,6 +498,12 @@ class Birdeye(Interaction):
     @overload
     def _get_v3_token_meta_data(self, sync: Literal[False], address: list[str]) -> Coroutine[None, None, GetV3TokenMetaDataMultipleResponse]: ...
 
+    @overload
+    def _get_v3_token_meta_data(self, sync: Literal[True], address: str | list[str]) -> GetV3TokenMetaDataResponse | GetV3TokenMetaDataMultipleResponse: ...
+
+    @overload
+    def _get_v3_token_meta_data(self, sync: Literal[False], address: str | list[str]) -> Coroutine[None, None, GetV3TokenMetaDataResponse | GetV3TokenMetaDataMultipleResponse]: ...
+
     def _get_v3_token_meta_data(
         self,
         sync: bool,
@@ -505,8 +511,7 @@ class Birdeye(Interaction):
     ) -> (
         GetV3TokenMetaDataResponse
         | GetV3TokenMetaDataMultipleResponse
-        | Coroutine[None, None, GetV3TokenMetaDataResponse]
-        | Coroutine[None, None, GetV3TokenMetaDataMultipleResponse]
+        | Coroutine[None, None, GetV3TokenMetaDataResponse | GetV3TokenMetaDataMultipleResponse]
     ):
         """
             This function refers to the v3 Birdeye token-metadata endpoints **[Token - Metadata (Single)](https://docs.birdeye.so/reference/get-defi-v3-token-meta-data-single)**
@@ -556,6 +561,12 @@ class Birdeye(Interaction):
     @overload
     def _get_v3_token_market_data(self, sync: Literal[False], address: list[str], ui_amount_mode: str | None = None) -> Coroutine[None, None, GetV3TokenMarketDataMultipleResponse]: ...
 
+    @overload
+    def _get_v3_token_market_data(self, sync: Literal[True], address: str | list[str], ui_amount_mode: str | None = None) -> GetV3TokenMarketDataResponse | GetV3TokenMarketDataMultipleResponse: ...
+
+    @overload
+    def _get_v3_token_market_data(self, sync: Literal[False], address: str | list[str], ui_amount_mode: str | None = None) -> Coroutine[None, None, GetV3TokenMarketDataResponse | GetV3TokenMarketDataMultipleResponse]: ...
+
     def _get_v3_token_market_data(
         self,
         sync: bool,
@@ -564,8 +575,7 @@ class Birdeye(Interaction):
     ) -> (
         GetV3TokenMarketDataResponse
         | GetV3TokenMarketDataMultipleResponse
-        | Coroutine[None, None, GetV3TokenMarketDataResponse]
-        | Coroutine[None, None, GetV3TokenMarketDataMultipleResponse]
+        | Coroutine[None, None, GetV3TokenMarketDataResponse | GetV3TokenMarketDataMultipleResponse]
     ):
         """
             This function refers to the v3 Birdeye token market-data endpoints **[Token - Market Data (Single)](https://docs.birdeye.so/reference/get-defi-v3-token-market-data)**
@@ -622,6 +632,12 @@ class Birdeye(Interaction):
     @overload
     def _get_v3_token_trade_data(self, sync: Literal[False], address: list[str], frames: str | None = None, ui_amount_mode: str | None = None) -> Coroutine[None, None, GetV3TokenTradeDataMultipleResponse]: ...
 
+    @overload
+    def _get_v3_token_trade_data(self, sync: Literal[True], address: str | list[str], frames: str | None = None, ui_amount_mode: str | None = None) -> GetV3TokenTradeDataResponse | GetV3TokenTradeDataMultipleResponse: ...
+
+    @overload
+    def _get_v3_token_trade_data(self, sync: Literal[False], address: str | list[str], frames: str | None = None, ui_amount_mode: str | None = None) -> Coroutine[None, None, GetV3TokenTradeDataResponse | GetV3TokenTradeDataMultipleResponse]: ...
+
     def _get_v3_token_trade_data(
         self,
         sync: bool,
@@ -631,8 +647,7 @@ class Birdeye(Interaction):
     ) -> (
         GetV3TokenTradeDataResponse
         | GetV3TokenTradeDataMultipleResponse
-        | Coroutine[None, None, GetV3TokenTradeDataResponse]
-        | Coroutine[None, None, GetV3TokenTradeDataMultipleResponse]
+        | Coroutine[None, None, GetV3TokenTradeDataResponse | GetV3TokenTradeDataMultipleResponse]
     ):
         """
             This function refers to the v3 Birdeye token trade-data endpoints **[Token - Trade Data (Single)](https://docs.birdeye.so/reference/get-defi-v3-token-trade-data-single)**
@@ -698,6 +713,12 @@ class Birdeye(Interaction):
     @overload
     def _get_v3_token_exit_liquidity(self, sync: Literal[False], address: list[str]) -> Coroutine[None, None, GetV3TokenExitLiquidityMultipleResponse]: ...
 
+    @overload
+    def _get_v3_token_exit_liquidity(self, sync: Literal[True], address: str | list[str]) -> GetV3TokenExitLiquidityResponse | GetV3TokenExitLiquidityMultipleResponse: ...
+
+    @overload
+    def _get_v3_token_exit_liquidity(self, sync: Literal[False], address: str | list[str]) -> Coroutine[None, None, GetV3TokenExitLiquidityResponse | GetV3TokenExitLiquidityMultipleResponse]: ...
+
     def _get_v3_token_exit_liquidity(
         self,
         sync: bool,
@@ -705,8 +726,7 @@ class Birdeye(Interaction):
     ) -> (
         GetV3TokenExitLiquidityResponse
         | GetV3TokenExitLiquidityMultipleResponse
-        | Coroutine[None, None, GetV3TokenExitLiquidityResponse]
-        | Coroutine[None, None, GetV3TokenExitLiquidityMultipleResponse]
+        | Coroutine[None, None, GetV3TokenExitLiquidityResponse | GetV3TokenExitLiquidityMultipleResponse]
     ):
         """
             This function refers to the v3 Birdeye token exit-liquidity endpoints **[Token - Liquidity (Single)](https://docs.birdeye.so/reference/get-defi-v3-token-exit-liquidity)**
@@ -975,6 +995,28 @@ class Birdeye(Interaction):
         ui_amount_mode: str | None = None
     ) -> Coroutine[None, None, PostTokenHolderBatchResponse]: ...
 
+    @overload
+    def _get_token_holder(
+        self,
+        sync: Literal[True],
+        token_address: str,
+        wallets: list[str] | None = None,
+        offset: int | None = None,
+        limit: int | None = None,
+        ui_amount_mode: str | None = None
+    ) -> GetTokenHolderResponse | PostTokenHolderBatchResponse: ...
+
+    @overload
+    def _get_token_holder(
+        self,
+        sync: Literal[False],
+        token_address: str,
+        wallets: list[str] | None = None,
+        offset: int | None = None,
+        limit: int | None = None,
+        ui_amount_mode: str | None = None
+    ) -> Coroutine[None, None, GetTokenHolderResponse | PostTokenHolderBatchResponse]: ...
+
     def _get_token_holder(
         self,
         sync: bool,
@@ -986,8 +1028,7 @@ class Birdeye(Interaction):
     ) -> (
         GetTokenHolderResponse
         | PostTokenHolderBatchResponse
-        | Coroutine[None, None, GetTokenHolderResponse]
-        | Coroutine[None, None, PostTokenHolderBatchResponse]
+        | Coroutine[None, None, GetTokenHolderResponse | PostTokenHolderBatchResponse]
     ):
         """
             This function consolidates the Birdeye top-holder and batch-balance endpoints

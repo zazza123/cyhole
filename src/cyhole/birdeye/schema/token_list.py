@@ -83,11 +83,11 @@ class V3TokenListItem(BaseModel):
         expose buy- and sell-side breakdowns.
 
         Attributes:
-            address: contract address of the token on the selected chain.
+            address: contract address of the token on the selected chain; `None` if the API omits it.
             logo_uri: URL of the token logo; `None` if Birdeye does not have a logo for the token.
             name: human-readable name of the token; `None` if unknown.
             symbol: ticker symbol of the token; `None` if unknown.
-            decimals: number of decimal places used by the token.
+            decimals: number of decimal places used by the token; `None` if the API omits it.
             extensions: free-form metadata bag (CoinGecko id, website, socials, ...); `None` when Birdeye has no extra metadata.
             market_cap: current market capitalisation of the token in USD; `None` when Birdeye cannot compute it.
             fdv: fully-diluted valuation in USD; `None` when Birdeye cannot compute it.
@@ -168,11 +168,11 @@ class V3TokenListItem(BaseModel):
             multiplier: scaling multiplier applied by the API to UI amounts of scaled-UI-amount tokens; `None` when not applicable.
             creation_time: unix-second timestamp at which the token was first created on the chain; only populated by the scroll endpoint, `None` otherwise.
     """
-    address: str = None
+    address: str | None = None
     logo_uri: str | None = None
     name: str | None = None
     symbol: str | None = None
-    decimals: int = None
+    decimals: int | None = None
     extensions: V3TokenListExtensions | None = None
     market_cap: float | None = None
     fdv: float | None = None

@@ -761,9 +761,13 @@ class Helius(Interaction):
     def _post_get_account_info(self, sync: Literal[False], address: str, body: PostGetAccountInfoBody | None = None) -> Coroutine[None, None, PostGetAccountInfoResponse]: ...
     @overload
     def _post_get_account_info(self, sync: Literal[False], address: list[str], body: PostGetAccountInfoBody | None = None) -> Coroutine[None, None, PostGetMultipleAccountsResponse]: ...
+    @overload
+    def _post_get_account_info(self, sync: Literal[True], address: str | list[str], body: PostGetAccountInfoBody | None = None) -> PostGetAccountInfoResponse | PostGetMultipleAccountsResponse: ...
+    @overload
+    def _post_get_account_info(self, sync: Literal[False], address: str | list[str], body: PostGetAccountInfoBody | None = None) -> Coroutine[None, None, PostGetAccountInfoResponse | PostGetMultipleAccountsResponse]: ...
     def _post_get_account_info(
         self, sync: bool, address: str | list[str], body: PostGetAccountInfoBody | None = None
-    ) -> PostGetAccountInfoResponse | PostGetMultipleAccountsResponse | Coroutine[None, None, PostGetAccountInfoResponse] | Coroutine[None, None, PostGetMultipleAccountsResponse]:
+    ) -> PostGetAccountInfoResponse | PostGetMultipleAccountsResponse | Coroutine[None, None, PostGetAccountInfoResponse | PostGetMultipleAccountsResponse]:
         """
         This function refers to the **getAccountInfo** and **getMultipleAccounts**
         standard Solana RPC methods, served by the Helius RPC endpoint: one address calls

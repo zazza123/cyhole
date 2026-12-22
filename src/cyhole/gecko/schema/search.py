@@ -3,7 +3,6 @@
 from pydantic import BaseModel
 
 from .common import (
-    IncludedResource,
     IncludedResourceAttributes,
     LinksResponse,
     PoolAttributes,
@@ -55,13 +54,17 @@ class SearchIncludedAttributes(IncludedResourceAttributes):
     """
 
 
-class SearchIncluded(IncludedResource):
+class SearchIncluded(BaseModel):
     """
     Single resource embedded in the search response's `included` array (typed `"token"` or `"dex"`).
 
     Attributes:
+        id: resource identifier.
+        type: JSON:API resource type (`"token"` or `"dex"`).
         attributes: resource attributes.
     """
+    id: str
+    type: str
     attributes: SearchIncludedAttributes
 
 
