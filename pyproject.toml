@@ -22,6 +22,8 @@ classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Intended Audience :: Developers",
     "Intended Audience :: Information Technology",
     "Intended Audience :: Financial and Insurance Industry"
@@ -32,12 +34,19 @@ dependencies = [
     "aiohttp>=3.9.5"
 ]
 
-[project.optional-dependencies]
-test = [
+[project.urls]
+Homepage = "https://github.com/zazza123/cyhole"
+Repository = "https://github.com/zazza123/cyhole"
+Documentation = "https://zazza123.github.io/cyhole"
+Changelog = "https://github.com/zazza123/cyhole/releases"
+
+[dependency-groups]
+dev = [
     "pytest>=8.2.0",
     "pytest-mock>=3.14.0",
     "pytest-asyncio>=0.23.7",
     "coverage>=7.5.3",
+    "pyyaml>=6.0.2",
     "ruff>=0.4.6"
 ]
 docs = [
@@ -45,21 +54,20 @@ docs = [
     "mkdocstrings-python>=1.10.0",
     "black>=24.4.2"
 ]
-dev = [
-    "cyhole[test,docs]"
-]
 
-[project.urls]
-Homepage = "https://github.com/zazza123/cyhole"
-Repository = "https://github.com/zazza123/cyhole"
-Documentation = "https://zazza123.github.io/cyhole"
-Changelog = "https://github.com/zazza123/cyhole/releases"
+[tool.uv]
+default-groups = ["dev", "docs"]
+# The version comes from git: rebuild the editable install when HEAD or the
+# tags move, or the reported version goes stale.
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = true, tags = true } }]
 
 [tool.hatch.version]
 source = "vcs"
 fallback-version = "0.0.0"
 
 [tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
 addopts = [
     "--import-mode=importlib"
 ]
