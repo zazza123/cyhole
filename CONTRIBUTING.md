@@ -8,7 +8,7 @@ process; how the library is built is written elsewhere.
 
 | Source | Answers |
 |---|---|
-| [`README.md`](README.md) and the [documentation](https://zazza123.github.io/cyhole/) | What cyhole is and how to use it |
+| [`README.md`](README.md) and the [documentation](https://cyhole.andromedalabs.io/) | What cyhole is and how to use it |
 | `CONTRIBUTING.md` | How work moves forward — this file |
 | [`CLAUDE.md`](CLAUDE.md) | How the library is built: layers, naming, docstrings, testing |
 | [New `Interaction`](docs/public/development/new-interaction.md) | How to add an API, with a worked example |

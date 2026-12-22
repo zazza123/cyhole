@@ -1,7 +1,7 @@
 [project]
 site_name = "cyhole"
 site_description = "Typed Python clients, sync and async, for the crypto APIs you use: Birdeye, Jupiter, Solscan, Helius, GeckoTerminal, DEX Screener and RugCheck."
-site_url = "https://zazza123.github.io/cyhole/"
+site_url = "https://cyhole.andromedalabs.io/"
 repo_url = "https://github.com/zazza123/cyhole"
 repo_name = "zazza123/cyhole"
 edit_uri = "edit/main/docs/public/"

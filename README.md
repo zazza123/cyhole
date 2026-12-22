@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://zazza123.github.io/cyhole">
+  <a href="https://cyhole.andromedalabs.io">
     <img src="https://raw.githubusercontent.com/zazza123/cyhole/main/docs/public/config/images/logo.png" alt="cyhole" height="150px" class="readme">
   </a>
 </p>
@@ -15,7 +15,7 @@
 ---
 
 <p class="readme">
-  <b>Documentation</b>: <a href="https://zazza123.github.io/cyhole">https://zazza123.github.io/cyhole</a>
+  <b>Documentation</b>: <a href="https://cyhole.andromedalabs.io">https://cyhole.andromedalabs.io</a>
 </p>
 <hr class="readme">
 
@@ -44,14 +44,14 @@ The current supported external/interactions APIs are:
 
 |Site                                         |Path                    |Connector                                                                                                                                                                |
 |----                                         |----                    |---------                                                                                                                                                                |
-|[helius.dev](https://www.helius.dev)          |`cyhole.helius`         |[`Helius`](https://zazza123.github.io/cyhole/interactions/helius/index.html)                                                                                             |
-|[geckoterminal.com](https://www.geckoterminal.com/dex-api) |`cyhole.gecko`        |[`Gecko`](https://zazza123.github.io/cyhole/interactions/gecko/index.html)                                                                                               |
-|[birdeye.so](https://birdeye.so)             |`cyhole.birdeye`        |[`Birdeye`](https://zazza123.github.io/cyhole/interactions/birdeye/index.html)                                                                                           |
-|[dexscreener.com](https://dexscreener.com)   |`cyhole.dex_screener`   |[`DexScreener`](https://zazza123.github.io/cyhole/interactions/dex_screener/index.html)                                                                                  |
-|[jup.ag](https://jup.ag)                     |`cyhole.jupiter`        |[`Jupiter`](https://zazza123.github.io/cyhole/interactions/jupiter/index.html)                                                                                           |
+|[helius.dev](https://www.helius.dev)          |`cyhole.helius`         |[`Helius`](https://cyhole.andromedalabs.io/interactions/helius/index.html)                                                                                             |
+|[geckoterminal.com](https://www.geckoterminal.com/dex-api) |`cyhole.gecko`        |[`Gecko`](https://cyhole.andromedalabs.io/interactions/gecko/index.html)                                                                                               |
+|[birdeye.so](https://birdeye.so)             |`cyhole.birdeye`        |[`Birdeye`](https://cyhole.andromedalabs.io/interactions/birdeye/index.html)                                                                                           |
+|[dexscreener.com](https://dexscreener.com)   |`cyhole.dex_screener`   |[`DexScreener`](https://cyhole.andromedalabs.io/interactions/dex_screener/index.html)                                                                                  |
+|[jup.ag](https://jup.ag)                     |`cyhole.jupiter`        |[`Jupiter`](https://cyhole.andromedalabs.io/interactions/jupiter/index.html)                                                                                           |
 |~~[solana.fm](https://solana.fm)~~           |~~`cyhole.solana_fm`~~  |~~`SolanaFM`~~ — *removed in `0.3.1` (API deprecated)*                                                                                                                   |
-|[rugcheck.xyz](https://rugcheck.xyz)         |`cyhole.rugcheck`       |[`Rugcheck`](https://zazza123.github.io/cyhole/interactions/rugcheck/index.html)                                                                                         |
-|[solscan.io](https://solscan.io)             |`cyhole.solscan`        |[`SolscanV1`](https://zazza123.github.io/cyhole/interactions/solscan/v1/index.html), [`SolscanV2`](https://zazza123.github.io/cyhole/interactions/solscan/v2/index.html) |
+|[rugcheck.xyz](https://rugcheck.xyz)         |`cyhole.rugcheck`       |[`Rugcheck`](https://cyhole.andromedalabs.io/interactions/rugcheck/index.html)                                                                                         |
+|[solscan.io](https://solscan.io)             |`cyhole.solscan`        |[`SolscanV1`](https://cyhole.andromedalabs.io/interactions/solscan/v1/index.html), [`SolscanV2`](https://cyhole.andromedalabs.io/interactions/solscan/v2/index.html) |
 
 ## Contributing
 
