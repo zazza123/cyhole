@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Contributing
+
+`CONTRIBUTING.md` is the source of truth for process — issues, labels, branches, commits, pull requests, merging and releases. This file covers how the library is built. Opening an issue, creating a branch, opening or merging a pull request, triaging and releasing follow the `cyhole-contributing-workflow` skill; every commit follows the `cyhole-git-commit-convention` skill.
+
 ## Commands
 
 ```sh
@@ -174,3 +178,4 @@ The same split applies to tests when a single `test_{name}.py` becomes unwieldy:
 4. Create `tests/test_{name}.py` and `tests/resources/mock/{name}/` fixture folder.
 5. Create `docs/interactions/{name}/` with 6 markdown files.
 6. Register in `mkdocs.yml` under `nav.Interactions`.
+7. Add `interaction:{name}` to `.github/labels.yml` and to the *Interaction* menu of every form in `.github/ISSUE_TEMPLATE/`.

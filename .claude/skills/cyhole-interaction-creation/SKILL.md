@@ -56,10 +56,12 @@ Document your findings in a compact internal summary before proceeding.
 
 ## Step 3: Create the Branch
 
-Branch naming: `{name}-new-interaction`
+The branch needs an issue. Follow the `cyhole-contributing-workflow` skill to
+open it, then:
 
 ```bash
-git checkout -b {name}-new-interaction
+git switch main && git pull
+git switch -c feat/<issue>-{name}-interaction
 ```
 
 ---
@@ -615,6 +617,8 @@ Before declaring the implementation complete, verify:
 - [ ] `index.md` uses grid cards for Content section and full Endpoints table with all methods
 - [ ] `mkdocs.yml` updated under `nav: Interactions:`
 - [ ] `README.md` interactions table updated with new row for `{name}`
+- [ ] `interaction:{name}` added to `.github/labels.yml` and to the *Interaction* menu of every form in `.github/ISSUE_TEMPLATE/`
+- [ ] No API key in the saved mock responses
 - [ ] `uv run ruff check src/cyhole tests scripts` is clean
 - [ ] `uv run mkdocs build --strict` runs with zero WARNINGs and zero ERRORs
 - [ ] `uv run pytest tests/test_{name}.py` passes
@@ -634,6 +638,6 @@ Before declaring the implementation complete, verify:
 | POST body schema | `Post{EndpointName}Body` | `PostSwapBody` |
 | Param enum | `{Name}{ParamName}` | `JupiterApiTier` |
 | Exception base | `{Name}Exception` | `JupiterException` |
-| Branch | `{name}-new-interaction` | `jupiter-new-interaction` |
+| Branch | `feat/<issue>-{name}-interaction` | `feat/12-jupiter-interaction` |
 | Mock file | `{endpointMethodName}_{info}.json` | `getPrice_default.json` |
 | Test class | `Test{Name}` | `TestJupiter` |
