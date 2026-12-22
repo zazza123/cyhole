@@ -1,0 +1,12 @@
+{
+    "success": true,
+    "data": {
+        "isScaledUiToken": false,
+        "price": 0.0002043144462917287,
+        "updateUnixTime": 1767630878,
+        "updateHumanTime": "2026-01-05T16:34:38",
+        "volumeUSD": null,
+        "volumeChangePercent": null,
+        "priceChangePercent": null
+    }
+}

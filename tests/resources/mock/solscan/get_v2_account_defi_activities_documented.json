@@ -1,0 +1,36 @@
+{
+    "success": true,
+    "data": [
+        {
+            "block_id": 275994804,
+            "trans_id": "sgccc7AnmQ7mUxk7JPVZWSqD18Dm4eaMv61jte9sWjBakck5QK3UFSLnxMAqwiTUHjF8BXvaHaLAWnzGPRi77Cr",
+            "block_time": 1720263055,
+            "time": "2024-07-06T10:50:55.000Z",
+            "activity_type": "ACTIVITY_AGG_TOKEN_SWAP",
+            "from_address": "ob2htHLoCu2P6tX7RrNVtiG1mYTas8NGJEVLaFEUngk",
+            "to_address": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+            "sources": [
+                "CAMMCzo5YL8w4VFF8KVHrK22GGUsp5VTaW7grrKgrWqK"
+            ],
+            "platform": "JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4",
+            "routers": {
+                "token1": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+                "token1_decimals": 6,
+                "amount1": 1000000,
+                "token2": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+                "token2_decimals": 6,
+                "amount2": 503392,
+                "child_routers": [
+                    {
+                        "token1": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+                        "token1_decimals": 6,
+                        "amount1": "1000000",
+                        "token2": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",
+                        "token2_decimals": 6,
+                        "amount2": "503392"
+                    }
+                ]
+            }
+        }
+    ]
+}

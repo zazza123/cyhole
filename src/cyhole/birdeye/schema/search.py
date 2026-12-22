@@ -92,7 +92,7 @@ class GetV3SearchResultItem(BaseModel):
                 window; `None` when not available.
             unique_wallet_24h: unique wallets that traded during the trailing 24h window;
                 `None` when not available.
-            unique_view_24h_change_percent: percent change of unique wallet count vs the
+            unique_wallet_24h_change_percent: percent change of unique wallet count vs the
                 previous 24h window; `None` when not available.
             last_trade_unix_time: unix-second timestamp of the most recent trade; `None` when
                 not available.
@@ -100,17 +100,13 @@ class GetV3SearchResultItem(BaseModel):
                 (alias `logoURI`)
             network: chain identifier the result belongs to (e.g. `"solana"`, `"ethereum"`);
                 `None` when not provided by the API.
-            verify_status: Birdeye verification status (e.g. `"verified"`); `None` for
-                market results or unverified tokens.
-            created_at: ISO-8601 creation timestamp of the token or market; `None` when
-                unknown.
-            num_markets: number of DEX markets that list this token; present for token
-                results, `None` otherwise.
+            verified: `True` when Birdeye has verified the token; `None` for market results.
+            creation_time: ISO-8601 creation timestamp of the market; `None` for token results.
             source: DEX or AMM name the market belongs to; present for market results,
                 `None` for token results.
-            base_address: base token address of the market pair; present for market results,
+            base_mint: base token address of the market pair; present for market results,
                 `None` for token results.
-            quote_address: quote token address of the market pair; present for market
+            quote_mint: quote token address of the market pair; present for market
                 results, `None` for token results.
     """
     model_config = {"extra": "allow", "populate_by_name": True}
@@ -133,16 +129,15 @@ class GetV3SearchResultItem(BaseModel):
     sell_24h: int | None = None
     sell_24h_change_percent: float | None = None
     unique_wallet_24h: int | None = None
-    unique_view_24h_change_percent: float | None = None
+    unique_wallet_24h_change_percent: float | None = None
     last_trade_unix_time: int | None = None
     logo_uri: str | None = Field(default = None, alias = "logoURI")
     network: str | None = None
-    verify_status: str | None = None
-    created_at: str | None = None
-    num_markets: int | None = None
+    verified: bool | None = None
+    creation_time: str | None = None
     source: str | None = None
-    base_address: str | None = None
-    quote_address: str | None = None
+    base_mint: str | None = None
+    quote_mint: str | None = None
 
 
 class GetV3SearchItem(BaseModel):

@@ -46,8 +46,15 @@ class AssetFile(BaseModel):
 
 
 class AssetAttribute(BaseModel):
-    """A single trait attribute for an NFT asset."""
-    value: str | None = None
+    """
+    A single trait attribute for an NFT asset.
+
+    Attributes:
+        value: value of the trait, with the type it has in the metadata of the asset: mostly text,
+            sometimes a number or a boolean; `None` if the trait has no value.
+        trait_type: name of the trait; `None` if the metadata does not name it.
+    """
+    value: str | bool | int | float | None = None
     trait_type: str | None = None
 
 
@@ -232,10 +239,11 @@ class AssetSignatureList(BaseModel):
     Paginated list of transaction signatures for a digital asset.
 
     Each item in `items` is a two-element list: `[signature, transaction_type]`.
+    `page` is `None` when the request did not ask for a page.
     """
     total: int
     limit: int
-    page: int
+    page: int | None = None
     items: list[list[str]]
 
 
@@ -252,10 +260,21 @@ class TokenAccount(BaseModel):
 
 
 class TokenAccountList(BaseModel):
-    """Paginated list of SPL token accounts."""
+    """
+    Paginated list of SPL token accounts.
+
+    Attributes:
+        total: number of token accounts in this page.
+        limit: maximum number of token accounts per page.
+        page: number of this page; `None` when the request did not ask for a page.
+        cursor: value to pass as `cursor` in the body to get the next page; `None` when the request
+            asked for a page, or when there are no more token accounts.
+        token_accounts: token accounts of this page.
+    """
     total: int
     limit: int
-    page: int
+    page: int | None = None
+    cursor: str | None = None
     token_accounts: list[TokenAccount]
 
 
@@ -420,13 +439,15 @@ class PostGetTokenAccountsBody(BaseModel):
     Attributes:
         mint: SPL token mint address to filter by.
         owner: wallet address of the token account owner.
-        page: page number for pagination (default 1).
+        page: page number for pagination; do not use it together with `cursor`.
         limit: results per page (default 100).
+        cursor: value of `cursor` in the previous answer, to get the page after it.
     """
     mint: str | None = None
     owner: str | None = None
     page: int | None = None
     limit: int | None = None
+    cursor: str | None = None
 
 
 # ─── Response schemas (JSON-RPC 2.0 wrapper) ────────────────────────────────────

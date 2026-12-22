@@ -1,52 +1,51 @@
 {
-  "data": {
-    "address": "6R3LxpHiE8RjTL7HnvKWtoQCHVA76CR1ebF9MYk61wzS",
-    "name": "RekaAI",
-    "symbol": "RekaAI",
-    "decimals": 6,
-    "extensions": {
-      "twitter": "https://x.com/FusionLab_Inc",
-      "website": "https://reka.ai",
-      "description": "Multimodal AI you can deploy anywhere"
+    "data": {
+        "address": "3PMrnVtMfDTq2hbohcocsZ7QAfbT5hL8jnaB3KS1Rgh7",
+        "name": "God Bless America",
+        "symbol": "AMERICA",
+        "decimals": 6,
+        "extensions": {
+            "description": ""
+        },
+        "logo_uri": "https://ipfs.io/ipfs/QmdJsEdD42sQmbSqGcgws5XKXtUHvjXG1jibrgqey1kv2h",
+        "price": 0.0002043144462917287,
+        "liquidity": 0.03687285503170845,
+        "total_supply": 1000000000,
+        "circulating_supply": 1000000000,
+        "fdv": 204314.4462917287,
+        "market_cap": 204314.4462917287,
+        "global_fees_paid": 0,
+        "meme_info": {
+            "source": "meteora_dynamic_bonding_curve",
+            "address": "3PMrnVtMfDTq2hbohcocsZ7QAfbT5hL8jnaB3KS1Rgh7",
+            "created_at": {
+                "tx_hash": "116eUn3cULDx7irRgYPqBCAEk8oDwQe3f7dKoguK6UrKwa4YcPUKqGToYPJFMrWmaet8SPVcBcyuBSjh917vMaK",
+                "slot": 391515170,
+                "block_time": 1767630427
+            },
+            "creation_time": 1767630427,
+            "creator": "JA5f1KdCw6QtrXubNyUT72zrqxUQKMz6QwzetvtFgA7Y",
+            "graduated_at": {
+                "tx_hash": "116eUn3cULDx7irRgYPqBCAEk8oDwQe3f7dKoguK6UrKwa4YcPUKqGToYPJFMrWmaet8SPVcBcyuBSjh917vMaK",
+                "slot": 391515170,
+                "block_time": 1767630427
+            },
+            "graduated": true,
+            "graduated_time": 1767630427,
+            "pool": {
+                "address": "9whibjNxP8ekJ8qLocewGbzshvKpeJJQKDD4M8gD196u",
+                "config": "ESK3gtqhCFQsWYCfqiCcuDTAsYJuEBx6SQbgF7Aunktu",
+                "creator": "JA5f1KdCw6QtrXubNyUT72zrqxUQKMz6QwzetvtFgA7Y",
+                "base_mint": "3PMrnVtMfDTq2hbohcocsZ7QAfbT5hL8jnaB3KS1Rgh7",
+                "base_threshold_migration": "250000003101446",
+                "quote_threshold_migration": "88000000000",
+                "base_vault": "7TZCj1KaZbgZNEhuEii6KZjTUpqhLRjg3vL97v6C7mhG",
+                "quote_vault": "k5YAhP81HUgibjvuZaK6pXnuYbiAHicRwnpj2d8Myp2",
+                "base_reserve": "250000013405784",
+                "quote_reserve": "88000000000"
+            },
+            "progress_percent": 100
+        }
     },
-    "logo_uri": "https://ipfs.io/ipfs/QmXuk2dXxM5hYARaxoPyoryJm5UQHdTkEhXrtsFFU7Siay",
-    "price": 0.001,
-    "liquidity": 0.2919295560985348,
-    "circulating_supply": 1000000000,
-    "market_cap": 1000000,
-    "total_supply": 1000000000,
-    "fdv": 1000000,
-    "meme_info": {
-      "source": "pump_dot_fun",
-      "platform_id": "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P",
-      "created_at": {
-        "tx_hash": "25CRJJs4B5NVTgu6Sv1mMVpnXYMT5HG7LcfmvXTV5Tkp1GN8ajXDTjW59NTFN1UsHkXjkfCeUs7gKQAzTufCjpnw",
-        "slot": 330948137,
-        "block_time": 1743653081
-      },
-      "creation_time": 1743653081,
-      "creator": "2suZVbGzdD1jdMFgyojG35TR6XWKFtSbprvjnTFAg8Ru",
-      "updated_at": {
-        "tx_hash": "25CRJJs4B5NVTgu6Sv1mMVpnXYMT5HG7LcfmvXTV5Tkp1GN8ajXDTjW59NTFN1UsHkXjkfCeUs7gKQAzTufCjpnw",
-        "slot": 330948137
-      },
-      "graduated_at": {
-        "slot": null,
-        "tx_hash": null,
-        "block_time": null
-      },
-      "graduated": false,
-      "graduated_time": null,
-      "pool": {
-        "address": "2T6KViNFRuQb1MiFbmEtM4cA1mK2ayHKJTZHJ9K7aNw4",
-        "real_sol_reserves": "0",
-        "real_token_reserves": "793100000000000",
-        "token_total_supply": "1000000000000000",
-        "virtual_token_reserves": "1073000000000000"
-      },
-      "progress_percent": 0,
-      "address": "6R3LxpHiE8RjTL7HnvKWtoQCHVA76CR1ebF9MYk61wzS"
-    }
-  },
-  "success": true
+    "success": true
 }

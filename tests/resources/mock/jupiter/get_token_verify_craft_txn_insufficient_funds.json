@@ -1,0 +1,18 @@
+{
+    "receiverAddress": "8gMBNeKwXaoNi9bhbVUWFt4Uc5aobL9PeYMXfYDMePE2",
+    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "amount": "1000000000",
+    "tokenDecimals": 6,
+    "tokenUsdRate": 0.18493775395390963,
+    "feeLamports": 12558,
+    "feeUsdAmount": 0.0007198076265933171,
+    "feeMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "feeTokenDecimals": 6,
+    "feeAmount": 0,
+    "requestId": "01a29f1f-518c-703f-9abd-f2f7c64d2c55",
+    "totalTime": 20,
+    "expireAt": "2026-12-22T18:59:45.764Z",
+    "code": 2001,
+    "error": "Insufficient funds",
+    "gasless": true
+}

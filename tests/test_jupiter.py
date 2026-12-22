@@ -392,7 +392,8 @@ class TestJupiter:
         params = GetSwapBuildParams(
             input_token = WSOL.address,
             output_token = JUP.address,
-            amount = 1_000_000_000
+            amount = 1_000_000_000,
+            taker = "EKqKLCF9Sdn7UoCtcP6UmtjyXqVMacMLd5sCa1WgQ1MV"
         )
         response = self.jupiter.client.get_swap_build(params)
 
@@ -416,7 +417,8 @@ class TestJupiter:
         params = GetSwapBuildParams(
             input_token = WSOL.address,
             output_token = JUP.address,
-            amount = 1_000_000_000
+            amount = 1_000_000_000,
+            taker = "EKqKLCF9Sdn7UoCtcP6UmtjyXqVMacMLd5sCa1WgQ1MV"
         )
         async with self.jupiter.async_client as client:
             response = await client.get_swap_build(params)

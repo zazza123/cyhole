@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from ...birdeye.param import BirdeyeOrder, BirdeyeV3MemeListSortBy, BirdeyeV3MemeSource
 
@@ -26,20 +26,29 @@ class GetV3TokenMemeDetailSinglePool(BaseModel):
         Reserve values are returned as decimal strings because they are large integers that
         cannot be represented exactly as JSON numbers.
 
+        Every launchpad describes its pool with fields of its own. The attributes below are those
+        of `pump_dot_fun`; the fields of the other launchpads (for example `curve_amount` for
+        `moonshot`, or `base_reserve` and `quote_reserve` for `meteora_dynamic_bonding_curve`) are
+        kept as Birdeye sends them and are available in `model_extra`.
+
         Attributes:
-            address: contract address of the bonding-curve pool.
-            real_sol_reserves: actual SOL reserves held in the pool, in lamports (as string).
+            address: contract address of the bonding-curve pool; `None` if not available.
+            real_sol_reserves: actual SOL reserves held in the pool, in lamports (as string);
+                `None` for the other launchpads.
             real_token_reserves: actual token reserves held in the pool, in the token's
-                raw (non-UI) units (as string).
-            token_total_supply: total token supply tracked by the pool, in raw units (as string).
+                raw (non-UI) units (as string); `None` for the other launchpads.
+            token_total_supply: total token supply tracked by the pool, in raw units (as string);
+                `None` for the other launchpads.
             virtual_token_reserves: virtual token reserves used by the bonding-curve pricing
-                formula, in raw units (as string).
+                formula, in raw units (as string); `None` for the other launchpads.
     """
-    address: str
-    real_sol_reserves: str
-    real_token_reserves: str
-    token_total_supply: str
-    virtual_token_reserves: str
+    model_config = ConfigDict(extra = "allow")
+
+    address: str | None = None
+    real_sol_reserves: str | None = None
+    real_token_reserves: str | None = None
+    token_total_supply: str | None = None
+    virtual_token_reserves: str | None = None
 
 class GetV3TokenMemeDetailSingleMemeInfo(BaseModel):
     """

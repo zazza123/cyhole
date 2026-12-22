@@ -1,0 +1,107 @@
+{
+    "jsonrpc": "2.0",
+    "result": {
+        "last_indexed_slot": 484707987,
+        "total": 3,
+        "limit": 3,
+        "cursor": "JEKH39ZCzm6F3ZUTYZXixeKwPy6SGJg1onJuLTR3okgK",
+        "items": [
+            {
+                "interface": "V1_NFT",
+                "id": "JEKJBLSLaSjsGQKyux1iGp85GCQUB7bZXKVEpGp4TMhc",
+                "content": {
+                    "$schema": "https://schema.metaplex.com/nft1.0.json",
+                    "json_uri": "https://arweave.net/GOryCf_aS82WoqMgJW9GyftLBIPP4Q-Z4WQbiTDArzY",
+                    "files": [
+                        {
+                            "uri": "https://i.ibb.co/tC0BwjT/ponkei24nd.jpg",
+                            "cdn_uri": "https://cdn.helius-rpc.com/cdn-cgi/image//https://i.ibb.co/tC0BwjT/ponkei24nd.jpg",
+                            "mime": "image/jpeg"
+                        }
+                    ],
+                    "metadata": {
+                        "attributes": [
+                            {
+                                "value": "Visit the domain to receive 5000 $PONKE",
+                                "trait_type": "Info"
+                            },
+                            {
+                                "value": "Orange",
+                                "trait_type": "Background"
+                            },
+                            {
+                                "value": "Ponke",
+                                "trait_type": "Type"
+                            },
+                            {
+                                "value": 3720,
+                                "max_value": 50000,
+                                "trait_type": "Rarity Rank",
+                                "display_type": "number"
+                            }
+                        ],
+                        "description": "",
+                        "json_name": "Ponke #2752",
+                        "name": "Daddy",
+                        "symbol": "FOFME",
+                        "token_standard": "NonFungible"
+                    },
+                    "links": {
+                        "image": "https://i.ibb.co/tC0BwjT/ponkei24nd.jpg",
+                        "external_url": "ponkedrop.online"
+                    },
+                    "category": "image"
+                },
+                "authorities": [
+                    {
+                        "address": "AkGBhoEyP9nChWr9w2tcxsQWeMKSjiBEZBeTXJj3aub7",
+                        "scopes": [
+                            "full"
+                        ]
+                    }
+                ],
+                "compression": {
+                    "eligible": false,
+                    "compressed": true,
+                    "data_hash": "CZgTx7BLYGJoZ5jQhy19GrqvkJ9wyAcPCXQGbSvLkqb5",
+                    "creator_hash": "67eyLKaFqvN83LqwnPasDuXsQpppAZUzBR17P1ZJpevP",
+                    "asset_hash": "ECkbjTBWJDNnXn8MgAmRBfHBh8kwU9DH7b9peRcS1xfK",
+                    "tree": "7GHwYUTE6jjqnarrDurSycFfTrKso9NVgXYMhGejswwN",
+                    "seq": 99180,
+                    "leaf_id": 99161
+                },
+                "grouping": [],
+                "royalty": {
+                    "royalty_model": "creators",
+                    "target": null,
+                    "percent": 0.05,
+                    "basis_points": 500,
+                    "primary_sale_happened": true,
+                    "locked": false
+                },
+                "creators": [
+                    {
+                        "address": "5XvhfmRjwXkGp3jHGmaKpqeerNYjkuZZBYLVQYdeVcRv",
+                        "share": 100,
+                        "verified": false
+                    }
+                ],
+                "ownership": {
+                    "frozen": false,
+                    "delegated": true,
+                    "delegate": "9fkF9XbuJohcpUagYYdHumdMLj8rNsBW4njTVvLQxDKN",
+                    "ownership_model": "single",
+                    "owner": "FgzTEFdiAdLYXHuT7fctrdF2nKABcX6UzsSkQ7MeycwC"
+                },
+                "supply": {
+                    "print_max_supply": 0,
+                    "print_current_supply": 0,
+                    "edition_nonce": null
+                },
+                "mutable": true,
+                "burnt": false
+            }
+        ]
+    },
+    "id": "cyhole"
+}

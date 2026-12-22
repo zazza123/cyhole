@@ -465,8 +465,8 @@ class GetSwapBuildParams(BaseModel):
     amount: int
     """Amount to swap in the smallest unit of the input token (factoring in token decimals)."""
 
-    taker: str | None = None
-    """Public key of the wallet initiating the swap."""
+    taker: str
+    """Public key of the wallet initiating the swap. The API refuses a request without it."""
 
     slippage_bps: int | None = Field(default = None, serialization_alias = "slippageBps")
     """Slippage tolerance in basis points (0 to 10000). Defaults to 50 when unset."""
@@ -911,8 +911,8 @@ class GetTokenVerifyCraftTxnResponse(BaseModel):
         "**Token Verify - Craft Transaction**" endpoint from Jupiter API.
     """
 
-    transaction: str
-    """Base64-encoded unsigned transaction for the 1000 JUP payment."""
+    transaction: str | None = None
+    """Base64-encoded unsigned transaction for the 1000 JUP payment. None when it could not be built: see `code` and `error`."""
 
     request_id: str = Field(alias = "requestId")
     """Unique identifier to be passed to the execute step."""
@@ -928,6 +928,12 @@ class GetTokenVerifyCraftTxnResponse(BaseModel):
 
     gasless: bool
     """Whether the transaction requires no SOL fees."""
+
+    code: int | None = None
+    """Outcome of the request: `0` when the transaction was built, another number when it was not."""
+
+    error: str | None = None
+    """Reason why the transaction could not be built, for example `Insufficient funds`. None otherwise."""
 
 # classes used on POST "Token Verify - Execute" endpoint
 class PostTokenVerifyExecuteTokenMetadata(BaseModel):

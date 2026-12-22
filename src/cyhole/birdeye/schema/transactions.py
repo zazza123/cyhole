@@ -1,56 +1,90 @@
-from datetime import datetime
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field
 
 # classes used on GET "Trades - Token" endpoint
 class GetTradesTokenTradeToken(BaseModel):
-    symbol: str
+    """
+        One of the tokens of a trade, with the amount that moved.
+
+        Attributes:
+            symbol: ticker symbol of the token; `None` if unknown.
+            decimals: number of decimal places used by the token.
+            address: contract address of the token.
+            amount: amount in the token's smallest units.
+            ui_amount: amount in UI units (alias `uiAmount`).
+            price: price of the token in USD in this trade; `None` when it cannot be computed.
+            nearest_price: price of the token in USD closest in time to the trade (alias
+                `nearestPrice`); `None` if not available.
+            change_amount: change of the balance of the owner, in the token's smallest units and
+                negative for what is paid (alias `changeAmount`); `None` for the trades that add or
+                remove liquidity.
+            ui_change_amount: same as `change_amount`, in UI units (alias `uiChangeAmount`).
+            icon: URL of the token logo; `None` if not available.
+            is_scaled_ui_token: `True` when the token is a scaled-UI-amount SPL token (alias
+                `isScaledUiToken`); `None` if undetermined.
+            multiplier: scaling multiplier of a scaled-UI-amount token; `None` when not applicable.
+    """
+    symbol: str | None = None
     decimals: int
     address: str
     amount: int
-    type: str
-    type_swap: str = Field(alias = "typeSwap")
     ui_amount: float = Field(alias = "uiAmount")
     price: float | None = None
-    nearest_price: float = Field(alias = "nearestPrice")
-    change_amount: float = Field(alias = "changeAmount")
-    ui_change_amount: float = Field(alias = "uiChangeAmount")
+    nearest_price: float | None = Field(alias = "nearestPrice", default = None)
+    change_amount: float | None = Field(alias = "changeAmount", default = None)
+    ui_change_amount: float | None = Field(alias = "uiChangeAmount", default = None)
     icon: str | None = None
+    is_scaled_ui_token: bool | None = Field(alias = "isScaledUiToken", default = None)
+    multiplier: float | None = None
 
 class GetTradesTokenTrade(BaseModel):
-    volume: float
-    volume_usd: float = Field(alias = "volumeUSD")
+    """
+        Single trade of a token. A swap has the two sides of the exchange (`trade_from` and
+        `trade_to`, the same tokens as `base` and `quote`); a trade that adds or removes liquidity
+        has `tokens` in their place.
+
+        Attributes:
+            trade_hash: signature of the transaction (alias `txHash`).
+            tx_index: position of the transaction in its block (alias `txIndex`); `None` if not
+                available.
+            source: exchange where the trade happened.
+            block_unix_time: unix-second timestamp of the block (alias `blockUnixTime`).
+            trade_type: kind of trade, for example `swap`, `add` or `remove` (alias `txType`).
+            owner: wallet that made the trade.
+            pool_id: address of the pool used (alias `poolId`); `None` if not available.
+            alias: label of the owner wallet; `None` if it has none.
+            side: `buy` or `sell`, seen from the requested token; `None` when it is not a swap.
+            base: base token of the pair; `None` when the trade is not a swap.
+            quote: quote token of the pair; `None` when the trade is not a swap.
+            trade_from: token paid by the owner (alias `from`); `None` when the trade is not a swap.
+            trade_to: token received by the owner (alias `to`); `None` when the trade is not a swap.
+            tokens: tokens added to the pool or removed from it; `None` for a swap.
+            base_price: price of the base token in USD (alias `basePrice`); `None` if not available.
+            quote_price: price of the quote token in USD (alias `quotePrice`); `None` if not
+                available.
+            price_pair: price of the pair, from the amounts traded (alias `pricePair`);
+                `None` when the trade is not a swap.
+            token_price: price of the requested token in USD (alias `tokenPrice`); `None` if not
+                available.
+    """
     trade_hash: str = Field(alias = "txHash")
-    slot: int
+    tx_index: int | None = Field(alias = "txIndex", default = None)
     source: str
     block_unix_time: int = Field(alias = "blockUnixTime")
-    block_human_time: datetime = Field(alias = "blockHumanTime")
     trade_type: str = Field(alias = "txType")
-    address: str
     owner: str
-    trade_status: str = Field(alias = "txStatus")
-    outliers: bool
-    nearest_price_base_coin: float = Field(alias = "nearestPriceBaseCoin")
-    nearest_price_quote_coin: float = Field(alias = "nearestPriceQuoteCoin")
-    ins_index: int = Field(alias = "insIndex")
-    inner_ins_index: int | None = Field(alias = "innerInsIndex", default = None)
-    be_bevenue: str | None = Field(alias = "beRevenue", default = None)
-    event_type: str = Field(alias = "eventType")
-    side: str
-    price_pair: float = Field(alias = "pricePair")
+    pool_id: str | None = Field(alias = "poolId", default = None)
     alias: str | None = None
-    platform: str
-    toke_price: float = Field(alias = "tokenPrice")
-    proce_mark: bool = Field(alias = "priceMark")
-    network: str
-    trade_from: GetTradesTokenTradeToken = Field(alias = "from")
-    trade_to: GetTradesTokenTradeToken = Field(alias = "to")
-
-    @field_validator("block_human_time")
-    def parse_update_human_time(cls, dt_raw: str | datetime) -> datetime:
-        if isinstance(dt_raw, str):
-            return datetime.strptime(dt_raw, "%Y-%m-%dT%H:%M:%S")
-        return dt_raw
+    side: str | None = None
+    base: GetTradesTokenTradeToken | None = None
+    quote: GetTradesTokenTradeToken | None = None
+    trade_from: GetTradesTokenTradeToken | None = Field(alias = "from", default = None)
+    trade_to: GetTradesTokenTradeToken | None = Field(alias = "to", default = None)
+    tokens: list[GetTradesTokenTradeToken] | None = None
+    base_price: float | None = Field(alias = "basePrice", default = None)
+    quote_price: float | None = Field(alias = "quotePrice", default = None)
+    price_pair: float | None = Field(alias = "pricePair", default = None)
+    token_price: float | None = Field(alias = "tokenPrice", default = None)
 
 class GetTradesTokenData(BaseModel):
     items: list[GetTradesTokenTrade]
@@ -64,27 +98,50 @@ class GetTradesTokenResponse(BaseModel):
     success: bool
 
 # classes used on GET "Trades - Pair" endpoint
-class GetTradesPairTradeToken(BaseModel):
-    symbol: str
-    decimals: int
-    address: str
-    amount: int
-    type: str
-    type_swap: str = Field(alias = "typeSwap")
-    ui_amount: float = Field(alias = "uiAmount")
-    price: float | None = None
-    nearest_price: float = Field(alias = "nearestPrice")
-    change_amount: float = Field(alias = "changeAmount")
-    ui_change_amount: float = Field(alias = "uiChangeAmount")
+class GetTradesPairTradeToken(GetTradesTokenTradeToken):
+    """
+        One of the tokens of a trade in a pair. It has the fields of
+        [`GetTradesTokenTradeToken`][cyhole.birdeye.schema.GetTradesTokenTradeToken] and the
+        direction of the transfer.
+
+        Attributes:
+            type: kind of transfer, for example `transferChecked`; `None` for the trades that add or
+                remove liquidity.
+            type_swap: `from` for the token paid and `to` for the token received (alias
+                `typeSwap`); `None` for the trades that add or remove liquidity.
+    """
+    type: str | None = None
+    type_swap: str | None = Field(alias = "typeSwap", default = None)
 
 class GetTradesPairTrade(BaseModel):
+    """
+        Single trade of a pair. A swap has `trade_from` and `trade_to`; a trade that adds or removes
+        liquidity has `tokens` in their place.
+
+        Attributes:
+            trade_hash: signature of the transaction (alias `txHash`).
+            tx_index: position of the transaction in its block (alias `txIndex`); `None` if not
+                available.
+            source: exchange where the trade happened.
+            block_unix_time: unix-second timestamp of the block (alias `blockUnixTime`).
+            trade_type: kind of trade, for example `swap`, `add` or `remove` (alias `txType`);
+                `None` if not available.
+            address: address of the pair.
+            owner: wallet that made the trade.
+            trade_from: token paid by the owner (alias `from`); `None` when the trade is not a swap.
+            trade_to: token received by the owner (alias `to`); `None` when the trade is not a swap.
+            tokens: tokens added to the pool or removed from it; `None` for a swap.
+    """
     trade_hash: str = Field(alias = "txHash")
+    tx_index: int | None = Field(alias = "txIndex", default = None)
     source: str
     block_unix_time: int = Field(alias = "blockUnixTime")
+    trade_type: str | None = Field(alias = "txType", default = None)
     address: str
     owner: str
-    trade_from: GetTradesPairTradeToken = Field(alias = "from")
-    trade_to: GetTradesPairTradeToken = Field(alias = "to")
+    trade_from: GetTradesPairTradeToken | None = Field(alias = "from", default = None)
+    trade_to: GetTradesPairTradeToken | None = Field(alias = "to", default = None)
+    tokens: list[GetTradesPairTradeToken] | None = None
 
 class GetTradesPairData(BaseModel):
     items: list[GetTradesPairTrade]
@@ -103,10 +160,10 @@ class GetOHLCVInterval(BaseModel):
     high: float  = Field(alias = "h")
     low: float  = Field(alias = "l")
     open: float  = Field(alias = "o")
-    type: str
     unix_time: int  = Field(alias = "unixTime")
 
 class GetOHLCVTokenPairInterval(GetOHLCVInterval):
+    type: str
     address: str
     volume: float  = Field(alias = "v")
 
@@ -122,17 +179,42 @@ class GetOHLCVTokenPairResponse(BaseModel):
 
 # classes used on GET "OHLCV - Base/Quote" endpoint
 class GetOHLCVBaseQuoteInterval(GetOHLCVInterval):
-    base_address: str = Field(alias = "baseAddress")
-    quote_address: str = Field(alias = "quoteAddress")
+    """
+        Candle of a base/quote pair.
+
+        Attributes:
+            open: price of the base token in quote tokens at the start of the interval (alias `o`).
+            high: highest price in the interval (alias `h`).
+            low: lowest price in the interval (alias `l`).
+            close: price at the end of the interval (alias `c`).
+            unix_time: unix-second timestamp of the start of the interval (alias `unixTime`).
+            base_volume: volume traded in base tokens (alias `vBase`).
+            quote_volume: volume traded in quote tokens (alias `vQuote`).
+    """
     base_volume: float = Field(alias = "vBase")
     quote_volume: float = Field(alias = "vQuote")
 
 class GetOHLCVBaseQuoteData(BaseModel):
+    """
+        Payload of the OHLCV - Base/Quote response.
+
+        Attributes:
+            items: candles of the pair, from the oldest.
+            base_address: contract address of the base token (alias `baseAddress`).
+            quote_address: contract address of the quote token (alias `quoteAddress`).
+            type: length of the intervals, for example `15m` or `1H`.
+    """
     items: list[GetOHLCVBaseQuoteInterval]
+    base_address: str = Field(alias = "baseAddress")
+    quote_address: str = Field(alias = "quoteAddress")
+    type: str
 
 class GetOHLCVBaseQuoteResponse(BaseModel):
     """
-        Model used to represent the **OHLCV - Token/Pair** endpoint from birdeye API.
+        Model used to represent the **OHLCV - Base/Quote** endpoint from birdeye API.
+
+        Attributes:
+            data: candles of the pair.
     """
     data: GetOHLCVBaseQuoteData
 

@@ -1,13 +1,28 @@
 [
     {
-        "url": "https://dexscreener.com/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "url": "https://dexscreener.com/solana/a18vntawxrjneoa4mgwobxfrlcnbml3whzcpb5zspump",
         "chainId": "solana",
-        "tokenAddress": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
-        "amount": 250.0,
-        "totalAmount": 1200.0,
-        "icon": "https://dd.dexscreener.com/ds-data/tokens/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN.png",
-        "header": null,
-        "description": "Top boosted token sample.",
-        "links": null
+        "tokenAddress": "A18VntAwxRJnEoa4mgwoBxFrLcnBmL3WHZcpB5Zspump",
+        "description": "Red stamp ready. every appeal gets denied and every dip gets shredded",
+        "icon": "4z4XC11jNioPoKn1",
+        "header": "https://cdn.dexscreener.com/cms/images/zhE0QnOUDAZTPIfn?width=900&height=300&fit=crop&quality=95&format=auto",
+        "openGraph": "https://cdn.dexscreener.com/token-images/og/solana/A18VntAwxRJnEoa4mgwoBxFrLcnBmL3WHZcpB5Zspump?timestamp=1797963600000",
+        "links": [
+            {
+                "url": "https://banthropic.online"
+            },
+            {
+                "type": "twitter",
+                "url": "https://x.com/banthropicz"
+            }
+        ],
+        "totalAmount": 100
+    },
+    {
+        "url": "https://dexscreener.com/solana/296ajhujvmsc3qq7p4uk9w8jgdsdo8rfywijqedypump",
+        "chainId": "solana",
+        "tokenAddress": "296ajhUjvmSc3Qq7P4uk9w8jgDsDo8rFywijqeDYpump",
+        "openGraph": "https://cdn.dexscreener.com/token-images/og/solana/296ajhUjvmSc3Qq7P4uk9w8jgDsDo8rFywijqeDYpump?timestamp=1797963600000",
+        "totalAmount": 10
     }
 ]

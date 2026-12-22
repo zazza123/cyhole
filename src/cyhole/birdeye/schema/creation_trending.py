@@ -65,10 +65,12 @@ class GetTokenTrendingItem(BaseModel):
             liquidity: total on-chain liquidity in USD.
             marketcap: current market capitalisation in USD.
             fdv: fully-diluted valuation in USD.
-            volume_24h_usd: USD traded volume over the trailing 24h window (alias `volume24hUSD`).
+            volume_24h_usd: USD traded volume over the trailing 24h window (alias `volume24hUSD`);
+                `None` when Birdeye has no figure.
             volume_24h_change_percent: percent change of 24h USD volume vs the previous 24h window
-                (alias `volume24hChangePercent`).
-            price_24h_change_percent: percent price change vs 24h ago (alias `price24hChangePercent`).
+                (alias `volume24hChangePercent`); `None` when Birdeye cannot compute it.
+            price_24h_change_percent: percent price change vs 24h ago (alias `price24hChangePercent`);
+                `None` when Birdeye cannot compute it.
     """
     rank: int
     address: str
@@ -80,9 +82,9 @@ class GetTokenTrendingItem(BaseModel):
     liquidity: float
     marketcap: float
     fdv: float
-    volume_24h_usd: float = Field(alias = "volume24hUSD")
-    volume_24h_change_percent: float = Field(alias = "volume24hChangePercent")
-    price_24h_change_percent: float = Field(alias = "price24hChangePercent")
+    volume_24h_usd: float | None = Field(alias = "volume24hUSD", default = None)
+    volume_24h_change_percent: float | None = Field(alias = "volume24hChangePercent", default = None)
+    price_24h_change_percent: float | None = Field(alias = "price24hChangePercent", default = None)
 
 class GetTokenTrendingData(BaseModel):
     """

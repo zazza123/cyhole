@@ -1,23 +1,40 @@
 {
-  "success": true,
-  "data": [
-    {
-      "wallet_address": "Ddh8bLNrt44uRttF7wTZcZQAy5LH4vBEJiPHinasW6Ee",
-      "hold_amount": "29071167.107303",
-      "percent_of_supply": 2.90729,
-      "buy_volume": "29071167.107303",
-      "sell_volume": "0",
-      "buy_volume_usd": "503.7999904930808",
-      "sell_volume_usd": "0",
-      "avg_buy_price": "0.00001733",
-      "pnl": "-402.7013196418882",
-      "buy_count": 8,
-      "sell_count": 0,
-      "first_trade_at": "2026-03-30T17:09:53Z",
-      "labels": [
-        "bundler",
-        "sniper"
-      ]
-    }
-  ]
+    "data": [
+        {
+            "wallet_address": "6tZT9AUcQn4iHMH79YZEXSy55kDLQ4VbA3PMtfLVNsFX",
+            "hold_amount": "204673906.760924",
+            "percent_of_supply": 2.98294,
+            "buy_volume": "4498663.0817410005",
+            "sell_volume": "0",
+            "buy_volume_usd": "3103779.97779448",
+            "sell_volume_usd": "0",
+            "avg_buy_price": "0.68993386",
+            "pnl": "-2265101.060506668",
+            "buy_count": 120,
+            "sell_count": 0,
+            "first_trade_at": "2025-02-25T10:02:23Z",
+            "labels": [
+                "whales"
+            ]
+        },
+        {
+            "wallet_address": "EXJHiMkj6NRFDfhWBMKccHNwdSpCT7tdvQeRf87yHm6T",
+            "hold_amount": "1700000000.10888",
+            "percent_of_supply": 24.77598,
+            "buy_volume": "0",
+            "sell_volume": "0",
+            "buy_volume_usd": "0",
+            "sell_volume_usd": "0",
+            "avg_buy_price": null,
+            "pnl": "0",
+            "buy_count": 0,
+            "sell_count": 0,
+            "first_trade_at": null,
+            "labels": [
+                "whales",
+                "insider"
+            ]
+        }
+    ],
+    "success": true
 }

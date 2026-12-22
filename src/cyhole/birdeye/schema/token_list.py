@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import AliasChoices, BaseModel, Field, field_validator
 
 from ..param import BirdeyeOrder, BirdeyeV3TokenListSortBy
 
@@ -259,11 +259,11 @@ class GetV3TokenListData(BaseModel):
 
         Attributes:
             items: list of token entries matching the request filters.
-            has_next: `True` when more pages are available; advance with the next offset
-                (aliased to `hasNext`).
+            has_next: `True` when more pages are available; advance with the next offset. Birdeye
+                spells it both `has_next` and `hasNext`.
     """
     items: list[V3TokenListItem]
-    has_next: bool = Field(alias = "hasNext")
+    has_next: bool = Field(validation_alias = AliasChoices("has_next", "hasNext"))
 
 class GetV3TokenListResponse(BaseModel):
     """
@@ -419,7 +419,7 @@ class GetV3TokenListScrollData(BaseModel):
     items: list[V3TokenListItem]
     next_scroll_id: str | None = None
     scroll_time: str | None = None
-    has_next: bool | None = Field(alias = "hasNext", default = None)
+    has_next: bool | None = Field(validation_alias = AliasChoices("has_next", "hasNext"), default = None)
 
 class GetV3TokenListScrollResponse(BaseModel):
     """
@@ -678,7 +678,7 @@ class GetV2TopTradersItem(BaseModel):
         Single trader entry returned by the v2 Token - Top Traders endpoint.
 
         Numeric fields with `pnl` in their name and `volume_usd` are only meaningful on the Solana
-        chain: on other chains Birdeye returns them but they may be `0` or unreliable.
+        chain: on other chains Birdeye leaves them out and they are `None`.
 
         Attributes:
             token_address: contract address of the token the trader has been ranked for
@@ -693,13 +693,16 @@ class GetV2TopTradersItem(BaseModel):
             volume: total traded volume in the token's UI units.
             volume_buy: buy-side traded volume in the token's UI units (alias `volumeBuy`).
             volume_sell: sell-side traded volume in the token's UI units (alias `volumeSell`).
-            volume_usd: total traded volume expressed in USD (alias `volumeUsd`).
-            volume_buy_usd: buy-side traded volume expressed in USD (alias `volumeBuyUSD`).
-            volume_sell_usd: sell-side traded volume expressed in USD (alias `volumeSellUSD`).
+            volume_usd: total traded volume expressed in USD (alias `volumeUsd`); `None` outside Solana.
+            volume_buy_usd: buy-side traded volume expressed in USD (alias `volumeBuyUSD`); `None`
+                outside Solana.
+            volume_sell_usd: sell-side traded volume expressed in USD (alias `volumeSellUSD`); `None`
+                outside Solana.
             total_pnl: total profit-and-loss of the wallet on the token over the time frame, in USD
-                (alias `totalPnl`); Solana-only, may be `0` on other chains.
-            realized_pnl: realised profit-and-loss in USD (alias `realizedPnl`); Solana-only.
-            unrealized_pnl: unrealised profit-and-loss in USD (alias `unrealizedPnl`); Solana-only.
+                (alias `totalPnl`); `None` outside Solana.
+            realized_pnl: realised profit-and-loss in USD (alias `realizedPnl`); `None` outside Solana.
+            unrealized_pnl: unrealised profit-and-loss in USD (alias `unrealizedPnl`); `None` outside
+                Solana.
             is_scaled_ui_token: `True` when the underlying token is a scaled-UI-amount SPL token
                 (Solana only) (alias `isScaledUiToken`); `None` outside Solana or undetermined.
             multiplier: scaling multiplier applied to UI amounts for scaled-UI-amount tokens; `None`
@@ -715,12 +718,12 @@ class GetV2TopTradersItem(BaseModel):
     volume: float
     volume_buy: float = Field(alias = "volumeBuy")
     volume_sell: float = Field(alias = "volumeSell")
-    volume_usd: float = Field(alias = "volumeUsd")
-    volume_buy_usd: float = Field(alias = "volumeBuyUSD")
-    volume_sell_usd: float = Field(alias = "volumeSellUSD")
-    total_pnl: float = Field(alias = "totalPnl")
-    realized_pnl: float = Field(alias = "realizedPnl")
-    unrealized_pnl: float = Field(alias = "unrealizedPnl")
+    volume_usd: float | None = Field(alias = "volumeUsd", default = None)
+    volume_buy_usd: float | None = Field(alias = "volumeBuyUSD", default = None)
+    volume_sell_usd: float | None = Field(alias = "volumeSellUSD", default = None)
+    total_pnl: float | None = Field(alias = "totalPnl", default = None)
+    realized_pnl: float | None = Field(alias = "realizedPnl", default = None)
+    unrealized_pnl: float | None = Field(alias = "unrealizedPnl", default = None)
     is_scaled_ui_token: bool | None = Field(alias = "isScaledUiToken", default = None)
     multiplier: float | None = None
 

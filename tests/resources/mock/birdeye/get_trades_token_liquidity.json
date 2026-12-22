@@ -1,0 +1,42 @@
+{
+    "data": {
+        "items": [
+            {
+                "txHash": "4okcroxXzSj2fpNLfmGjMD3BNVuA1RW4qoPKfXzQx4UacTa7iNBhEBFUnJWtVTp757GKCp1HCZzGSYVmC4odFPLk",
+                "txIndex": 272,
+                "source": "meteora_dlmm",
+                "blockUnixTime": 1797966007,
+                "txType": "add",
+                "owner": "GtyF2oWGZoTKyWJuYRNYHEthL4dZnknZ3qerYUv25ERm",
+                "alias": null,
+                "poolId": "BhQEFZCRnWKQ21LEt4DUby7fKynfmLVJcNjfHNqjEF61",
+                "tokens": [
+                    {
+                        "symbol": "JUP",
+                        "decimals": 6,
+                        "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+                        "amount": "133926356",
+                        "uiAmount": 133.926356,
+                        "price": 0.18641388204509884,
+                        "nearestPrice": 0.18641388204509884,
+                        "isScaledUiToken": false,
+                        "multiplier": null
+                    },
+                    {
+                        "symbol": "USDC",
+                        "decimals": 6,
+                        "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+                        "amount": "0",
+                        "uiAmount": 0,
+                        "price": 0.99976883,
+                        "nearestPrice": 0.99976883,
+                        "isScaledUiToken": false,
+                        "multiplier": null
+                    }
+                ]
+            }
+        ],
+        "hasNext": true
+    },
+    "success": true
+}

@@ -1,7 +1,7 @@
 from datetime import datetime
-from typing import TypeAlias
+from typing import Annotated, Any, TypeAlias
 
-from pydantic import BaseModel, Field, field_validator, field_serializer
+from pydantic import AliasChoices, BaseModel, Field, field_validator, field_serializer
 
 from ...solscan.v2.param import (
     SolscanNFTCollectionPageSizeType,
@@ -204,11 +204,29 @@ class SolscanDefiActivitiesChildRoute(BaseModel):
     amount_2: int | None = Field(default = None, alias = "amount2")
 
 class SolscanDefiActivitiesRoute(SolscanDefiActivitiesChildRoute):
-    child_routes: list[SolscanDefiActivitiesChildRoute] | None = None
+    """
+        Tokens exchanged by an activity, in total.
+
+        Attributes:
+            child_routes: exchanges the total is made of (alias `child_routers`); `None` if Solscan
+                does not list them.
+    """
+    child_routes: list[SolscanDefiActivitiesChildRoute] | None = Field(default = None, alias = "child_routers")
 
 class SolscanDefiActivitiesData(BaseModel):
     """
         Model used to parse the data of the Solscan defi activities (Account/Token).
+
+        Attributes:
+            block_id: slot of the transaction.
+            transaction_id: signature of the transaction (alias `trans_id`).
+            block_time_unix_utc: unix-second timestamp of the block (alias `block_time`).
+            activity_type: kind of activity, for example `ACTIVITY_TOKEN_SWAP`.
+            from_address: wallet that made the activity.
+            source_addresses: addresses of the pools or programs used (alias `sources`).
+            platform_address: address of the platform (alias `platform`).
+            routes: tokens exchanged (alias `routers`); `None` if Solscan does not send them.
+            time: timestamp matching `block_time_unix_utc`; `None` for the activities of a token.
     """
     block_id: int
     transaction_id: str = Field(alias = "trans_id")
@@ -217,8 +235,8 @@ class SolscanDefiActivitiesData(BaseModel):
     from_address: str
     source_addresses: list[str] = Field(alias = "sources")
     platform_address: str = Field(alias = "platform")
-    routes: list[SolscanDefiActivitiesRoute] | None = None
-    time: datetime
+    routes: SolscanDefiActivitiesRoute | None = Field(default = None, alias = "routers")
+    time: datetime | None = None
 
 # GET - Account Transfer
 # Param
@@ -541,8 +559,8 @@ class GetTokenMarketsData(BaseModel):
     token_account_2: str
     total_trades_24h: int
     total_trades_prev_24h: int
-    total_volume_24h: int
-    total_volume_prev_24h: int
+    total_volume_24h: float
+    total_volume_prev_24h: float
 
 class GetTokenMarketsResponse(SolscanBaseResponse):
     """
@@ -560,7 +578,7 @@ class GetTokenListData(BaseModel):
     decimals: int
     name: str | None = None
     symbol: str | None = None
-    market_cap: int | None = None
+    market_cap: float | None = None
     price: float | None = None
     price_24h_change: float | None = None
     holder: int | None = None
@@ -653,8 +671,8 @@ class GetTokenMetaData(BaseModel):
     icon: str | None = None
     decimals: int
     price: float
-    volume_24h: int
-    market_cap: int
+    volume_24h: float
+    market_cap: float
     market_cap_rank: int
     price_change_24h: float
     supply: int
@@ -739,13 +757,21 @@ class GetNFTNewsData(BaseModel):
         Model used to parse the data of the GET **[NFT News](https://pro-api.solscan.io/pro-api-docs/v2.0/reference/v2-nft-news)** of **V2** API endpoint.
     """
     nfts: list[GetNFTNewsNft] = Field(alias = "data")
-    total: int
+    """NFTs of the page."""
+
+    total: int | None = None
+    """Number of NFTs in all the pages. None when Solscan sends only the list."""
 
 class GetNFTNewsResponse(SolscanBaseResponse):
     """
         Model used to parse the response of the GET **[NFT News](https://pro-api.solscan.io/pro-api-docs/v2.0/reference/v2-nft-news)** of **V2** API endpoint.
     """
     data: GetNFTNewsData
+
+    @field_validator("data", mode = "before")
+    @classmethod
+    def list_is_the_page(cls, data: Any) -> Any:
+        return {"data": data} if isinstance(data, list) else data
 
 # GET - NFT Activities
 # Param
@@ -929,11 +955,19 @@ class GetNFTCollectionListsData(BaseModel):
         Model used to parse the data of the GET **[NFT Collection Lists](https://pro-api.solscan.io/pro-api-docs/v2.0/reference/v2-nft-collection-lists)** of **V2** API endpoint.
     """
     collection_address: str = Field(alias = "collection_id")
+    name: str | None = None
+    """Name of the collection. None if unknown."""
+
+    symbol: str | None = None
+    """Symbol of the collection. None if unknown."""
+
     floor_price: float
     items: int
     marketplaces: list[str]
     volumes: float
     volumes_change_24h: str | None = None
+    volumes_prev_24h: float | None = Field(default = None, alias = "total_vol_prev_24h")
+    """Volume traded in the 24 hours before the last ones. None if not available."""
 
 class GetNFTCollectionListsResponse(SolscanBaseResponse):
     """
@@ -1067,7 +1101,7 @@ class GetTransactionActionsActivityDataSplMintBurn(BaseModel):
 # Data Token Swap
 class GetTransactionActionsActivityDataTokenSwap(BaseModel):
     amm_id: str
-    amm_authoriy: str | None = None
+    amm_authority: str | None = None
     account: str
     token_1: str
     token_2: str
@@ -1083,7 +1117,7 @@ class GetTransactionActionsActivityDataTokenSwap(BaseModel):
     token_account_2_2: str | None = None
     owner_1: str | None = None
     owner_2: str | None = None
-    rounters: list[GetTransactionActionsActivityDataRouter] | None = None
+    routers: list[GetTransactionActionsActivityDataRouter] | None = Field(default = None, validation_alias = AliasChoices("routers", "rounters"))
     exact_amount_2: int | None = None
     exact_amount_2_str: str | None = None
     platform_fee: int | None = None
@@ -1100,7 +1134,7 @@ class GetTransactionActionsActivityDataCreateAccount(BaseModel):
     common_type: str
 
 # Data Type Alias
-GetTransactionActionsActivityData: TypeAlias = \
+GetTransactionActionsActivityKnownData: TypeAlias = \
       GetTransactionActionsActivityDataSplMintBurn \
     | GetTransactionActionsActivityDataUnitLimit \
     | GetTransactionActionsActivityDataUnitPrice \
@@ -1108,7 +1142,25 @@ GetTransactionActionsActivityData: TypeAlias = \
     | GetTransactionActionsActivityDataTokenSwap \
     | GetTransactionActionsActivityDataCreateAccount
 
+# Solscan adds kinds of activity: one that no model describes is kept as Solscan sends it
+GetTransactionActionsActivityData: TypeAlias = Annotated[
+    Annotated[GetTransactionActionsActivityKnownData, Field(union_mode = "smart")] | dict[str, Any],
+    Field(union_mode = "left_to_right")
+]
+
 class GetTransactionActionsActivity(BaseModel):
+    """
+        Single activity of a transaction.
+
+        Attributes:
+            name: name of the instruction.
+            activity_type: kind of activity, for example `ACTIVITY_TOKEN_SWAP`.
+            program_id: address of the program of the instruction.
+            data: details of the activity; a plain dictionary for the kinds without a model.
+            ins_index: position of the instruction.
+            outer_ins_index: position of the instruction that called it; `-1` if none did.
+            outer_program_id: program that called it; `None` if none did.
+    """
     name: str
     activity_type: str
     program_id: str

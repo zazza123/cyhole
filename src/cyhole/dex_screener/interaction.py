@@ -196,7 +196,7 @@ class DexScreener(Interaction):
             sync: if True run synchronously, else return a coroutine.
 
         Returns:
-            GetTokenBoostsTopResponse: list of tokens with the most active boosts.
+            GetTokenBoostsTopResponse: list of tokens with the most active boosts, each with its total.
 
         Raises:
             DexScreenerException: if the API returns an error.
@@ -223,7 +223,7 @@ class DexScreener(Interaction):
             token_address: token contract address.
 
         Returns:
-            GetOrdersResponse: list of paid orders for the given token.
+            GetOrdersResponse: the paid orders of the token in `orders`, and its purchases of boosts in `boosts`.
 
         Raises:
             DexScreenerException: if the API returns an error.
