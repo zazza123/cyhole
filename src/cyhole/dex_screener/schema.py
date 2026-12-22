@@ -72,18 +72,61 @@ class DexScreenerAd(_DexScreenerBase):
     impressions: float | None = None
 
 
-class DexScreenerTokenBoost(_DexScreenerBase):
-    """Token boost record from the token-boosts endpoints."""
+class DexScreenerTopTokenBoost(_DexScreenerBase):
+    """
+    Token with the most active boosts.
+
+    The API gives only the total here: the boosts of the last purchase are in the latest boosts.
+
+    Attributes:
+        url: page of the token on DexScreener.
+        chain_id: blockchain of the token (e.g. ``"solana"``).
+        token_address: address of the token.
+        total_amount: number of boosts active on the token.
+        icon: address of the icon, `None` when the token has none.
+        header: address of the header image, `None` when the token has none.
+        description: text of the token's profile, `None` when it has none.
+        links: links of the token's profile, `None` when it has none.
+    """
 
     url: str
     chain_id: str = Field(alias = "chainId")
     token_address: str = Field(alias = "tokenAddress")
-    amount: float
     total_amount: float = Field(alias = "totalAmount")
     icon: str | None = None
     header: str | None = None
     description: str | None = None
     links: list[DexScreenerTokenProfileLink] | None = None
+
+
+class DexScreenerTokenBoost(DexScreenerTopTokenBoost):
+    """
+    Token boosted recently.
+
+    Attributes:
+        amount: number of boosts of the last purchase.
+    """
+
+    amount: float
+
+
+class DexScreenerOrderBoost(_DexScreenerBase):
+    """
+    Purchase of boosts for a token.
+
+    Attributes:
+        chain_id: blockchain of the token (e.g. ``"solana"``).
+        token_address: address of the token.
+        id: identifier of the purchase.
+        amount: number of boosts bought.
+        payment_timestamp: time of the payment, in milliseconds since the Unix epoch.
+    """
+
+    chain_id: str = Field(alias = "chainId")
+    token_address: str = Field(alias = "tokenAddress")
+    id: str
+    amount: float
+    payment_timestamp: float = Field(alias = "paymentTimestamp")
 
 
 class DexScreenerOrder(_DexScreenerBase):
@@ -208,14 +251,22 @@ class GetTokenBoostsLatestResponse(RootModel[list[DexScreenerTokenBoost]]):
     pass
 
 
-class GetTokenBoostsTopResponse(RootModel[list[DexScreenerTokenBoost]]):
+class GetTokenBoostsTopResponse(RootModel[list[DexScreenerTopTokenBoost]]):
     """Response for GET /token-boosts/top/v1."""
     pass
 
 
-class GetOrdersResponse(RootModel[list[DexScreenerOrder]]):
-    """Response for GET /orders/v1/{chainId}/{tokenAddress}."""
-    pass
+class GetOrdersResponse(_DexScreenerBase):
+    """
+    Response for GET /orders/v1/{chainId}/{tokenAddress}.
+
+    Attributes:
+        orders: paid orders of the token, such as its profile or an ad. Empty when there is none.
+        boosts: purchases of boosts for the token. Empty when there is none.
+    """
+
+    orders: list[DexScreenerOrder]
+    boosts: list[DexScreenerOrderBoost]
 
 
 class GetTokensResponse(RootModel[list[DexScreenerPair]]):

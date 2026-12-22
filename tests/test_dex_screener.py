@@ -235,7 +235,7 @@ class TestDexScreener:
 
         response = self.dex.client.get_orders("solana", "A55XjvzRU4KtR3Lrys8PpLZQvPojPqvnv5bJVHMYy3Jv")
         assert isinstance(response, GetOrdersResponse)
-        assert len(response.root) > 0
+        assert len(response.orders) > 0
 
         if config.mock_file_overwrite and not config.dex_screener.mock_response:
             self.mocker.store_mock_model(mock_file_name, response)

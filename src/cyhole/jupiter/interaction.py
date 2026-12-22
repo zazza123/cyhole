@@ -446,7 +446,8 @@ class Jupiter(Interaction):
             and it is used to retrieve the list of recently created tokens with their first pool information.
 
             Parameters:
-                limit: maximum number of tokens to return. API defaults to `30` when not provided.
+                limit: maximum number of tokens to return. Jupiter no longer documents it and currently
+                    ignores it: the answer always has the latest 30 tokens.
 
             Returns:
                 List of Jupiter's recently created tokens.

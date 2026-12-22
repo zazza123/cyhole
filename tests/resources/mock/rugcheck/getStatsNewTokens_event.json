@@ -1,0 +1,21 @@
+[
+    {
+        "mint": "AJnvizPxNCm7AGbyPxnRX2BrH8dhWE1BN1fmgfmDaVgj",
+        "decimals": 6,
+        "symbol": "IMGT",
+        "creator": "Cj7VJ7XB83zuTupRLefkBCMQUxw7xRM5CTyekJ4azosD",
+        "mintAuthority": "",
+        "freezeAuthority": "",
+        "program": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "createAt": "2026-12-22T18:23:03.270165721Z",
+        "updatedAt": "2026-12-22T18:23:03.530755647Z",
+        "events": [
+            {
+                "event": 0,
+                "oldValue": "AxJkHRY3puoofyj7Pn512M1SGBgWroXMkEdNPQypkzbu",
+                "newValue": "DRXA1H9SjZPyPCEeuAWpfwk8GqVW6dZsKFAtdfpFwApX",
+                "createdAt": "2026-11-20T19:35:40.014403834Z"
+            }
+        ]
+    }
+]

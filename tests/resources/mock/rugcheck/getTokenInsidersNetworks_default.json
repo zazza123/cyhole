@@ -1,18 +1,18 @@
 [
     {
-        "id": "2d001e26-9ee7-4278-97dc-48f3d3a360f3",
-        "size": 998,
+        "id": "e7302cee-8a47-4e1d-9547-e3d49929763f",
+        "size": 4637,
         "activityType": "transfer",
-        "totalAmount": 384569366889871392,
-        "numActiveAccounts": 998,
-        "simple": false
+        "totalAmount": 500923551570654,
+        "currentHolding": 494534703145800,
+        "numActiveAccounts": 4637
     },
     {
-        "id": "2df7dccf-7504-4070-90bd-0edac5b3fc7e",
-        "size": 48,
+        "id": "02b7d01a-6e17-4d10-90c2-a9616dee120e",
+        "size": 10,
         "activityType": "transfer",
-        "totalAmount": 28954737171604569,
-        "numActiveAccounts": 48,
-        "simple": false
+        "totalAmount": 14335107358021,
+        "currentHolding": 5204146869251,
+        "numActiveAccounts": 10
     }
 ]

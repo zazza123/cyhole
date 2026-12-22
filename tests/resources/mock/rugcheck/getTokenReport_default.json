@@ -1,52 +1,42 @@
 {
-    "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
     "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
-    "creator": "9AhKqLR67hwapvG8SA2JFXaCshXc9nALJjpKaHZrsbkw",
-    "creatorBalance": 14608186413,
+    "creator": null,
+    "creatorBalance": 0,
     "token": {
         "mintAuthority": null,
-        "supply": 8799473520399442134,
-        "decimals": 5,
+        "supply": 6861485309464676,
+        "decimals": 6,
         "isInitialized": true,
         "freezeAuthority": null
     },
     "token_extensions": null,
     "tokenMeta": {
-        "name": "Bonk",
-        "symbol": "Bonk",
-        "uri": "https://arweave.net/QPC6FYdUn-3V8ytFNuoCS85S2tHAuiDblh6u3CIZLsw",
+        "name": "Jupiter",
+        "symbol": "JUP",
+        "uri": "https://static.jup.ag/jup/metadata.json",
         "mutable": true,
-        "updateAuthority": "9AhKqLR67hwapvG8SA2JFXaCshXc9nALJjpKaHZrsbkw"
+        "updateAuthority": "61aq585V8cR2sZBeawJFt2NPqmN7zDi1sws4KLs5xHXV"
     },
     "topHolders": [
         {
-            "address": "5hpfC9VBxVcoW9opCnM2PqR6YWRLBzrBpabJTZnwwNiw",
-            "amount": 699666605122332215,
-            "decimals": 5,
-            "pct": 7.951232576589101,
-            "uiAmount": 6996666051223.321,
-            "uiAmountString": "6996666051223.32129",
-            "owner": "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+            "address": "6G4XDSge4txj5tBkA5gZqefXXE3BRxqA37Yb1pmrHv6N",
+            "amount": 1700000000108880,
+            "decimals": 6,
+            "pct": 24.775976679042277,
+            "uiAmount": 1700000000.10888,
+            "uiAmountString": "1700000000.10888",
+            "owner": "EXJHiMkj6NRFDfhWBMKccHNwdSpCT7tdvQeRf87yHm6T",
             "insider": false
         },
         {
-            "address": "2vPvEovB1gw8bAUqasThEv6YMAdJ77AU3RxiUNqknEiw",
-            "amount": 471204766940904418,
-            "decimals": 5,
-            "pct": 5.3549199943443275,
-            "uiAmount": 4712047669409.045,
-            "uiAmountString": "4712047669409.04492",
-            "owner": "51yZyDSnec4xnUv7XLRVYcDyV4x3wUtzrDcRaYbmQU5j",
-            "insider": false
-        },
-        {
-            "address": "8F5kDNNBic4AFUHw2G83yenGrcSeJRoQPGSyt8HAxV5W",
-            "amount": 471204670153498125,
-            "decimals": 5,
-            "pct": 5.354918894421632,
-            "uiAmount": 0,
-            "uiAmountString": "4712046701534.98145",
-            "owner": "9FtGm6hJULCpA8An4sFg5ysHUExDZBtMeDCxsYnTnWh5",
+            "address": "26ddLrqXDext6caX1gRxARePN4kzajyGiAUz9JmzmTGQ",
+            "amount": 1682700001583080,
+            "decimals": 6,
+            "pct": 24.523844702574493,
+            "uiAmount": 1682700001.58308,
+            "uiAmountString": "1682700001.58308",
+            "owner": "61aq585V8cR2sZBeawJFt2NPqmN7zDi1sws4KLs5xHXV",
             "insider": false
         }
     ],
@@ -55,122 +45,195 @@
     "risks": [
         {
             "name": "Mutable metadata",
+            "level": "warn",
             "value": "",
             "description": "Token metadata can be changed by the owner",
-            "score": 100,
-            "level": "warn"
+            "score": 100
         }
     ],
     "score": 101,
     "score_normalised": 7,
     "fileMeta": {
         "description": "",
-        "name": "Bonk",
-        "symbol": "Bonk",
-        "image": "https://arweave.net/hQiPZOsRZXGXBJd_82PhVdlM_hACsT_q6wqwf5cSY7I"
+        "name": "Jupiter",
+        "symbol": "JUP",
+        "image": "https://static.jup.ag/jup/icon.png"
     },
     "lockerOwners": {},
     "lockers": {
-        "3UwfrdLTpAjxTRni1boc5HUWe6hzc4HgE5yLdvEp2Noc": {
+        "2trfrffx26nMqpYm7bSNDDYcakueTRpznWh9TiXi5d4Y": {
             "programID": "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8",
             "tokenAccount": "11111111111111111111111111111111",
             "owner": "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8",
-            "uri": "https://raydium.io/clmm/create-position/?pool_id=3UwfrdLTpAjxTRni1boc5HUWe6hzc4HgE5yLdvEp2Noc",
+            "uri": "https://raydium.io/liquidity/increase/?mode=add&pool_id=AXUuTMTCP4ngHwJ67z3j8nm9HMDN8iHBtU1JB3p186pZ",
             "unlockDate": 0,
-            "usdcLocked": 18.949453164710732,
+            "usdcLocked": 88.23061001243907,
             "type": "raydium_locker"
         },
-        "6Qni4zFNtkrVtny2w2Z6tb3ispGDAKTjwjNrbx2pZf87": {
-            "programID": "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8",
-            "tokenAccount": "11111111111111111111111111111111",
-            "owner": "675kPX9MHTjS2zt1qfr1NYHuzeLXfQM9H24wFSUt1Mp8",
-            "uri": "https://raydium.io/liquidity/increase/?mode=add&pool_id=4UDXmQvau4tYoAGZr3j2Pd6DPQTE48dPKy2GnoPbyonE",
-            "unlockDate": 0,
-            "usdcLocked": 1640.1750768326074,
-            "type": "raydium_locker"
+        "5RcjsnabrYhdThPq6iVuDHQqEMwT7SyxYEN9PVSCzzoc": {
+            "programID": "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn",
+            "tokenAccount": "36cz7NtyXeTtUi5LE65Bde8JReo1hXKBG96Kw63cFoyL",
+            "owner": "LocpQgucEQHbqNABEYvBvwoxCPsSbG91A1QaQhQQqjn",
+            "uri": "https://lock.jup.ag/tokens/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+            "unlockDate": 1755110088,
+            "usdcLocked": 520.073635704973,
+            "type": "jupiter_locker"
         }
     },
     "lockerScanStatus": "none",
     "markets": [
         {
-            "pubkey": "3ne4mWqdYuNiYrYZC9TrA3FcfuFdErghH97vNPbjicr1",
+            "pubkey": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
             "marketType": "orca",
-            "mintA": "So11111111111111111111111111111111111111112",
-            "mintB": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+            "mintA": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+            "mintB": "So11111111111111111111111111111111111111112",
             "mintLP": "11111111111111111111111111111111",
-            "liquidityA": "47BkLC5ReY8tfQF5Web2nk3zA4TKskdk8NARKuMGV8gE",
-            "liquidityB": "9MSyH6ptUM1a885FUhawyYLd6YfVjDRUhqib4Apqjm3Z",
+            "liquidityA": "HVJuVW2dRbZ2fynWEY2JK6Ak2YTfVpji73sHZMCqiXSb",
+            "liquidityB": "8MFbZEaXp8Ky8ufhZRgphgMgKVwsjhDhZtNqmEPcxvQK",
             "mintAAccount": {
+                "mintAuthority": null,
+                "supply": 6861485309464676,
+                "decimals": 6,
+                "isInitialized": true,
+                "freezeAuthority": null
+            },
+            "mintBAccount": {
                 "mintAuthority": null,
                 "supply": 0,
                 "decimals": 9,
                 "isInitialized": true,
                 "freezeAuthority": null
             },
-            "mintBAccount": {
-                "mintAuthority": null,
-                "supply": 8799473520399442134,
-                "decimals": 5,
-                "isInitialized": true,
-                "freezeAuthority": null
-            },
             "mintLPAccount": {
                 "mintAuthority": null,
-                "supply": 32251162044021,
+                "supply": 17434470472453,
                 "decimals": 0,
                 "isInitialized": false,
                 "freezeAuthority": null
             },
             "liquidityAAccount": {
-                "mint": "So11111111111111111111111111111111111111112",
-                "owner": "3ne4mWqdYuNiYrYZC9TrA3FcfuFdErghH97vNPbjicr1",
-                "amount": 603033380452,
+                "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+                "owner": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+                "amount": 1081076928293,
                 "delegate": null,
                 "state": 1,
                 "delegatedAmount": 0,
                 "closeAuthority": null
             },
             "liquidityBAccount": {
-                "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
-                "owner": "3ne4mWqdYuNiYrYZC9TrA3FcfuFdErghH97vNPbjicr1",
-                "amount": 13339165281560363,
+                "mint": "So11111111111111111111111111111111111111112",
+                "owner": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+                "amount": 3131745419537,
                 "delegate": null,
                 "state": 1,
                 "delegatedAmount": 0,
                 "closeAuthority": null
             },
             "lp": {
-                "baseMint": "So11111111111111111111111111111111111111112",
-                "quoteMint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+                "baseMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+                "quoteMint": "So11111111111111111111111111111111111111112",
                 "lpMint": "11111111111111111111111111111111",
-                "quotePrice": 7.5266931214907855e-06,
-                "basePrice": 95.2648565570013,
-                "base": 603.033380452,
-                "quote": 133391652815.60364,
-                "reserveSupply": 32251162044021,
-                "currentSupply": 32251162044021,
-                "quoteUSD": 1003998.0357114909,
-                "baseUSD": 57447.88848784337,
+                "quotePrice": 56.932421588223995,
+                "basePrice": 0.18443021276550642,
+                "base": 1081076.928293,
+                "quote": 3131.745419537,
+                "reserveSupply": 17434470472453,
+                "currentSupply": 17434470472453,
+                "quoteUSD": 178297.85053206992,
+                "baseUSD": 199383.24790095811,
+                "pctReserve": 199.99988485278038,
+                "pctSupply": 5.757360979709594e-05,
+                "holders": null,
+                "totalTokensUnlocked": 17434460434799,
+                "tokenSupply": 17434470472453,
+                "lpLocked": 10037654,
+                "lpUnlocked": 17434460434799,
+                "lpLockedPct": 5.757360979709594e-05,
+                "lpLockedUSD": 0.2174446418892174,
+                "lpMaxSupply": 0,
+                "lpCurrentSupply": 0,
+                "lpTotalSupply": 17434470472453
+            }
+        },
+        {
+            "pubkey": "yN7TVio51fbsEWjDbsbSkm9KDPWXWa44LQWdu5zeoxt",
+            "marketType": "orca",
+            "mintA": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+            "mintB": "9SRG2wEJZ35XhKsFXu11iJwuNLMrmKbAxzuKyiTCaKCp",
+            "mintLP": "11111111111111111111111111111111",
+            "liquidityA": "2dQzuyNLzdXmx5vdxH595YGw46tQF3vY2Tw5o5TdY2K2",
+            "liquidityB": "5ThDv5ZnWnvJvNrCKUXwuz3Kdu2V7EhmqYMJgD7qVZXL",
+            "mintAAccount": {
+                "mintAuthority": null,
+                "supply": 6861485309464676,
+                "decimals": 6,
+                "isInitialized": true,
+                "freezeAuthority": null
+            },
+            "mintBAccount": {
+                "mintAuthority": null,
+                "supply": 9999746751389198961,
+                "decimals": 5,
+                "isInitialized": true,
+                "freezeAuthority": null
+            },
+            "mintLPAccount": {
+                "mintAuthority": null,
+                "supply": 66282126077217,
+                "decimals": 0,
+                "isInitialized": false,
+                "freezeAuthority": null
+            },
+            "liquidityAAccount": {
+                "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+                "owner": "yN7TVio51fbsEWjDbsbSkm9KDPWXWa44LQWdu5zeoxt",
+                "amount": 9770135268,
+                "delegate": null,
+                "state": 1,
+                "delegatedAmount": 0,
+                "closeAuthority": null
+            },
+            "liquidityBAccount": {
+                "mint": "9SRG2wEJZ35XhKsFXu11iJwuNLMrmKbAxzuKyiTCaKCp",
+                "owner": "yN7TVio51fbsEWjDbsbSkm9KDPWXWa44LQWdu5zeoxt",
+                "amount": 464296670845328810,
+                "delegate": null,
+                "state": 1,
+                "delegatedAmount": 0,
+                "closeAuthority": null
+            },
+            "lp": {
+                "baseMint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+                "quoteMint": "9SRG2wEJZ35XhKsFXu11iJwuNLMrmKbAxzuKyiTCaKCp",
+                "lpMint": "11111111111111111111111111111111",
+                "quotePrice": 6.624105665811161e-06,
+                "basePrice": 0.18443021276550642,
+                "base": 9770.135268,
+                "quote": 4642966708453.288,
+                "reserveSupply": 66282126077217,
+                "currentSupply": 66282126077217,
+                "quoteUSD": 30755502.07963802,
+                "baseUSD": 1801.9081262250181,
                 "pctReserve": 200,
                 "pctSupply": 0,
                 "holders": null,
-                "totalTokensUnlocked": 32251162044021,
-                "tokenSupply": 32251162044021,
+                "totalTokensUnlocked": 66282126077217,
+                "tokenSupply": 66282126077217,
                 "lpLocked": 0,
-                "lpUnlocked": 32251162044021,
+                "lpUnlocked": 66282126077217,
                 "lpLockedPct": 0,
                 "lpLockedUSD": 0,
                 "lpMaxSupply": 0,
                 "lpCurrentSupply": 0,
-                "lpTotalSupply": 32251162044021
+                "lpTotalSupply": 66282126077217
             }
         }
     ],
-    "totalMarketLiquidity": 3225471.2692268034,
-    "totalStableLiquidity": 974241.5528573005,
-    "totalLPProviders": 89,
-    "totalHolders": 0,
-    "price": 0,
+    "totalMarketLiquidity": 70830878.8965833,
+    "totalStableLiquidity": 67904437.75192049,
+    "totalLPProviders": 152,
+    "totalHolders": 2951283,
+    "price": 0.18437123926917162,
     "rugged": false,
     "tokenType": "",
     "transferFee": {
@@ -179,48 +242,42 @@
         "authority": "11111111111111111111111111111111"
     },
     "knownAccounts": {
-        "13grxnxkeiyVBycg6R2w8RqXxM16rLnA8awuMFf6YMPH": {
+        "125z3mardKSpWYiouqKoQw8hDuZeay6Dn6xFS6t1DTvc": {
             "name": "Meteora DLMM Pool",
             "type": "AMM"
         },
-        "23UGjut13RxKehs98SQPbCBLNtpumTXDk1ng3NdCrG24": {
-            "name": "Meteora DLMM Pool",
-            "type": "AMM"
-        },
-        "257rRut9Y6QpBG6Nk1jZw2L7aStyktuU32Pa9vsbov85": {
-            "name": "Meteora DLMM Pool",
+        "12apFT8hMgZyjgLmAHM6btAtZt4iMgPgUe4oVGPZibcY": {
+            "name": "Meteora DAMM v2 Pool",
             "type": "AMM"
         }
     },
     "events": [],
     "verification": {
-        "mint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
-        "payer": "3ZTwSXYzVATC9rei1PFe2ND5s6AbLNzLScjZg6WnfDyU",
-        "name": "Bonk",
-        "symbol": "bonk",
-        "description": "The Official Bonk Inu token",
+        "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+        "payer": "",
+        "name": "Jupiter",
+        "symbol": "jup",
+        "description": "",
         "jup_verified": true,
         "jup_strict": true,
+        "validated": false,
         "links": []
     },
-    "graphInsidersDetected": 1046,
+    "validation": {
+        "validated": false
+    },
+    "graphInsidersDetected": 4663,
     "insiderNetworks": [
         {
-            "id": "damp-fawn-possum",
-            "size": 998,
+            "id": "bright-gold-hyena",
+            "size": 4637,
             "type": "transfer",
-            "tokenAmount": 384568474838896027,
-            "activeAccounts": 998
-        },
-        {
-            "id": "fluffy-blush-narwhal",
-            "size": 48,
-            "type": "transfer",
-            "tokenAmount": 28954737171604569,
-            "activeAccounts": 48
+            "tokenAmount": 500923443128120,
+            "currentHolding": 494534594703266,
+            "activeAccounts": 4637
         }
     ],
-    "detectedAt": "2024-06-13T13:21:32.560276226Z",
+    "detectedAt": "2024-05-29T00:40:51.715431226Z",
     "creatorTokens": null,
     "launchpad": null,
     "deployPlatform": "unknown"

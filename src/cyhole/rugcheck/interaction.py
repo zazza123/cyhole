@@ -1,5 +1,7 @@
 from typing import Any, Coroutine, overload, Literal
 
+from requests import Response
+
 from ..core.param import RequestType
 from ..core.interaction import Interaction
 from ..rugcheck.client import RugcheckClient, RugcheckAsyncClient
@@ -100,16 +102,27 @@ class Rugcheck(Interaction):
     def _get_maintenance(self, sync: Literal[False]) -> Coroutine[None, None, GetMaintenanceResponse]: ...
     def _get_maintenance(self, sync: bool) -> GetMaintenanceResponse | Coroutine[None, None, GetMaintenanceResponse]:
         """
-        This function refers to the **Maintenance** API endpoint.
+        This function refers to the **Maintenance** API endpoint. It tells whether Rugcheck has
+        something to say about a maintenance: the API answers with an empty body when it has not.
 
         Parameters:
             sync: if True run synchronously, else return a coroutine.
 
         Returns:
-            GetMaintenanceResponse: maintenance status message.
+            GetMaintenanceResponse: the message, `None` when there is none.
         """
         url = self.url_api + "/v1/maintenance"
-        return self.api_return_model(sync, RequestType.GET.value, url, GetMaintenanceResponse)
+
+        # an empty body is not JSON, so this answer cannot go through `api_return_model`
+        def read(content_raw: Response) -> GetMaintenanceResponse:
+            return GetMaintenanceResponse(**content_raw.json()) if content_raw.content else GetMaintenanceResponse()
+
+        if sync:
+            return read(self.client.api(RequestType.GET.value, url))
+
+        async def async_request() -> GetMaintenanceResponse:
+            return read(await self.async_client.api(RequestType.GET.value, url))
+        return async_request()
 
     # -------------------------------------------------------------------------
     # Leaderboard
@@ -413,6 +426,8 @@ class Rugcheck(Interaction):
     def _get_creator(self, sync: bool, wallet: str) -> GetCreatorResponse | Coroutine[None, None, GetCreatorResponse]:
         """
         This function refers to the **Get Creator** API endpoint.
+
+        Rugcheck removed this endpoint: every call now raises `requests.HTTPError` with status 404.
 
         Parameters:
             sync: if True run synchronously, else return a coroutine.

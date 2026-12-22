@@ -1,12 +1,34 @@
-[
-    {
-        "type": "tokenProfile",
-        "status": "approved",
-        "paymentTimestamp": 1705312200000
-    },
-    {
-        "type": "tokenAd",
-        "status": "processing",
-        "paymentTimestamp": 1705312300000
-    }
-]
+{
+    "orders": [
+        {
+            "chainId": "solana",
+            "tokenAddress": "6mfa9HkjJAKo3nBWhyffauGRXw5G1ayAVfyerL96pump",
+            "type": "tokenAd",
+            "status": "approved",
+            "paymentTimestamp": 1797799522791
+        },
+        {
+            "chainId": "solana",
+            "tokenAddress": "6mfa9HkjJAKo3nBWhyffauGRXw5G1ayAVfyerL96pump",
+            "type": "trendingBarAd",
+            "status": "approved",
+            "paymentTimestamp": 1797798839768
+        }
+    ],
+    "boosts": [
+        {
+            "chainId": "solana",
+            "tokenAddress": "6mfa9HkjJAKo3nBWhyffauGRXw5G1ayAVfyerL96pump",
+            "id": "UjiZ1UPuycchvllMWq14",
+            "amount": 10,
+            "paymentTimestamp": 1797962780970
+        },
+        {
+            "chainId": "solana",
+            "tokenAddress": "6mfa9HkjJAKo3nBWhyffauGRXw5G1ayAVfyerL96pump",
+            "id": "ngZvXvR5UIbeGUlJ0lpS",
+            "amount": 10,
+            "paymentTimestamp": 1797962739152
+        }
+    ]
+}

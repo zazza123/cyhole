@@ -112,7 +112,7 @@ The documentation follows the library's structure by providing all the technical
 | Stats - Verified | `GET` | [`get_stats_verified`](../rugcheck/interaction.md#cyhole.rugcheck.Rugcheck._get_stats_verified) | `0.3.0` | - |
 | Stats - Analytics | `GET` | [`get_stats_analytics`](../rugcheck/interaction.md#cyhole.rugcheck.Rugcheck._get_stats_analytics) | `0.3.0` | - |
 | Stats - Rugs Ticker | `GET` | [`get_stats_rugs_ticker`](../rugcheck/interaction.md#cyhole.rugcheck.Rugcheck._get_stats_rugs_ticker) | `0.3.0` | - |
-| Creator | `GET` | [`get_creator`](../rugcheck/interaction.md#cyhole.rugcheck.Rugcheck._get_creator) | `0.3.0` | - |
+| Creator | `GET` | [`get_creator`](../rugcheck/interaction.md#cyhole.rugcheck.Rugcheck._get_creator) | `0.3.0` | `0.4.3` |
 | Domains | `GET` | [`get_domains`](../rugcheck/interaction.md#cyhole.rugcheck.Rugcheck._get_domains) | `0.3.0` | - |
 | Domain Lookup | `GET` | [`get_domain_lookup`](../rugcheck/interaction.md#cyhole.rugcheck.Rugcheck._get_domain_lookup) | `0.3.0` | - |
 | Bulk Tokens Report | `POST` | [`post_bulk_tokens_report`](../rugcheck/interaction.md#cyhole.rugcheck.Rugcheck._post_bulk_tokens_report) | `0.3.0` | - |

@@ -113,15 +113,15 @@ class RugcheckLPInfo(BaseModel):
     current_supply: int = Field(alias="currentSupply")
     quote_usd: float = Field(alias="quoteUSD")
     base_usd: float = Field(alias="baseUSD")
-    pct_reserve: int = Field(alias="pctReserve")
-    pct_supply: int = Field(alias="pctSupply")
+    pct_reserve: float = Field(alias="pctReserve")
+    pct_supply: float = Field(alias="pctSupply")
     holders: Any | None = None
     total_tokens_unlocked: int = Field(alias="totalTokensUnlocked")
     token_supply: int = Field(alias="tokenSupply")
     lp_locked: int = Field(alias="lpLocked")
     lp_unlocked: int = Field(alias="lpUnlocked")
-    lp_locked_pct: int = Field(alias="lpLockedPct")
-    lp_locked_usd: int = Field(alias="lpLockedUSD")
+    lp_locked_pct: float = Field(alias="lpLockedPct")
+    lp_locked_usd: float = Field(alias="lpLockedUSD")
     lp_max_supply: int = Field(alias="lpMaxSupply")
     lp_current_supply: int = Field(alias="lpCurrentSupply")
     lp_total_supply: int = Field(alias="lpTotalSupply")
@@ -161,12 +161,43 @@ class RugcheckTransferFee(BaseModel):
 
 
 class RugcheckTokenEvent(BaseModel):
-    """A historical event recorded for a token (e.g. authority changes)."""
+    """
+    A historical event recorded for a token (e.g. authority changes).
+
+    Attributes:
+        created_at: time of the event, in ISO 8601 format.
+        event: numeric code of the kind of event. Rugcheck does not publish the list of codes.
+        new_value: value after the event, `None` when the event has none.
+        old_value: value before the event, `None` when the event has none.
+    """
 
     created_at: str = Field(alias="createdAt")
-    event: str
+    event: int
     new_value: str | None = Field(default=None, alias="newValue")
     old_value: str | None = Field(default=None, alias="oldValue")
+
+
+class RugcheckAuthorityAccount(BaseModel):
+    """
+    On-chain account of the authority of a token.
+
+    Its address is not here: read it in `mint_authority` and `freeze_authority` of the report's `token`.
+
+    Attributes:
+        lamports: balance of the account, in lamports.
+        owner: address of the program that owns the account.
+        data: content of the account, followed by its encoding (e.g. ``"base64"``).
+        executable: whether the account is a program.
+        rent_epoch: epoch when the account will next owe rent, `None` when it is not given.
+        space: size of the content, in bytes.
+    """
+
+    lamports: int
+    owner: str
+    data: list[str]
+    executable: bool
+    rent_epoch: int | None = Field(default=None, alias="rentEpoch")
+    space: int
 
 
 class RugcheckInsiderNode(BaseModel):
@@ -186,14 +217,24 @@ class RugcheckInsiderNetwork(BaseModel):
 
 
 class RugcheckInsiderNetworkSummary(BaseModel):
-    """Summarised metadata for a detected insider network."""
+    """
+    Summarised metadata for a detected insider network.
+
+    Attributes:
+        id: identifier of the network.
+        size: number of wallets in the network.
+        activity_type: how the wallets are linked (e.g. ``"transfer"``).
+        total_amount: tokens that went through the network, in the smallest unit of the token.
+        current_holding: tokens the network still holds, in the smallest unit of the token.
+        num_active_accounts: number of wallets that are still active.
+    """
 
     id: str
     size: int
     activity_type: str = Field(alias="activityType")
     total_amount: int = Field(alias="totalAmount")
+    current_holding: int = Field(alias="currentHolding")
     num_active_accounts: int = Field(alias="numActiveAccounts")
-    simple: bool
 
 
 class RugcheckLeaderboardEntry(BaseModel):
@@ -337,9 +378,14 @@ class GetPingResponse(BaseModel):
 
 
 class GetMaintenanceResponse(BaseModel):
-    """Response for the maintenance status endpoint."""
+    """
+    Response for the maintenance status endpoint.
 
-    message: str
+    Attributes:
+        message: what Rugcheck says about a maintenance, `None` when it says nothing.
+    """
+
+    message: str | None = None
 
 
 class GetLeaderboardResponse(RootModel):
@@ -349,26 +395,60 @@ class GetLeaderboardResponse(RootModel):
 
 
 class GetTokenReportResponse(BaseModel):
-    """Full rug-check report for a given token mint address."""
+    """
+    Full rug-check report for a given token mint address.
+
+    Some parts can be `None`: Rugcheck does not collect holders and markets of a few well-known
+    tokens, such as stablecoins. `None` means that the data is missing, not that there is none.
+
+    Attributes:
+        mint: address of the token.
+        token_program: address of the program that manages the token.
+        creator: address of the wallet that created the token, `None` when it is not known.
+        creator_balance: tokens the creator holds, in the smallest unit of the token.
+        token: mint account of the token, with the addresses of its authorities.
+        token_extensions: Token-2022 extensions, `None` for a token of the original program.
+        token_meta: on-chain metadata of the token.
+        top_holders: largest holders, `None` when they are not collected.
+        freeze_authority: account that can freeze holders, `None` when nobody can.
+        mint_authority: account that can create new tokens, `None` when nobody can.
+        risks: risks found. Empty when there is none.
+        score: risk score: the higher, the riskier.
+        score_normalised: risk score from 0 to 100.
+        file_meta: metadata file of the token, `None` when it cannot be read.
+        locker_owners: owners of the liquidity lockers.
+        lockers: liquidity lockers, by address.
+        locker_scan_status: state of the search for lockers.
+        markets: pools of the token, `None` when they are not collected.
+        total_market_liquidity: liquidity in all the pools, in USD.
+        total_stable_liquidity: stable part of that liquidity as Rugcheck computes it, in USD.
+        total_lp_providers: number of liquidity providers.
+        total_holders: number of holders.
+        price: price of the token, in USD.
+        rugged: whether Rugcheck marked the token as a rug pull.
+        token_type: kind of token. Empty when it is not told.
+        transfer_fee: fee taken on every transfer.
+        known_accounts: accounts with a known name, by address.
+    """
 
     mint: str
     token_program: str = Field(alias="tokenProgram")
-    creator: str
+    creator: str | None = None
     creator_balance: int = Field(alias="creatorBalance")
     token: RugcheckTokenInfo
     token_extensions: Any | None = Field(default=None, alias="token_extensions")
     token_meta: RugcheckTokenMeta = Field(alias="tokenMeta")
-    top_holders: list[RugcheckHolder] = Field(alias="topHolders")
-    freeze_authority: str | None = Field(default=None, alias="freezeAuthority")
-    mint_authority: str | None = Field(default=None, alias="mintAuthority")
+    top_holders: list[RugcheckHolder] | None = Field(default=None, alias="topHolders")
+    freeze_authority: RugcheckAuthorityAccount | None = Field(default=None, alias="freezeAuthority")
+    mint_authority: RugcheckAuthorityAccount | None = Field(default=None, alias="mintAuthority")
     risks: list[RugcheckRisk]
     score: int
     score_normalised: int
-    file_meta: RugcheckFileMeta = Field(alias="fileMeta")
+    file_meta: RugcheckFileMeta | None = Field(default=None, alias="fileMeta")
     locker_owners: dict[str, Any] = Field(alias="lockerOwners")
     lockers: dict[str, RugcheckLocker]
     locker_scan_status: str = Field(alias="lockerScanStatus")
-    markets: list[RugcheckMarket]
+    markets: list[RugcheckMarket] | None = None
     total_market_liquidity: float = Field(alias="totalMarketLiquidity")
     total_stable_liquidity: float = Field(alias="totalStableLiquidity")
     total_lp_providers: int = Field(alias="totalLPProviders")
@@ -450,18 +530,30 @@ class GetStatsVerifiedResponse(RootModel):
 
 
 class GetStatsAnalyticsResponse(BaseModel):
-    """Aggregate analytics statistics for a given time window."""
+    """
+    Aggregate analytics statistics for a given time window.
 
-    avg_launch_score: float = Field(alias="avgLaunchScore")
-    avg_time_to_rug_minutes: dict[str, Any] = Field(alias="avgTimeToRugMinutes")
-    avg_rug_score: float = Field(alias="avgRugScore")
+    The dictionaries are by launch platform or by market (e.g. ``"pump_fun"``, ``"orca"``).
+
+    Attributes:
+        window: time window of the statistics (e.g. ``"7d"``).
+        tokens_launched: tokens launched, by platform.
+        rug_pull_count: rug pulls, by platform of launch.
+        rug_pull_count_by_market: rug pulls, by market where they happened.
+        avg_time_to_rug_minutes: average minutes from launch to rug pull, by platform.
+        rug_market_cap_usd: market capitalisation of the tokens rugged, in USD.
+        rug_liquidity_pulled_usd: liquidity taken away by the rug pulls, in USD.
+        rug_liquidity_pulled_by_market_usd: liquidity taken away, in USD, by market.
+    """
+
     window: str
-    avg_token_score: float = Field(alias="avgTokenScore")
-    tokens_launched: dict[str, Any] = Field(alias="tokensLaunched")
-    rug_pull_count: dict[str, Any] = Field(alias="rugPullCount")
-    insider_stats: dict[str, Any] = Field(alias="insiderStats")
-    avg_insider_network_size: float = Field(alias="avgInsiderNetworkSize")
+    tokens_launched: dict[str, int] = Field(alias="tokensLaunched")
+    rug_pull_count: dict[str, int] = Field(alias="rugPullCount")
+    rug_pull_count_by_market: dict[str, int] | None = Field(default=None, alias="rugPullCountByMarket")
+    avg_time_to_rug_minutes: dict[str, float] = Field(alias="avgTimeToRugMinutes")
     rug_market_cap_usd: float = Field(alias="rugMarketCapUSD")
+    rug_liquidity_pulled_usd: float = Field(alias="rugLiquidityPulledUSD")
+    rug_liquidity_pulled_by_market_usd: dict[str, float] | None = Field(default=None, alias="rugLiquidityPulledByMarketUSD")
 
 
 class GetStatsRugsTickerResponse(BaseModel):

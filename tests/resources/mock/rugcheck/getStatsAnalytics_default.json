@@ -1,1 +1,30 @@
-{"avgLaunchScore":0,"avgTimeToRugMinutes":{},"avgRugScore":0,"window":"7d","avgTokenScore":0,"tokensLaunched":{},"rugPullCount":{},"insiderStats":{},"avgInsiderNetworkSize":0,"rugMarketCapUSD":0}
+{
+    "avgTimeToRugMinutes": {
+        "meteoraDlmm": 4948,
+        "meteora_damm_v2": 2154.278195488722,
+        "meteora_dbc": 130.18794656725692
+    },
+    "window": "7d",
+    "tokensLaunched": {
+        "fluxbeam": 1,
+        "manifest": 7,
+        "metaplex_genesis": 21
+    },
+    "rugPullCount": {
+        "fluxbeam": 0,
+        "manifest": 0,
+        "metaplex_genesis": 0
+    },
+    "rugMarketCapUSD": 64795612656981550,
+    "rugLiquidityPulledUSD": 165440216.74409464,
+    "rugPullCountByMarket": {
+        "meteoraDlmm": 27,
+        "meteora_damm_v2": 5773,
+        "meteora_dbc": 57
+    },
+    "rugLiquidityPulledByMarketUSD": {
+        "meteoraDlmm": 818655.8412800325,
+        "meteora_damm_v2": 18825917.242147826,
+        "meteora_dbc": 161218.90086558645
+    }
+}

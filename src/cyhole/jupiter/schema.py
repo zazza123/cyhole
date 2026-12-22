@@ -465,8 +465,8 @@ class GetSwapBuildParams(BaseModel):
     amount: int
     """Amount to swap in the smallest unit of the input token (factoring in token decimals)."""
 
-    taker: str | None = None
-    """Public key of the wallet initiating the swap."""
+    taker: str
+    """Public key of the wallet initiating the swap. The API refuses a request without it."""
 
     slippage_bps: int | None = Field(default = None, serialization_alias = "slippageBps")
     """Slippage tolerance in basis points (0 to 10000). Defaults to 50 when unset."""
