@@ -275,7 +275,7 @@ class Birdeye(Interaction):
             Parameters:
                 query: optional [`GetV3TokenListQuery`][cyhole.birdeye.schema.GetV3TokenListQuery] instance
                     holding the desired sort metric, sort direction, pagination cursor and filters. When
-                    `None` (or omitted) the call uses Birdeye's defaults — top 100 tokens sorted by liquidity
+                    `None` (or omitted) the call uses Birdeye's defaults: top 100 tokens sorted by liquidity
                     descending.
 
             Returns:
@@ -655,7 +655,7 @@ class Birdeye(Interaction):
             They return the full trading-activity snapshot of a token: latest price, price history at the
             1m/5m/30m/1h/2h/4h/6h/8h/12h/24h windows, per-window (1m..24h) unique-wallet counts and full
             sell/buy/volume breakdowns, all aligned with the equivalent metric over the previous window.
-            This is the "give me everything about how this token is trading" call — heavier than
+            This is the "give me everything about how this token is trading" call, heavier than
             Token - Market Data but lighter than Token - Overview as it skips the identity and supply
             sections.
 
@@ -1147,7 +1147,7 @@ class Birdeye(Interaction):
             in two modes: in `top` mode it returns the top-N holders by holding amount, in `percent`
             mode it returns the holders whose share of total supply falls inside a `[min_percent, max_percent]`
             band. Each call also returns an aggregate `summary` (total holding, cumulative percent of
-            supply, wallet count) over the filtered set — very useful for "how much of the supply is
+            supply, wallet count) over the filtered set, very useful for "how much of the supply is
             in whale hands" style answers.
 
             !!! info
@@ -1595,7 +1595,7 @@ class Birdeye(Interaction):
                     Default behaviour: `rank` (i.e. Birdeye's own ordering).
                 sort_type: ascending or descending order. Pick one of the constants on
                     [`BirdeyeOrder`][cyhole.birdeye.param.BirdeyeOrder]. Default behaviour: `asc`
-                    (so position 1 — most trending — comes first).
+                    (so position 1, the most trending, comes first).
                 interval: trailing window used for the trending computation. Pick one of the
                     constants on [`BirdeyeTokenTrendingInterval`][cyhole.birdeye.param.BirdeyeTokenTrendingInterval].
                     Default behaviour: `24h`.
@@ -2426,7 +2426,7 @@ class Birdeye(Interaction):
             Parameters:
                 query: optional [`GetV3SearchQuery`][cyhole.birdeye.schema.GetV3SearchQuery] instance
                     holding the search keyword, target type, matching mode, chain, sort options and
-                    pagination settings. When `None` (or omitted) the call uses Birdeye's defaults —
+                    pagination settings. When `None` (or omitted) the call uses Birdeye's defaults:
                     all entity types, exact symbol matching, sorted by 24h USD volume descending.
 
             Returns:
@@ -2454,7 +2454,7 @@ class Birdeye(Interaction):
         if query.ui_amount_mode is not None:
             BirdeyeUIAmountMode.check(query.ui_amount_mode)
 
-        # build params — exclude None and coerce bool to lowercase string
+        # build params: exclude None and coerce bool to lowercase string
         params = {}
         for key, value in query.model_dump().items():
             if value is None:

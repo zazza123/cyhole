@@ -96,6 +96,14 @@ def test_line_breaks_and_control_characters_are_rejected_before_anything_else(hi
     ]
 
 
+def test_an_invisible_space_in_the_title_is_named_with_its_place():
+    # Option+Space types one on a Mac: nothing on the screen tells it apart.
+    violations = check(internal(title="ADD: Helius\u00a0fees (#12)"), no_issue_lookup, no_commit_lookup)
+    assert violations == [
+        "the title has an invisible character (NO-BREAK SPACE) after 'ADD: Helius': type a normal space"
+    ]
+
+
 def test_a_control_character_in_the_branch_is_rejected():
     violations = check(internal(branch="feat/12-helius\n"), no_issue_lookup, no_commit_lookup)
     assert len(violations) == 1

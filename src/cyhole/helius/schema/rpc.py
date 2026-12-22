@@ -57,14 +57,14 @@ class PostGetTransactionsForAddressBody(BaseModel):
             API default: `"desc"` (newest first).
         limit: maximum number of transactions returned. Up to `1000` in both
             `"signatures"` and `"full"` mode. API default: `1000`.
-        pagination_token: cursor from the previous response — pass the value received
+        pagination_token: cursor from the previous response: pass the value received
             in `result.pagination_token` (format `"slot:position"`) to fetch the next page.
         commitment: data commitment level. Accepts the values of
             [`HeliusCommitment`][cyhole.helius.param.HeliusCommitment] (`"finalized"`,
             `"confirmed"`). API default: `"finalized"` (`"processed"` is **not** supported).
-        filters: advanced filters — see
+        filters: advanced filters, see
             [`PostGetTransactionsForAddressFilters`][cyhole.helius.schema.PostGetTransactionsForAddressFilters].
-        encoding: encoding format for the transaction payload — only meaningful when
+        encoding: encoding format for the transaction payload, only meaningful when
             `transaction_details = "full"`. Accepts the values of
             [`HeliusEncoding`][cyhole.helius.param.HeliusEncoding]
             (`"json"`, `"jsonParsed"`, `"base64"`, `"base58"`).
@@ -352,7 +352,7 @@ class TransactionWithMeta(BaseModel):
             keys, recent blockhash and instructions). Kept as a plain dictionary because
             its shape depends on the requested `encoding`: with `"jsonParsed"` the
             account keys are objects and known instructions carry a `parsed` field.
-        meta: transaction status metadata — see
+        meta: transaction status metadata, see
             [`TransactionMeta`][cyhole.helius.schema.TransactionMeta]. `None` when the
             node did not record it.
     """
@@ -418,7 +418,7 @@ class PostGetAccountInfoBody(BaseModel):
         commitment: data commitment level. Accepts the values of
             [`HeliusCommitment`][cyhole.helius.param.HeliusCommitment]. API default:
             `"finalized"`.
-        data_slice: return only part of the data — see
+        data_slice: return only part of the data, see
             [`AccountDataSlice`][cyhole.helius.schema.AccountDataSlice]. `None` returns
             the whole data. Only available with the binary encodings.
         min_context_slot: minimum slot the request can be evaluated at. `None` if not used.
@@ -477,9 +477,9 @@ class AccountInfoResult(BaseModel):
     Result of the `getAccountInfo` RPC method.
 
     Attributes:
-        context: slot the answer was read at — see
+        context: slot the answer was read at, see
             [`RpcResponseContext`][cyhole.helius.schema.RpcResponseContext].
-        value: the account — see [`AccountInfo`][cyhole.helius.schema.AccountInfo] — or
+        value: the account, see [`AccountInfo`][cyhole.helius.schema.AccountInfo], or
             `None` when the account does not exist (never funded, or closed).
     """
     context: RpcResponseContext
@@ -493,7 +493,7 @@ class PostGetAccountInfoResponse(BaseModel):
     Attributes:
         jsonrpc: JSON-RPC protocol version (`"2.0"`).
         id: identifier of the request this response answers.
-        result: context and account — see
+        result: context and account, see
             [`AccountInfoResult`][cyhole.helius.schema.AccountInfoResult]. The field is
             required: a JSON-RPC error answer, which carries no `result`, fails validation
             instead of reading as a missing account.
@@ -508,11 +508,11 @@ class MultipleAccountsResult(BaseModel):
     Result of the `getMultipleAccounts` RPC method.
 
     Attributes:
-        context: slot the answer was read at — see
+        context: slot the answer was read at, see
             [`RpcResponseContext`][cyhole.helius.schema.RpcResponseContext]. All the
             accounts are read at this same slot.
-        value: one entry per requested address, in the request's order: the account — see
-            [`AccountInfo`][cyhole.helius.schema.AccountInfo] — or `None` when that
+        value: one entry per requested address, in the request's order: the account, see
+            [`AccountInfo`][cyhole.helius.schema.AccountInfo], or `None` when that
             account does not exist (never funded, or closed).
     """
     context: RpcResponseContext
@@ -526,7 +526,7 @@ class PostGetMultipleAccountsResponse(BaseModel):
     Attributes:
         jsonrpc: JSON-RPC protocol version (`"2.0"`).
         id: identifier of the request this response answers.
-        result: context and accounts — see
+        result: context and accounts, see
             [`MultipleAccountsResult`][cyhole.helius.schema.MultipleAccountsResult]. The
             field is required: a JSON-RPC error answer, which carries no `result`, fails
             validation.
@@ -564,7 +564,7 @@ class BalanceResult(BaseModel):
     Result of the `getBalance` RPC method.
 
     Attributes:
-        context: slot the balance was read at — see
+        context: slot the balance was read at, see
             [`RpcResponseContext`][cyhole.helius.schema.RpcResponseContext].
         value: balance of the account in lamports (1 SOL = 10^9 lamports). `0` for an
             account that does not exist (never funded, or closed): the RPC does not
@@ -581,7 +581,7 @@ class PostGetBalanceResponse(BaseModel):
     Attributes:
         jsonrpc: JSON-RPC protocol version (`"2.0"`).
         id: identifier of the request this response answers.
-        result: context and balance — see
+        result: context and balance, see
             [`BalanceResult`][cyhole.helius.schema.BalanceResult]. The field is
             required: a JSON-RPC error answer, which carries no `result`, fails
             validation instead of reading as a zero balance.
@@ -622,7 +622,7 @@ class PostGetTokenAccountsByOwnerBody(BaseModel):
         commitment: data commitment level. Accepts the values of
             [`HeliusCommitment`][cyhole.helius.param.HeliusCommitment]. API default:
             `"finalized"`.
-        data_slice: return only part of the data — see
+        data_slice: return only part of the data, see
             [`AccountDataSlice`][cyhole.helius.schema.AccountDataSlice]. `None` returns
             the whole data. Only available with the binary encodings.
         min_context_slot: minimum slot the request can be evaluated at. `None` if not used.
@@ -694,12 +694,12 @@ class ParsedTokenAccountInfo(BaseModel):
         state: state of the account, one of the values of
             [`HeliusTokenAccountState`][cyhole.helius.param.HeliusTokenAccountState]
             (`"uninitialized"`, `"initialized"`, `"frozen"`).
-        token_amount: balance of the account — see
+        token_amount: balance of the account, see
             [`UiTokenAmount`][cyhole.helius.schema.UiTokenAmount]. An empty account has
             an `amount` of `0`.
         delegate: base58-encoded address allowed to spend part of the balance. `None`
             when no delegate is set.
-        delegated_amount: amount the delegate may still spend — see
+        delegated_amount: amount the delegate may still spend, see
             [`UiTokenAmount`][cyhole.helius.schema.UiTokenAmount]. `None` when no
             delegate is set.
         close_authority: base58-encoded address allowed to close the account in place
@@ -731,7 +731,7 @@ class ParsedTokenAccount(BaseModel):
     The `parsed` object of a token account decoded with the `jsonParsed` encoding.
 
     Attributes:
-        info: the decoded fields — see
+        info: the decoded fields, see
             [`ParsedTokenAccountInfo`][cyhole.helius.schema.ParsedTokenAccountInfo].
         type: kind of the decoded account: `"account"` for a token account.
     """
@@ -746,7 +746,7 @@ class ParsedTokenAccountData(BaseModel):
     Attributes:
         program: name of the program that owns the account: `"spl-token"` for the Token
             program, `"spl-token-2022"` for Token-2022.
-        parsed: the decoded account — see
+        parsed: the decoded account, see
             [`ParsedTokenAccount`][cyhole.helius.schema.ParsedTokenAccount].
         space: size of the account data in bytes: 165 for a Token account, more for a
             Token-2022 account with extensions.
@@ -793,7 +793,7 @@ class OwnedTokenAccount(BaseModel):
 
     Attributes:
         pubkey: base58-encoded address of the token account.
-        account: state of the account — see
+        account: state of the account, see
             [`OwnedTokenAccountInfo`][cyhole.helius.schema.OwnedTokenAccountInfo].
     """
     pubkey: str
@@ -805,10 +805,10 @@ class TokenAccountsByOwnerResult(BaseModel):
     Result of the `getTokenAccountsByOwner` RPC method.
 
     Attributes:
-        context: slot the accounts were read at — see
+        context: slot the accounts were read at, see
             [`RpcResponseContext`][cyhole.helius.schema.RpcResponseContext].
         value: the owner's token accounts matching the filter, empty accounts
-            included — see [`OwnedTokenAccount`][cyhole.helius.schema.OwnedTokenAccount].
+            included, see [`OwnedTokenAccount`][cyhole.helius.schema.OwnedTokenAccount].
             Empty when the owner has none. The order is not specified.
     """
     context: RpcResponseContext
@@ -822,7 +822,7 @@ class PostGetTokenAccountsByOwnerResponse(BaseModel):
     Attributes:
         jsonrpc: JSON-RPC protocol version (`"2.0"`).
         id: identifier of the request this response answers.
-        result: context and accounts — see
+        result: context and accounts, see
             [`TokenAccountsByOwnerResult`][cyhole.helius.schema.TokenAccountsByOwnerResult].
             The field is required: a JSON-RPC error answer, which carries no `result`,
             fails validation instead of reading as an owner with no accounts.
@@ -876,7 +876,7 @@ class PostSimulateTransactionBody(BaseModel):
         min_context_slot: minimum slot the request can be evaluated at. `None` if not used.
         inner_instructions: if `True`, the answer includes the inner instructions.
             API default: `False`.
-        accounts: accounts to return after the simulation — see
+        accounts: accounts to return after the simulation, see
             [`SimulateTransactionAccounts`][cyhole.helius.schema.SimulateTransactionAccounts].
     """
     model_config = ConfigDict(populate_by_name = True)
@@ -954,9 +954,9 @@ class SimulateTransactionResult(BaseModel):
     Result of the `simulateTransaction` RPC method.
 
     Attributes:
-        context: slot the simulation ran at — see
+        context: slot the simulation ran at, see
             [`RpcResponseContext`][cyhole.helius.schema.RpcResponseContext].
-        value: the simulation — see
+        value: the simulation, see
             [`SimulatedTransaction`][cyhole.helius.schema.SimulatedTransaction].
     """
     context: RpcResponseContext
@@ -974,7 +974,7 @@ class PostSimulateTransactionResponse(BaseModel):
     Attributes:
         jsonrpc: JSON-RPC protocol version (`"2.0"`).
         id: identifier of the request this response answers.
-        result: context and simulation — see
+        result: context and simulation, see
             [`SimulateTransactionResult`][cyhole.helius.schema.SimulateTransactionResult].
     """
     jsonrpc: str
@@ -1082,7 +1082,7 @@ class SignatureStatusesResult(BaseModel):
     Result of the `getSignatureStatuses` RPC method.
 
     Attributes:
-        context: slot the statuses were read at — see
+        context: slot the statuses were read at, see
             [`RpcResponseContext`][cyhole.helius.schema.RpcResponseContext].
         value: one entry per signature asked, in the same order:
             [`SignatureStatus`][cyhole.helius.schema.SignatureStatus], or `None` for a
@@ -1100,7 +1100,7 @@ class PostGetSignatureStatusesResponse(BaseModel):
     Attributes:
         jsonrpc: JSON-RPC protocol version (`"2.0"`).
         id: identifier of the request this response answers.
-        result: context and statuses — see
+        result: context and statuses, see
             [`SignatureStatusesResult`][cyhole.helius.schema.SignatureStatusesResult].
     """
     jsonrpc: str
@@ -1181,9 +1181,9 @@ class LatestBlockhashResult(BaseModel):
     Result of the `getLatestBlockhash` RPC method.
 
     Attributes:
-        context: slot the blockhash was read at — see
+        context: slot the blockhash was read at, see
             [`RpcResponseContext`][cyhole.helius.schema.RpcResponseContext].
-        value: the blockhash — see [`LatestBlockhash`][cyhole.helius.schema.LatestBlockhash].
+        value: the blockhash, see [`LatestBlockhash`][cyhole.helius.schema.LatestBlockhash].
     """
     context: RpcResponseContext
     value: LatestBlockhash
@@ -1196,7 +1196,7 @@ class PostGetLatestBlockhashResponse(BaseModel):
     Attributes:
         jsonrpc: JSON-RPC protocol version (`"2.0"`).
         id: identifier of the request this response answers.
-        result: context and blockhash — see
+        result: context and blockhash, see
             [`LatestBlockhashResult`][cyhole.helius.schema.LatestBlockhashResult].
     """
     jsonrpc: str

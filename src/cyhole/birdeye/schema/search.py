@@ -13,32 +13,32 @@ class GetV3SearchQuery(BaseModel):
             chain: chain to restrict the search to; pass a
                 [`BirdeyeChain`][cyhole.birdeye.param.BirdeyeChain] value, or `"all"` to
                 search every supported chain (server default when `None`).
-            keyword: search term — token name, symbol, or contract address.
+            keyword: search term: token name, symbol, or contract address.
             target: result type to return. Use
                 [`BirdeyeSearchTarget`][cyhole.birdeye.param.BirdeyeSearchTarget] constants.
-                `None` → server defaults to `"all"` (tokens and markets).
-            search_mode: matching behaviour — `"exact"` or `"fuzzy"`. Use
+                `None`: the server defaults to `"all"` (tokens and markets).
+            search_mode: matching behaviour, `"exact"` or `"fuzzy"`. Use
                 [`BirdeyeSearchMode`][cyhole.birdeye.param.BirdeyeSearchMode] constants.
-                `None` → server defaults to `"exact"`.
-            search_by: field to match the keyword against — `"combination"`, `"address"`,
+                `None`: the server defaults to `"exact"`.
+            search_by: field to match the keyword against: `"combination"`, `"address"`,
                 `"name"`, or `"symbol"`. Use
                 [`BirdeyeSearchBy`][cyhole.birdeye.param.BirdeyeSearchBy] constants.
-                `None` → server defaults to `"symbol"`.
+                `None`: the server defaults to `"symbol"`.
             sort_by: metric used to rank results. Use
                 [`BirdeyeSearchSortBy`][cyhole.birdeye.param.BirdeyeSearchSortBy] constants.
-                `None` → server defaults to `"volume_24h_usd"`.
+                `None`: the server defaults to `"volume_24h_usd"`.
             sort_type: ascending or descending direction. Use
                 [`BirdeyeOrder`][cyhole.birdeye.param.BirdeyeOrder] constants.
-                `None` → server defaults to `"desc"`.
+                `None`: the server defaults to `"desc"`.
             verify_token: when `True`, restrict results to Birdeye-verified tokens
                 (Solana only). `None` → no verification filter applied.
             markets: comma-separated list of DEX/market sources to restrict results to
                 (e.g. `"Raydium,Orca"`). `None` → no market-source filter.
-            offset: zero-based pagination offset. `None` → server defaults to `0`.
-            limit: number of results per page (1–20). `None` → server defaults to `20`.
+            offset: zero-based pagination offset. `None`: the server defaults to `0`.
+            limit: number of results per page (1 to 20). `None`: the server defaults to `20`.
             ui_amount_mode: how to format scaled-UI-amount token figures on Solana. Use
                 [`BirdeyeUIAmountMode`][cyhole.birdeye.param.BirdeyeUIAmountMode] constants.
-                `None` → server defaults to `"scaled"`.
+                `None`: the server defaults to `"scaled"`.
     """
     chain: str | None = None
     keyword: str | None = None
@@ -149,7 +149,7 @@ class GetV3SearchItem(BaseModel):
     """
         One entity-type bucket in the v3 Search response data payload.
 
-        The search endpoint groups results by type — tokens and markets are returned
+        The search endpoint groups results by type: tokens and markets are returned
         in separate buckets. Each bucket holds all matching items of its type.
 
         Attributes:

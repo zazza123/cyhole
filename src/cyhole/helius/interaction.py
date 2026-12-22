@@ -65,14 +65,14 @@ class Helius(Interaction):
     Class used to connect [Helius](https://www.helius.dev) API.
 
     Helius provides enhanced Solana RPC infrastructure including the
-    **Digital Asset Standard (DAS) API** — a unified interface for querying
+    **Digital Asset Standard (DAS) API**, a unified interface for querying
     on-chain NFTs, compressed NFTs (cNFTs), fungible tokens, and inscriptions.
 
     All DAS endpoints require an API key obtained from the
     [Helius Dashboard](https://dashboard.helius.dev). The key is appended
     as a URL query parameter on every request.
 
-    **Example — sync**
+    **Example (sync)**
 
     ```python
     from cyhole.helius import Helius
@@ -82,7 +82,7 @@ class Helius(Interaction):
     print(response.result.id)
     ```
 
-    **Example — async**
+    **Example (async)**
 
     ```python
     import asyncio
@@ -195,7 +195,7 @@ class Helius(Interaction):
         Parameters:
             sync: if `True` run synchronously, else return a coroutine.
             asset_id: the mint address of the asset to retrieve.
-            options: optional display flags — use [`PostGetAssetOptions`][cyhole.helius.schema.PostGetAssetOptions]
+            options: optional display flags: use [`PostGetAssetOptions`][cyhole.helius.schema.PostGetAssetOptions]
                 to enable `showFungible`, `showInscription`, `showCollectionMetadata`, or
                 `showUnverifiedCollections`.
 
@@ -301,7 +301,7 @@ class Helius(Interaction):
 
         Parameters:
             sync: if `True` run synchronously, else return a coroutine.
-            body: request body — see [`PostGetAssetsByOwnerBody`][cyhole.helius.schema.PostGetAssetsByOwnerBody].
+            body: request body, see [`PostGetAssetsByOwnerBody`][cyhole.helius.schema.PostGetAssetsByOwnerBody].
                 At minimum, set `owner_address`. Use `display_options` to include
                 fungible balances or native SOL balance.
 
@@ -333,7 +333,7 @@ class Helius(Interaction):
 
         Parameters:
             sync: if `True` run synchronously, else return a coroutine.
-            body: request body — see [`PostGetAssetsByGroupBody`][cyhole.helius.schema.PostGetAssetsByGroupBody].
+            body: request body, see [`PostGetAssetsByGroupBody`][cyhole.helius.schema.PostGetAssetsByGroupBody].
                 Must supply `group_key` and `group_value`.
 
         Returns:
@@ -364,7 +364,7 @@ class Helius(Interaction):
 
         Parameters:
             sync: if `True` run synchronously, else return a coroutine.
-            body: request body — see [`PostGetAssetsByCreatorBody`][cyhole.helius.schema.PostGetAssetsByCreatorBody].
+            body: request body, see [`PostGetAssetsByCreatorBody`][cyhole.helius.schema.PostGetAssetsByCreatorBody].
                 Must supply `creator_address`.
 
         Returns:
@@ -396,7 +396,7 @@ class Helius(Interaction):
 
         Parameters:
             sync: if `True` run synchronously, else return a coroutine.
-            body: request body — see [`PostGetAssetsByAuthorityBody`][cyhole.helius.schema.PostGetAssetsByAuthorityBody].
+            body: request body, see [`PostGetAssetsByAuthorityBody`][cyhole.helius.schema.PostGetAssetsByAuthorityBody].
                 Must supply `authority_address`.
 
         Returns:
@@ -424,11 +424,11 @@ class Helius(Interaction):
         Performs a flexible, multi-criteria search across all digital assets indexed
         by Helius. Filters can be combined freely: narrow by owner, creator, collection,
         token type, compression state, or burn status. All fields in the request body
-        are optional — omitting a field means no constraint is applied for that dimension.
+        are optional: omitting a field means no constraint is applied for that dimension.
 
         Parameters:
             sync: if `True` run synchronously, else return a coroutine.
-            body: search body — see [`PostSearchAssetsBody`][cyhole.helius.schema.PostSearchAssetsBody].
+            body: search body, see [`PostSearchAssetsBody`][cyhole.helius.schema.PostSearchAssetsBody].
                 All fields are optional; combine as needed.
 
         Returns:
@@ -526,7 +526,7 @@ class Helius(Interaction):
 
         Parameters:
             sync: if `True` run synchronously, else return a coroutine.
-            body: query body — see [`PostGetTokenAccountsBody`][cyhole.helius.schema.PostGetTokenAccountsBody].
+            body: query body, see [`PostGetTokenAccountsBody`][cyhole.helius.schema.PostGetTokenAccountsBody].
                 Provide `mint`, `owner`, or both.
 
         Returns:
@@ -565,7 +565,7 @@ class Helius(Interaction):
             sync: if `True` run synchronously, else return a coroutine.
             address: base58-encoded wallet **owner** address to query. Must be the
                 owner wallet, not an associated token account (ATA).
-            body: optional configuration object — see
+            body: optional configuration object, see
                 [`PostGetTransfersByAddressBody`][cyhole.helius.schema.PostGetTransfersByAddressBody].
                 All fields are optional. Use it to filter by counterparty, direction
                 ([`HeliusTransferDirection`][cyhole.helius.param.HeliusTransferDirection]),
@@ -616,7 +616,7 @@ class Helius(Interaction):
             sync: if `True` run synchronously, else return a coroutine.
             address: base58-encoded account address to query (wallet, program, mint,
                 pool, or token account).
-            body: optional configuration object — see
+            body: optional configuration object, see
                 [`PostGetTransactionsForAddressBody`][cyhole.helius.schema.PostGetTransactionsForAddressBody].
                 All fields are optional. Use it to choose detail level
                 ([`HeliusTransactionDetails`][cyhole.helius.param.HeliusTransactionDetails]),
@@ -676,9 +676,9 @@ class Helius(Interaction):
             sync: if `True` run synchronously, else return a coroutine.
             address: base58-encoded account address to query (wallet, program, mint,
                 pool, or token account).
-            body: optional configuration object — see
+            body: optional configuration object, see
                 [`PostGetSignaturesForAddressBody`][cyhole.helius.schema.PostGetSignaturesForAddressBody].
-                All fields are optional. Use it to set the page size (`limit`, 1–1000),
+                All fields are optional. Use it to set the page size (`limit`, 1 to 1000),
                 the `before` / `until` signature bounds, the commitment
                 ([`HeliusCommitment`][cyhole.helius.param.HeliusCommitment]) and
                 `min_context_slot`. Omit it to get the latest 1,000 signatures.
@@ -728,7 +728,7 @@ class Helius(Interaction):
             sync: if `True` run synchronously, else return a coroutine.
             signature: base58-encoded transaction signature (the first signature of the
                 transaction).
-            body: optional configuration object — see
+            body: optional configuration object, see
                 [`PostGetTransactionBody`][cyhole.helius.schema.PostGetTransactionBody].
                 All fields are optional. Use it to choose the encoding (`"json"` or
                 `"jsonParsed"` from [`HeliusEncoding`][cyhole.helius.param.HeliusEncoding]),
@@ -791,7 +791,7 @@ class Helius(Interaction):
             sync: if `True` run synchronously, else return a coroutine.
             address: base58-encoded address of the account to read, or a list of 1 to 100
                 addresses to read in one call.
-            body: optional configuration object — see
+            body: optional configuration object, see
                 [`PostGetAccountInfoBody`][cyhole.helius.schema.PostGetAccountInfoBody].
                 All fields are optional. Use it to choose the encoding
                 ([`HeliusAccountEncoding`][cyhole.helius.param.HeliusAccountEncoding]),
@@ -852,7 +852,7 @@ class Helius(Interaction):
             sync: if `True` run synchronously, else return a coroutine.
             address: base58-encoded address of the account to read (a wallet, a token
                 account, a program account).
-            body: optional configuration object — see
+            body: optional configuration object, see
                 [`PostGetBalanceBody`][cyhole.helius.schema.PostGetBalanceBody].
                 All fields are optional. Use it to set the commitment
                 ([`HeliusCommitment`][cyhole.helius.param.HeliusCommitment]) and
@@ -904,7 +904,7 @@ class Helius(Interaction):
         Parameters:
             sync: if `True` run synchronously, else return a coroutine.
             owner: base58-encoded address of the wallet that owns the token accounts.
-            body: filter and configuration — see
+            body: filter and configuration, see
                 [`PostGetTokenAccountsByOwnerBody`][cyhole.helius.schema.PostGetTokenAccountsByOwnerBody].
                 Set exactly one of `mint` and `program_id`. The other fields are
                 optional: the encoding
@@ -957,7 +957,7 @@ class Helius(Interaction):
             sync: if `True` run synchronously, else return a coroutine.
             transaction: the transaction, serialized and encoded as the body's
                 `encoding` says.
-            body: optional configuration object — see
+            body: optional configuration object, see
                 [`PostSimulateTransactionBody`][cyhole.helius.schema.PostSimulateTransactionBody].
                 Without one the transaction is read as base64, which is how wallets and
                 aggregators hand transactions over; the RPC's own default is base58.
@@ -1010,7 +1010,7 @@ class Helius(Interaction):
             sync: if `True` run synchronously, else return a coroutine.
             transaction: the fully signed transaction, serialized and encoded as the
                 body's `encoding` says.
-            body: optional configuration object — see
+            body: optional configuration object, see
                 [`PostSendTransactionBody`][cyhole.helius.schema.PostSendTransactionBody].
                 Without one the transaction is read as base64; the RPC's own default is
                 base58.
@@ -1053,7 +1053,7 @@ class Helius(Interaction):
         Parameters:
             sync: if `True` run synchronously, else return a coroutine.
             signatures: base58-encoded transaction signatures, 1 to 256.
-            body: optional configuration object — see
+            body: optional configuration object, see
                 [`PostGetSignatureStatusesBody`][cyhole.helius.schema.PostGetSignatureStatusesBody].
 
         Returns:
@@ -1095,7 +1095,7 @@ class Helius(Interaction):
 
         Parameters:
             sync: if `True` run synchronously, else return a coroutine.
-            body: optional configuration object — see
+            body: optional configuration object, see
                 [`PostGetBlockHeightBody`][cyhole.helius.schema.PostGetBlockHeightBody].
 
         Returns:
@@ -1129,7 +1129,7 @@ class Helius(Interaction):
 
         Parameters:
             sync: if `True` run synchronously, else return a coroutine.
-            body: optional configuration object — see
+            body: optional configuration object, see
                 [`PostGetLatestBlockhashBody`][cyhole.helius.schema.PostGetLatestBlockhashBody].
 
         Returns:
@@ -1159,7 +1159,7 @@ class Helius(Interaction):
         Solana address. Unlike the JSON-RPC `getTransactionsForAddress`, this REST endpoint
         provides pre-parsed `description`, `type`, `source`, native/token transfer arrays,
         account-data balance deltas, instruction-level detail, and structured event objects
-        for swaps, NFT operations, and compressed-NFT actions — all in a single call
+        for swaps, NFT operations, and compressed-NFT actions, all in a single call
         without additional parsing.
 
         Results are ordered newest-first by default and capped at 100 per page.
@@ -1170,7 +1170,7 @@ class Helius(Interaction):
             sync: if `True` run synchronously, else return a coroutine.
             address: base58-encoded Solana account address to query (wallet, program,
                 mint, or token account).
-            query: optional query-parameter object — see
+            query: optional query-parameter object, see
                 [`GetTransactionsByAddressQuery`][cyhole.helius.schema.GetTransactionsByAddressQuery].
                 All fields are optional. Omit entirely to fetch the most recent
                 transactions with API defaults.
@@ -1205,7 +1205,7 @@ class Helius(Interaction):
         exposes a parsed `description`, classified `type` and `source`, native and
         token transfer arrays, per-account balance deltas, top-level instructions
         with their CPI inner instructions, and structured event objects for swaps,
-        NFT operations, and compressed-NFT actions — saving the caller from having
+        NFT operations, and compressed-NFT actions, saving the caller from having
         to decode the raw transaction blob manually. Use this endpoint when you
         already know the signatures of interest (e.g. from a webhook, an indexer,
         or a previous `getTransactionsByAddress` call) and want enriched data for
@@ -1215,7 +1215,7 @@ class Helius(Interaction):
             sync: if `True` run synchronously, else return a coroutine.
             signatures: list of base58-encoded transaction signatures to decode.
                 Capped at 100 items per request by the API.
-            commitment: optional block-finality level — `"finalized"` (API default)
+            commitment: optional block-finality level: `"finalized"` (API default)
                 or `"confirmed"`. `"processed"` is not supported. Pass `None` to
                 use the API default. See
                 [`HeliusCommitment`][cyhole.helius.param.HeliusCommitment]
@@ -1266,7 +1266,7 @@ class Helius(Interaction):
             sync: if `True` run synchronously, else return a coroutine.
             signatures: list of base58-encoded transaction signatures to parse.
                 Capped at 100 items per request by the API.
-            commitment: optional block-finality level — `"confirmed"` (API default)
+            commitment: optional block-finality level: `"confirmed"` (API default)
                 or `"finalized"`. `"processed"` is not supported. Pass `None` to use
                 the API default. See
                 [`HeliusCommitment`][cyhole.helius.param.HeliusCommitment]
@@ -1305,8 +1305,8 @@ class Helius(Interaction):
         """
         This function refers to the **transaction-history** Parsed Events API endpoint.
 
-        Returns the parsed transaction history of any Solana address — wallet, program,
-        mint, pool or token account — up to 100 transactions per page. Every item
+        Returns the parsed transaction history of any Solana address (wallet, program,
+        mint, pool or token account), up to 100 transactions per page. Every item
         carries the same structured record returned by the Parsed Events
         **transactions** endpoint: native SOL and SPL token movements, a
         human-readable summary, and all top-level and inner instructions decoded with
@@ -1327,7 +1327,7 @@ class Helius(Interaction):
 
         Parameters:
             sync: if `True` run synchronously, else return a coroutine.
-            body: request body — see
+            body: request body, see
                 [`PostParsedEventsTransactionHistoryBody`][cyhole.helius.schema.PostParsedEventsTransactionHistoryBody].
                 Only `address` is required. Use it to set the page size, the sort order
                 ([`HeliusSortOrder`][cyhole.helius.param.HeliusSortOrder]), the commitment

@@ -249,7 +249,7 @@ class AsyncAPIClient(APIClientInterface):
 
             Two transformations are applied:
 
-            1. Drop entries whose value is `None` — `aiohttp` would otherwise
+            1. Drop entries whose value is `None`: `aiohttp` would otherwise
                raise `TypeError: ... should be str, int or float, got None`.
             2. Coerce `bool` values to the lowercase strings `"true"` / `"false"`.
                `aiohttp`'s URL builder rejects raw `bool` values

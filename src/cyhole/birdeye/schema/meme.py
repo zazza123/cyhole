@@ -66,7 +66,7 @@ class GetV3TokenMemeDetailSingleMemeInfo(BaseModel):
                 graduation.
             pool: current bonding-curve pool state; `None` if pool data is unavailable.
             progress_percent: percentage of the bonding-curve funding target that has been
-                reached (0–100); `None` if not available.
+                reached (0 to 100); `None` if not available.
             address: contract address of the meme token (mirrors the top-level
                 ``data.address`` field); `None` if not available.
     """
@@ -153,8 +153,8 @@ class GetV3TokenMemeListQuery(BaseModel):
             platform_id: filter by launchpad program address on the chain.
             graduated: when `True` return only graduated tokens; when `False`
                 return only non-graduated tokens; `None` returns all.
-            min_progress_percent: lower bound on bonding-curve progress (0–100).
-            max_progress_percent: upper bound on bonding-curve progress (0–100).
+            min_progress_percent: lower bound on bonding-curve progress (0 to 100).
+            max_progress_percent: upper bound on bonding-curve progress (0 to 100).
             min_graduated_time: lower bound on graduation unix timestamp.
             max_graduated_time: upper bound on graduation unix timestamp.
             min_creation_time: lower bound on token creation unix timestamp.
@@ -295,7 +295,7 @@ class GetV3TokenMemeListMemeInfo(BaseModel):
                 available.
             pool: current bonding-curve pool state; `None` if pool data is unavailable.
             progress_percent: percentage of the bonding-curve funding target that has been
-                reached (0–100); `None` if not available.
+                reached (0 to 100); `None` if not available.
             source: meme launchpad that originated the token (e.g. ``"pump_dot_fun"``);
                 `None` if not determined.
             platform_id: contract address of the launchpad program on the chain; `None` if

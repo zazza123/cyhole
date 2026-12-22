@@ -82,7 +82,7 @@ class Gecko(Interaction):
         super().__init__(request_headers)
         self.headers: dict[str, str]
 
-        # API URL — pro mirror when an API key is supplied, public otherwise
+        # API URL: pro mirror when an API key is supplied, public otherwise
         if self.api_key:
             self.url_api = "https://pro-api.coingecko.com/api/v3/onchain/"
         else:
@@ -216,7 +216,7 @@ class Gecko(Interaction):
         This function refers to the **Pool Tokens Info** API endpoint.
 
         Returns the full metadata block of every token that participates in the requested pool
-        (typically two entries — base and quote). The payload includes image set, GeckoTerminal
+        (typically two entries, base and quote). The payload includes image set, GeckoTerminal
         trust score breakdown, holder distribution and social links, so callers can enrich a pool
         view without making a separate request per token.
 
@@ -757,7 +757,7 @@ class Gecko(Interaction):
 
         Returns the highest-performing wallets on the requested token, ranked by the chosen `sort`
         criterion (default: realised PnL in USD). Each entry includes buy/sell counts, amounts and
-        USD totals — useful for smart-money / copy-trading strategies.
+        USD totals, useful for smart-money / copy-trading strategies.
 
         !!! warning "Pro plan required"
             This endpoint is **not** exposed on the public `api.geckoterminal.com` tier and returns

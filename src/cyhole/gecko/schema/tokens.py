@@ -28,7 +28,7 @@ class LaunchpadDetails(BaseModel):
     Launchpad progress metadata included on the multi-token endpoint when relevant.
 
     Attributes:
-        graduation_percentage: percentage of the launchpad bonding curve completed (0–100).
+        graduation_percentage: percentage of the launchpad bonding curve completed (0 to 100).
         completed: whether the launchpad sale has concluded.
         completed_at: ISO-8601 timestamp of completion; `None` while the sale is in progress.
         migrated_destination_pool_address: address of the AMM pool the token migrated to after the sale; `None` until migration occurs.

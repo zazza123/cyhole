@@ -49,7 +49,7 @@ The current supported external/interactions APIs are:
 |[birdeye.so](https://birdeye.so)             |`cyhole.birdeye`        |[`Birdeye`](https://cyhole.andromedalabs.io/interactions/birdeye/index.html)                                                                                           |
 |[dexscreener.com](https://dexscreener.com)   |`cyhole.dex_screener`   |[`DexScreener`](https://cyhole.andromedalabs.io/interactions/dex_screener/index.html)                                                                                  |
 |[jup.ag](https://jup.ag)                     |`cyhole.jupiter`        |[`Jupiter`](https://cyhole.andromedalabs.io/interactions/jupiter/index.html)                                                                                           |
-|~~[solana.fm](https://solana.fm)~~           |~~`cyhole.solana_fm`~~  |~~`SolanaFM`~~ — *removed in `0.3.1` (API deprecated)*                                                                                                                   |
+|~~[solana.fm](https://solana.fm)~~           |~~`cyhole.solana_fm`~~  |~~`SolanaFM`~~ *removed in `0.4.0` (API deprecated)*                                                                                                                   |
 |[rugcheck.xyz](https://rugcheck.xyz)         |`cyhole.rugcheck`       |[`Rugcheck`](https://cyhole.andromedalabs.io/interactions/rugcheck/index.html)                                                                                         |
 |[solscan.io](https://solscan.io)             |`cyhole.solscan`        |[`SolscanV1`](https://cyhole.andromedalabs.io/interactions/solscan/v1/index.html), [`SolscanV2`](https://cyhole.andromedalabs.io/interactions/solscan/v2/index.html) |
 

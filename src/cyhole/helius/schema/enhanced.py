@@ -15,9 +15,9 @@ class GetTransactionsByAddressQuery(BaseModel):
     [`HeliusSortOrder`][cyhole.helius.param.HeliusSortOrder] for the corresponding `.value` strings.
 
     Attributes:
-        before_signature: paginate backwards — return only transactions that occurred
+        before_signature: paginate backwards: return only transactions that occurred
             before this transaction signature. `None` means no upper signature bound.
-        after_signature: paginate forwards — return only transactions that occurred
+        after_signature: paginate forwards: return only transactions that occurred
             after this transaction signature. `None` means no lower signature bound.
         commitment: block finality level (`"finalized"` or `"confirmed"`).
             API default: `"finalized"`. `None` uses the API default.
@@ -46,7 +46,7 @@ class GetTransactionsByAddressQuery(BaseModel):
             `None` means no source filter.
         type: filter by transaction type (e.g. `"SWAP"`, `"NFT_SALE"`, `"TRANSFER"`).
             `None` means no type filter.
-        limit: maximum number of transactions to return (range `1`–`100`).
+        limit: maximum number of transactions to return (range `1` to `100`).
             `None` uses the API default.
     """
     model_config = ConfigDict(populate_by_name = True)

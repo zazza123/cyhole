@@ -383,7 +383,7 @@ class PostSearchAssetsBody(BaseModel):
     """
     Request body for the `searchAssets` DAS endpoint.
 
-    All fields are optional — combine filters as needed.
+    All fields are optional: combine filters as needed.
 
     Attributes:
         page: page number for pagination (default 1).

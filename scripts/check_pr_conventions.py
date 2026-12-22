@@ -26,6 +26,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
@@ -99,6 +100,15 @@ def check(
     # well-formed first line carry anything after it. str.isprintable() rejects
     # every line break (LF, VT, FF, CR, NEL, LS, PS) and every control character.
     if not (pr.title.isprintable() and pr.branch.isprintable()):
+        for place, character in enumerate(pr.title):
+            # Zs: spaces that look like the normal one, such as Option+Space on a Mac.
+            if not character.isprintable() and unicodedata.category(character) == "Zs":
+                return [
+                    f"the title has an invisible character ({unicodedata.name(character)}) "
+                    f"after {pr.title[:place]!r}: type a normal space"
+                ]
+            if not character.isprintable():
+                break
         return ["the branch name or the title contains a line break or a control character"]
 
     violations: list[str] = []

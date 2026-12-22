@@ -11,7 +11,7 @@ Second, [open an issue](https://github.com/zazza123/cyhole/issues/new/choose) to
 This section is dedicated to explain the folders' organisation inside the library (including tests and documentation).
 
 - **Library**: inside `src/cyhole` it is necessary to create a new folder called `{name}` that will have all the required files to manage the new interaction.
-- **Tests**: inside `tests/resources` it is necessary to create a new folder called `{name}` that will store the JSON files with the responses of the API endpoints used by the mocker during the tests executions.
+- **Tests**: inside `tests/resources/mock` it is necessary to create a new folder called `{name}` that will store the JSON files with the responses of the API endpoints used by the mocker during the tests executions.
 - **Documentation**: inside `docs/public/interactions` it is necessary to create a new folder called `{name}` that will provide all the Markdown files necessary for the documentations.
 
 The structure will look similar to this:
@@ -32,9 +32,10 @@ The structure will look similar to this:
 │  └─ ...
 ├─ tests/
 │  │  └─ resources/
-│  │     ├─ {name}/
-│  │     │  └─ ...
-│  │     └─ ...
+│  │     └─ mock/
+│  │        ├─ {name}/
+│  │        │  └─ ...
+│  │        └─ ...
 │  ├─ ...
 └─ ...
 ```
@@ -146,7 +147,7 @@ The implementation of proper tests is crucial for the maintenance of the library
     - All the tests **must** be available in a file called `test_{name}.py` inside `tests` folder, where `{name}` is the name of the new interaction.
     - Every endpoint **must** have at least one basic test to ensure the response schema consistency.
     - Every test that call an endpoint **must** be available for both *synchronous* (test's name ends with `_sync`) and *asynchronous* (test's name ends with `_async`) logic.
-    - The mock responses **must** be available inside the `tests/resources/{name}` folder.
+    - The mock responses **must** be available inside the `tests/resources/mock/{name}` folder.
     - Every endpoint **must** have at least one mock response JSON file, and the naming convention is `{endpoint_method_name}_{info}.json`, where the `{endpoint_method_name}` is the name of the endpoint function using the camel-case syntax, and `{info}` provides additional information to the test.
     - The test's configuration (`tests/config.py`) **must** be extended to manage at least `mock_response` and `mock_folder` variables, and the corresponding `tets.default.ini` configuration must be updated as well.
     - Every test involving a call to an endopint and checking the respoonse **must** implement the `mocker` functionlity to ensure the test's execution also in offline mode.
@@ -220,9 +221,10 @@ Since the best way to understand a topic is through examples, in the following p
     │  │  └─ __init__.py
     ├─ tests/
     │  │  └─ resources/
-    │  │     ├─ sun/
-    │  │     │  └─ get_price.json
-    │  │     └─ ...
+    │  │     └─ mock/
+    │  │        ├─ sun/
+    │  │        │  └─ get_price.json
+    │  │        └─ ...
     │  ├─ ...
     │  └─ test_sun.py
     └─ zensical.toml
@@ -413,7 +415,7 @@ class TestSun:
 ```
 
 It is possible to notice that we have created two tests for the end point `get_price`, the first one to test the synchronous logic and another to test the asynchronous one. 
-In addition, in order to guarantee replicability of the tests also to other developers who might not have access to the newly implemented API, the file `get_price.json` was introduced inside the new folder `tests/resources/sun` with an example of an endpoint response inside, which could be used in case of mocking calls.
+In addition, in order to guarantee replicability of the tests also to other developers who might not have access to the newly implemented API, the file `get_price.json` was introduced inside the new folder `tests/resources/mock/sun` with an example of an endpoint response inside, which could be used in case of mocking calls.
 
 In order to to handle the aspect just described, the default test configuration was therefore also modified so that it could handle the mocking of Sun API calls.
 

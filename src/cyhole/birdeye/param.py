@@ -514,7 +514,7 @@ class BirdeyeV3MemeListSortBy(CyholeParam):
         and pair it with a [`BirdeyeOrder`][cyhole.birdeye.param.BirdeyeOrder] direction.
     """
     PROGRESS_PERCENT = "progress_percent"
-    """Sort by bonding-curve funding progress (0–100 %)."""
+    """Sort by bonding-curve funding progress (0 to 100 %)."""
     GRADUATED_TIME = "graduated_time"
     """Sort by the unix timestamp at which the token graduated to a DEX pool."""
     CREATION_TIME = "creation_time"
@@ -621,7 +621,7 @@ class BirdeyeV3MemeSource(CyholeParam):
         tokens originating from a specific launchpad platform.
     """
     ALL = "all"
-    """No source filter — includes tokens from every supported launchpad."""
+    """No source filter: includes tokens from every supported launchpad."""
     PUMP_DOT_FUN = "pump_dot_fun"
     """Tokens launched on the pump.fun platform."""
     MOONSHOT = "moonshot"

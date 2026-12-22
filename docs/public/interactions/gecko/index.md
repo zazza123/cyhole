@@ -35,7 +35,7 @@ seconds apart.
 
 ### List Supported Networks
 
-Retrieve the catalog of indexed networks (chain id, name, coingecko slug) — the first call you typically need before
+Retrieve the catalog of indexed networks (chain id, name, coingecko slug): the first call you typically need before
 issuing any other request.
 
 ```python
@@ -180,21 +180,21 @@ The documentation follows the library's structure by providing all the technical
 
 | Endpoint | Type | Method | `cyhole` Release | Deprecated |
 | --- | --- | --- | --- | --- |
-| Networks | `GET` | [`get_networks`](../gecko/interaction.md#cyhole.gecko.Gecko._get_networks) | `0.3.1` | - |
-| Dexes by Network | `GET` | [`get_dexes`](../gecko/interaction.md#cyhole.gecko.Gecko._get_dexes) | `0.3.1` | - |
-| Pool OHLCV | `GET` | [`get_pool_ohlcv`](../gecko/interaction.md#cyhole.gecko.Gecko._get_pool_ohlcv) | `0.3.1` | - |
-| Pool Tokens Info | `GET` | [`get_pool_token_info`](../gecko/interaction.md#cyhole.gecko.Gecko._get_pool_token_info) | `0.3.1` | - |
-| Pool Trades | `GET` | [`get_pool_trades`](../gecko/interaction.md#cyhole.gecko.Gecko._get_pool_trades) | `0.3.1` | - |
+| Networks | `GET` | [`get_networks`](../gecko/interaction.md#cyhole.gecko.Gecko._get_networks) | `0.4.0` | - |
+| Dexes by Network | `GET` | [`get_dexes`](../gecko/interaction.md#cyhole.gecko.Gecko._get_dexes) | `0.4.0` | - |
+| Pool OHLCV | `GET` | [`get_pool_ohlcv`](../gecko/interaction.md#cyhole.gecko.Gecko._get_pool_ohlcv) | `0.4.0` | - |
+| Pool Tokens Info | `GET` | [`get_pool_token_info`](../gecko/interaction.md#cyhole.gecko.Gecko._get_pool_token_info) | `0.4.0` | - |
+| Pool Trades | `GET` | [`get_pool_trades`](../gecko/interaction.md#cyhole.gecko.Gecko._get_pool_trades) | `0.4.0` | - |
 | New Pools by Network | `GET` | [`get_network_new_pools`](../gecko/interaction.md#cyhole.gecko.Gecko._get_network_new_pools) | `0.4.1` | - |
 | New Pools | `GET` | [`get_new_pools`](../gecko/interaction.md#cyhole.gecko.Gecko._get_new_pools) | `0.4.1` | - |
 | Multiple Pools Data | `GET` | [`get_pools_multi`](../gecko/interaction.md#cyhole.gecko.Gecko._get_pools_multi) | `0.4.1` | - |
-| Token Data (single + multiple) | `GET` | [`get_token_data`](../gecko/interaction.md#cyhole.gecko.Gecko._get_token_data) | `0.3.1` | - |
-| Token Info | `GET` | [`get_token_info`](../gecko/interaction.md#cyhole.gecko.Gecko._get_token_info) | `0.3.1` | - |
-| Recently Updated Tokens | `GET` | [`get_recently_updated_tokens`](../gecko/interaction.md#cyhole.gecko.Gecko._get_recently_updated_tokens) | `0.3.1` | - |
-| Token OHLCV (Pro) | `GET` | [`get_token_ohlcv`](../gecko/interaction.md#cyhole.gecko.Gecko._get_token_ohlcv) | `0.3.1` | - |
-| Token Trades (Pro) | `GET` | [`get_token_trades`](../gecko/interaction.md#cyhole.gecko.Gecko._get_token_trades) | `0.3.1` | - |
-| Token Holders Chart (Pro) | `GET` | [`get_token_holders_chart`](../gecko/interaction.md#cyhole.gecko.Gecko._get_token_holders_chart) | `0.3.1` | - |
-| Top Token Holders (Pro) | `GET` | [`get_top_token_holders`](../gecko/interaction.md#cyhole.gecko.Gecko._get_top_token_holders) | `0.3.1` | - |
-| Top Token Traders (Pro) | `GET` | [`get_top_token_traders`](../gecko/interaction.md#cyhole.gecko.Gecko._get_top_token_traders) | `0.3.1` | - |
-| Simple Token Price | `GET` | [`get_simple_token_price`](../gecko/interaction.md#cyhole.gecko.Gecko._get_simple_token_price) | `0.3.1` | - |
-| Search Pools | `GET` | [`get_search_pools`](../gecko/interaction.md#cyhole.gecko.Gecko._get_search_pools) | `0.3.1` | - |
+| Token Data (single + multiple) | `GET` | [`get_token_data`](../gecko/interaction.md#cyhole.gecko.Gecko._get_token_data) | `0.4.0` | - |
+| Token Info | `GET` | [`get_token_info`](../gecko/interaction.md#cyhole.gecko.Gecko._get_token_info) | `0.4.0` | - |
+| Recently Updated Tokens | `GET` | [`get_recently_updated_tokens`](../gecko/interaction.md#cyhole.gecko.Gecko._get_recently_updated_tokens) | `0.4.0` | - |
+| Token OHLCV (Pro) | `GET` | [`get_token_ohlcv`](../gecko/interaction.md#cyhole.gecko.Gecko._get_token_ohlcv) | `0.4.0` | - |
+| Token Trades (Pro) | `GET` | [`get_token_trades`](../gecko/interaction.md#cyhole.gecko.Gecko._get_token_trades) | `0.4.0` | - |
+| Token Holders Chart (Pro) | `GET` | [`get_token_holders_chart`](../gecko/interaction.md#cyhole.gecko.Gecko._get_token_holders_chart) | `0.4.0` | - |
+| Top Token Holders (Pro) | `GET` | [`get_top_token_holders`](../gecko/interaction.md#cyhole.gecko.Gecko._get_top_token_holders) | `0.4.0` | - |
+| Top Token Traders (Pro) | `GET` | [`get_top_token_traders`](../gecko/interaction.md#cyhole.gecko.Gecko._get_top_token_traders) | `0.4.0` | - |
+| Simple Token Price | `GET` | [`get_simple_token_price`](../gecko/interaction.md#cyhole.gecko.Gecko._get_simple_token_price) | `0.4.0` | - |
+| Search Pools | `GET` | [`get_search_pools`](../gecko/interaction.md#cyhole.gecko.Gecko._get_search_pools) | `0.4.0` | - |

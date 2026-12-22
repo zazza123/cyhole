@@ -374,7 +374,9 @@ code in its title: `ADD`/`UPD` → Features, `FIX` → Fixes, `SEC` → Security
 
 Releasing (maintainers):
 
-1. Check that `main` is green. To try the pipeline first, start the `Publish`
+1. Check that `main` is green, the `Release drafter` run of the last merge
+   included: until it ends, the draft misses that pull request while the
+   release would ship it. To try the pipeline first, start the `Publish`
    workflow by hand: it runs the tests and builds the package, and publishes
    nothing.
 2. Review the draft release: reword lines for users, check that `breaking` is
@@ -385,7 +387,9 @@ Releasing (maintainers):
    is on `main`, runs the full CI, builds and publishes to PyPI. Pushing a tag
    on its own does nothing. A version published on PyPI cannot be replaced, and
    its tag cannot be moved: a mistake is fixed by the next version.
-4. Check that the pipeline is green and the PyPI page is right.
+4. Check that the pipeline is green and the PyPI page is right. If the pipeline
+   refused the tag, nothing reached PyPI: delete the release on GitHub, leave the
+   tag (tags cannot be deleted), and publish again with the right one.
 
 The documentation is published on every push to `main`, so it can describe
 changes that are not released yet.

@@ -162,13 +162,13 @@ class GetSwapOrderParams(BaseModel):
     """Swap mode. Currently only `ExactIn` is supported."""
 
     slippage_bps: int | None = Field(default = None, serialization_alias = "slippageBps")
-    """Slippage tolerance in basis points (0–10000). Auto-determined by RTSE if unset."""
+    """Slippage tolerance in basis points (0 to 10000). Auto-determined by RTSE if unset."""
 
     referral_account: str | None = Field(default = None, serialization_alias = "referralAccount")
     """Referral account address. Requires referral_fee to be set."""
 
     referral_fee: int | None = Field(default = None, serialization_alias = "referralFee")
-    """Referral fee in basis points (50–255). Requires referral_account to be set."""
+    """Referral fee in basis points (50 to 255). Requires referral_account to be set."""
 
     payer: str | None = None
     """Public key of the account covering gas fees on behalf of the taker."""
@@ -469,7 +469,7 @@ class GetSwapBuildParams(BaseModel):
     """Public key of the wallet initiating the swap."""
 
     slippage_bps: int | None = Field(default = None, serialization_alias = "slippageBps")
-    """Slippage tolerance in basis points (0–10000). Defaults to 50 when unset."""
+    """Slippage tolerance in basis points (0 to 10000). Defaults to 50 when unset."""
 
     mode: str | None = None
     """Quoting mode. Pass "fast" for reduced latency."""
@@ -481,13 +481,13 @@ class GetSwapBuildParams(BaseModel):
     """Comma-separated list of DEXes to exclude from routing."""
 
     platform_fee_bps: int | None = Field(default = None, serialization_alias = "platformFeeBps")
-    """Platform fee in basis points (0–10000). Requires fee_account."""
+    """Platform fee in basis points (0 to 10000). Requires fee_account."""
 
     fee_account: str | None = Field(default = None, serialization_alias = "feeAccount")
     """Token account for collecting platform fees."""
 
     max_accounts: int | None = Field(default = None, serialization_alias = "maxAccounts")
-    """Maximum accounts for the swap route (1–64). Defaults to 64."""
+    """Maximum accounts for the swap route (1 to 64). Defaults to 64."""
 
     payer: str | None = None
     """Account paying transaction and rent fees. Defaults to taker."""
@@ -499,13 +499,13 @@ class GetSwapBuildParams(BaseModel):
     """SPL token account for receiving output tokens."""
 
     blockhash_slots_to_expiry: int | None = Field(default = None, serialization_alias = "blockhashSlotsToExpiry")
-    """Slots until the blockhash expires (1–300). Defaults to 150."""
+    """Slots until the blockhash expires (1 to 300). Defaults to 150."""
 
     tip_amount: str | None = Field(default = None, serialization_alias = "tipAmount")
     """SOL tip in lamports added as a tip instruction."""
 
     compute_unit_price_percentile: str | None = Field(default = None, serialization_alias = "computeUnitPricePercentile")
-    """Named priority level ("medium", "high", "veryHigh") or basis points (0–10000) for compute unit price."""
+    """Named priority level ("medium", "high", "veryHigh") or basis points (0 to 10000) for compute unit price."""
 
     @field_serializer("amount")
     @classmethod

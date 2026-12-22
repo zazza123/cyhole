@@ -11,11 +11,11 @@ class GetPoolOhlcvQuery(BaseModel):
 
     Attributes:
         aggregate: candle aggregation step within the chosen timeframe. Allowed values depend on the
-            timeframe — `day`: `"1"`; `hour`: `"1"`, `"4"`, `"12"`; `minute`: `"1"`, `"5"`, `"15"`;
+            timeframe: `day`: `"1"`; `hour`: `"1"`, `"4"`, `"12"`; `minute`: `"1"`, `"5"`, `"15"`;
             `second`: `"1"`, `"15"`, `"30"`. Defaults to `"1"` server-side.
         before_timestamp: unix timestamp (seconds) used as an upper bound on the returned candles;
             useful to walk backwards through history.
-        limit: maximum number of candles to return. Server default is `100`; valid range is 1–1000.
+        limit: maximum number of candles to return. Server default is `100`; valid range is 1 to 1000.
         currency: candle denomination, either `"usd"` (default) or `"token"`; see
             [`GeckoCurrency`][cyhole.gecko.param.GeckoCurrency].
         token: which side of the pool to quote prices on. `"base"`, `"quote"` (see
@@ -36,10 +36,10 @@ class GetTokenOhlcvQuery(BaseModel):
     Query-string bundle for the Token OHLCV endpoint.
 
     Attributes:
-        aggregate: candle aggregation step — same allowed values as
+        aggregate: candle aggregation step, with the same allowed values as
             [`GetPoolOhlcvQuery.aggregate`][cyhole.gecko.schema.GetPoolOhlcvQuery].
         before_timestamp: unix timestamp (seconds) used as an upper bound on the returned candles.
-        limit: maximum number of candles to return. Server default is `100`; valid range is 1–1000.
+        limit: maximum number of candles to return. Server default is `100`; valid range is 1 to 1000.
         currency: candle denomination, either `"usd"` (default) or `"token"`.
         include_empty_intervals: when `True`, the server returns zero-volume candles in periods with
             no trades; defaults to `False` server-side.

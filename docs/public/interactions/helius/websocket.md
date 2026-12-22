@@ -14,4 +14,30 @@ It serves the standard Solana subscriptions, which Helius offers on every plan, 
 | API key | It is part of the URL. Every error the client raises or logs masks it, and the client's `repr` does not show the URL. |
 | Not covered | Helius' enhanced subscriptions (`transactionSubscribe`) require a paid plan and are not part of this client. |
 
+With `reconnect = True`, this is what happens when the connection drops:
+
+```mermaid
+sequenceDiagram
+    participant you as Your code
+    participant ws as HeliusWebSocket
+    participant node as Helius
+    you->>ws: logs_subscribe(address)
+    ws->>node: subscribe
+    node-->>ws: notifications
+    ws-->>you: LogsNotification
+    Note over ws,node: the connection drops
+    ws-->>you: HeliusWebSocketDisconnected
+    loop notifications are lost until connected and subscribed again
+        ws->>ws: wait, longer at each attempt
+        ws->>node: connect
+        ws->>node: subscribe again
+    end
+    ws-->>you: HeliusWebSocketReconnected
+    you->>you: poll once to catch up
+    node-->>ws: notifications
+    ws-->>you: LogsNotification
+```
+
+The first attempt does not wait when the lost connection had lasted more than a minute.
+
 ::: cyhole.helius.websocket
