@@ -13,6 +13,7 @@ process; how the library is built is written elsewhere.
 | [`CLAUDE.md`](CLAUDE.md) | How the library is built: layers, naming, docstrings, testing |
 | [New `Interaction`](docs/development/new-interaction.md) | How to add an API, with a worked example |
 | [`.claude/skills/`](.claude/skills/) | How to carry out a procedure, step by step — written for coding agents, readable by anyone |
+| [`AGENTS.md`](AGENTS.md) | Where coding agents other than Claude Code find all of the above |
 
 When something is already written in one of the others, this file links to it
 instead of copying it.
@@ -278,7 +279,8 @@ what was verified — the checks you ran and the definition of done below.
 
 ### Contributions written with AI assistance
 
-They are welcome. Whoever opens the pull request answers for it exactly as if
+They are welcome, with any tool: [`AGENTS.md`](AGENTS.md) leads coding agents to
+the same rules and skills. Whoever opens the pull request answers for it exactly as if
 they had typed every line: they ran the checks, they understand the code, and
 they respond to review. Pull requests that were generated and not verified are
 closed.

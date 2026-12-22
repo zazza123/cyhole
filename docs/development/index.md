@@ -10,7 +10,7 @@ Depending on the scope, different actions should be taken into consideration.
 
 Since you are reading this section, it could mean that you want to contribute to the project by improving the library, for this reason I want to say... **Thank You**!
 
-## Claude Code Skills
+## Coding Agents
 
 Developers using [Claude Code](https://claude.ai/code) can take advantage of the project skills that enforce library conventions automatically:
 
@@ -23,6 +23,8 @@ Developers using [Claude Code](https://claude.ai/code) can take advantage of the
 | `cyhole-writing-documentation` | Enforces documentation structure and style conventions. Use whenever new functionality is added or existing behaviour changes. |
 
 These skills are available inside the `.claude/skills/` folder of the repository and are loaded automatically by Claude Code when working in this project.
+
+Other coding agents, such as Codex, find the same skills in `.agents/skills/` and the same instructions through the `AGENTS.md` file in the root folder.
 
 The rules to follow are collected in the [contributing guide](https://github.com/zazza123/cyhole/blob/main/CONTRIBUTING.md) of the repository. The pages below explain how the library is developed.
 
