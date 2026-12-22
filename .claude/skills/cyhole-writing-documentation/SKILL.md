@@ -7,7 +7,7 @@ description: Use when new functionality requires documentation, existing docs ne
 
 ## Overview
 
-Project documentation lives in `docs/` and follows mkdocs conventions. Documentation focuses on concepts, data flows, and component relationships — not implementation code. The audience is developers who can read source code themselves.
+Project documentation lives in `docs/public/`, is built with Zensical, and is listed in the `nav` of `zensical.toml`. Documentation focuses on concepts, data flows, and component relationships — not implementation code. The audience is developers who can read source code themselves.
 
 **Core principle:** Documentation explains WHAT systems do and HOW they interact, referring to code objects by name without embedding code snippets.
 
@@ -31,15 +31,15 @@ Project documentation lives in `docs/` and follows mkdocs conventions. Documenta
 
 | Rule | Convention |
 |------|-----------|
-| Location | All documentation in `docs/` folder |
-| Format | Markdown files (`.md`), mkdocs-compatible |
+| Location | All documentation in `docs/public/` folder |
+| Format | Markdown files (`.md`), Zensical-compatible |
 | Naming | `snake_case.md` (e.g., `zone_calculation.md`, `data_model.md`) |
-| Organization | Topic-based subfolders (e.g., `docs/ai_agent/`, `docs/auth/`) |
+| Organization | Topic-based subfolders (e.g., `docs/public/interactions/`, `docs/public/development/`) |
 
 ## Folder Structure
 
 ```
-docs/
+docs/public/
 ├── index.md                    # Root: project overview + full table of contents
 ├── topic_name/
 │   ├── index.md                # Topic overview + section table of contents
@@ -64,7 +64,7 @@ Every folder and subfolder MUST have an `index.md` containing:
 **Maintenance rule:** When adding or removing a document, ALWAYS update:
 
 - The folder's `index.md`
-- The root `docs/index.md`
+- The root `docs/public/index.md`
 
 **No exceptions.** An orphaned document with no index entry is a documentation bug.
 
@@ -177,9 +177,9 @@ Use tables for component inventories, collection schemas, and configuration:
 Before finalizing any documentation:
 
 - [ ] File uses `snake_case.md` naming
-- [ ] Document is in the correct topic subfolder under `docs/`
+- [ ] Document is in the correct topic subfolder under `docs/public/`
 - [ ] Folder's `index.md` updated with link and description
-- [ ] Root `docs/index.md` updated if a new topic or document was added
+- [ ] Root `docs/public/index.md` updated if a new topic or document was added
 - [ ] **No code snippets** — only references to objects, classes, and file paths
 - [ ] Data flows use Mermaid diagrams where helpful (fenced ` ```mermaid ` block)
 - [ ] Tables used for structured reference data
@@ -203,5 +203,5 @@ Before finalizing any documentation:
 | Adding a doc but forgetting the index | Always update folder `index.md` AND root `index.md` |
 | Including "Quick Start" code snippets | Replace with prose describing the service/function and its parameters |
 | Mixing documentation and tutorials | Docs explain architecture; tutorials belong elsewhere |
-| Flat file dump in `docs/` | Group related files into topic subfolders |
+| Flat file dump in `docs/public/` | Group related files into topic subfolders |
 | Inconsistent naming (`myFeature.md`) | Enforce `snake_case.md` for all files |

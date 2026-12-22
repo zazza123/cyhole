@@ -1,4 +1,8 @@
-# :simple-solana: - Rugcheck
+---
+title: Rugcheck
+---
+
+# :simple-solana: - Rugcheck { #-rugcheck }
 
 Rugcheck ([https://rugcheck.xyz](https://rugcheck.xyz)) is a Solana token security analysis platform that provides rug-pull risk assessments, insider network detection, liquidity analysis, and community voting on tokens.
 

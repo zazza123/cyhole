@@ -1,3 +1,7 @@
+---
+title: Birdeye
+---
+
 # :material-bird: - Birdeye
 
 Birdeye ([https://birdeye.so](https://birdeye.so)) is a popular treading crypto platform connected to different blockchains that provides tokens data and pairs' prices in real time. The access to both their public and private APIs is managed by a valid API key requestable on their site.

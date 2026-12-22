@@ -82,7 +82,7 @@ src/cyhole/{name}/
 tests/resources/mock/{name}/
     (mock JSON files, one per endpoint — fill in Step 6)
 
-docs/interactions/{name}/
+docs/public/interactions/{name}/
     client.md
     exception.md
     index.md
@@ -141,7 +141,7 @@ Rules:
 - Use `list[X]` / `dict[K, V]` / `str | None`, never `List` / `Dict` / `Optional`
 - Use `Field(alias="originalName")` when JSON field names differ from Python naming conventions
 - **Every class needs a functional docstring.** `cyhole` is a user-facing library — the docstring must explain what the schema represents (e.g. "Response payload from the `getAssetsByOwner` DAS endpoint, containing the paginated list of assets owned by the wallet"). A one-line restatement of the class name is NOT enough.
-- **Field-level documentation uses the `Attributes:` section** (Google-style). Never use `Parameters:` for a pydantic BaseModel — griffe interprets `Parameters:` as the function/`__init__` signature and emits "Parameter X does not appear in the function signature" warnings that abort `mkdocs build --strict`. Each documented field must describe its meaning, units (if any), and the condition under which it is `None` (for optional fields).
+- **Field-level documentation uses the `Attributes:` section** (Google-style). Never use `Parameters:` for a pydantic BaseModel — griffe interprets `Parameters:` as the function/`__init__` signature and emits "Parameter X does not appear in the function signature" warnings, which `tests/tooling/test_docstrings.py` refuses. Each documented field must describe its meaning, units (if any), and the condition under which it is `None` (for optional fields).
 
 ```python
 class GetFooResponse(BaseModel):
@@ -233,7 +233,7 @@ class {Name}(Interaction):
 - If the endpoint takes more than ~3 meaningful inputs, define a Pydantic model and accept it as a single argument: `Post{EndpointName}Body` for POST endpoints, `Get{EndpointName}Query` for GETs with many filters. Pass it via `json = body.model_dump(exclude_none = True)` (POST) or `params = query.model_dump(exclude_none = True)` (GET). `exclude_none = True` keeps unset filters out of the request.
 - **Consolidate single + multiple endpoint pairs.** When the API exposes a sibling pair like `.../single` and `.../multiple` whose only delta is input cardinality and response shape, expose them as one polymorphic cyhole method with `address: str | list[str]` (or equivalent). Four overloads — `(sync=True, str)`, `(sync=True, list[str])`, `(sync=False, str)`, `(sync=False, list[str])` — narrow the return type for callers. Routing inside the method picks the URL and response model based on `isinstance(address, str)`. Define distinct `…Response` and `…MultipleResponse` schemas (the payload shapes differ). This pattern works even when the two endpoints use different HTTP verbs (GET single + POST batch). See CLAUDE.md → "Scaling patterns for large interactions" for the full example.
 - Authentication: add API key to headers in `__init__` if required
-- **The functional description on the private method docstring is mandatory.** `cyhole` is a user-facing library and this docstring is what end-users see in the mkdocs site. Public client methods are intentionally thin wrappers; users land on the private method's docs via the cross-reference link. If the description is missing or just restates the name, the endpoint is not done.
+- **The functional description on the private method docstring is mandatory.** `cyhole` is a user-facing library and this docstring is what end-users see in the documentation site. Public client methods are intentionally thin wrappers; users land on the private method's docs via the cross-reference link. If the description is missing or just restates the name, the endpoint is not done.
 
 ### `client.py`
 
@@ -418,21 +418,21 @@ Rules:
 
 ## Step 7: Create Documentation Files
 
-### `docs/interactions/{name}/client.md`
+### `docs/public/interactions/{name}/client.md`
 ```markdown
 # Client
 
 ::: cyhole.{name}.client
 ```
 
-### `docs/interactions/{name}/exception.md`
+### `docs/public/interactions/{name}/exception.md`
 ```markdown
 # Exceptions
 
 ::: cyhole.{name}.exception
 ```
 
-### `docs/interactions/{name}/interaction.md`
+### `docs/public/interactions/{name}/interaction.md`
 ```markdown
 # Interaction
 
@@ -442,9 +442,9 @@ Rules:
             - "^_"
 ```
 
-**Critical:** Reference the class directly (not the module) and include `filters: ["^_"]` to expose private methods. Without this, cross-reference links from `client.py` docstrings will generate mkdocs warnings and broken anchors.
+**Critical:** Reference the class directly (not the module) and include `filters: ["^_"]` to expose private methods. Without this, cross-reference links from `client.py` docstrings are broken and the strict docs build fails.
 
-### `docs/interactions/{name}/param.md`
+### `docs/public/interactions/{name}/param.md`
 ```markdown
 # Parameters
 
@@ -454,7 +454,7 @@ On this page, all domains can be found in order to be in line with the standards
 ::: cyhole.{name}.param
 ```
 
-### `docs/interactions/{name}/schema.md`
+### `docs/public/interactions/{name}/schema.md`
 ```markdown
 ---
 toc_depth: 3
@@ -470,7 +470,7 @@ The classes identifying the response schema of an endpoint are the only ones end
         show_if_no_docstring: true
 ```
 
-### `docs/interactions/{name}/index.md`
+### `docs/public/interactions/{name}/index.md`
 
 Structure:
 ````markdown
@@ -552,18 +552,19 @@ Find the interactions table and add a row for the new interaction (keep alphabet
 |[{site}]({api_url}) |`cyhole.{name}` |[`{Name}`](https://zazza123.github.io/cyhole/interactions/{name}/index.html) |
 ```
 
-### `mkdocs.yml` — register new interaction
+### `zensical.toml` — register new interaction
 
-Find the `nav:` → `Interactions:` section and add:
+Find the `Interactions` list inside `nav` and add:
 
-```yaml
-- {Name}:
-  - interactions/{name}/index.md
-  - Client: interactions/{name}/client.md
-  - Interaction: interactions/{name}/interaction.md
-  - Parameters: interactions/{name}/param.md
-  - Schema: interactions/{name}/schema.md
-  - Exceptions: interactions/{name}/exception.md
+```toml
+{ "{Name}" = [
+  "interactions/{name}/index.md",
+  { "Interaction" = "interactions/{name}/interaction.md" },
+  { "Client" = "interactions/{name}/client.md" },
+  { "Parameters" = "interactions/{name}/param.md" },
+  { "Schema" = "interactions/{name}/schema.md" },
+  { "Exceptions" = "interactions/{name}/exception.md" },
+] },
 ```
 
 ---
@@ -579,16 +580,17 @@ uv run pytest tests/test_{name}.py -v
 # 2. Lint must be clean for the new code
 uv run ruff check src/cyhole tests scripts
 
-# 3. Docs build must succeed in strict mode (zero WARNINGs, zero ERRORs)
-uv run mkdocs build --strict
+# 3. Docs build must succeed in strict mode, and the docstrings must be readable
+uv run zensical build --strict
+uv run pytest tests/tooling
 ```
 
 Fix every issue before proceeding. Common failures:
 - `ruff` flags: unused imports left from scaffolding, unsorted imports, missing newlines.
-- `mkdocs --strict` failures:
-  - Pydantic class docstrings using `Parameters:` instead of `Attributes:` → 76-style griffe warnings per class.
+- docs build and `tests/tooling` failures:
+  - Pydantic class docstrings using `Parameters:` instead of `Attributes:` → one griffe warning per field.
   - Cross-references in `client.py` docstrings pointing to a private `_method` while `interaction.md` uses module-level `:::` without `filters: ["^_"]` → broken anchors.
-  - Missing entries in `mkdocs.yml` `nav:` for the new interaction.
+  - Missing entries in the `nav` of `zensical.toml` for the new interaction.
 
 ---
 
@@ -612,15 +614,15 @@ Before declaring the implementation complete, verify:
 - [ ] `tests/config.py` updated (new config class + loading block)
 - [ ] `tests/test.default.ini` updated with new section
 - [ ] `tests/test_{name}.py` has `_sync` and `_async` test for each endpoint
-- [ ] All 6 doc files created in `docs/interactions/{name}/`
+- [ ] All 6 doc files created in `docs/public/interactions/{name}/`
 - [ ] `interaction.md` uses class-level `:::` with `filters: ["^_"]` (not module-level)
 - [ ] `index.md` uses grid cards for Content section and full Endpoints table with all methods
-- [ ] `mkdocs.yml` updated under `nav: Interactions:`
+- [ ] `zensical.toml` updated, in the `Interactions` list of `nav`
 - [ ] `README.md` interactions table updated with new row for `{name}`
 - [ ] `interaction:{name}` added to `.github/labels.yml` and to the *Interaction* menu of every form in `.github/ISSUE_TEMPLATE/`
 - [ ] No API key in the saved mock responses
 - [ ] `uv run ruff check src/cyhole tests scripts` is clean
-- [ ] `uv run mkdocs build --strict` runs with zero WARNINGs and zero ERRORs
+- [ ] `uv run zensical build --strict` and `uv run pytest tests/tooling` pass
 - [ ] `uv run pytest tests/test_{name}.py` passes
 
 ---

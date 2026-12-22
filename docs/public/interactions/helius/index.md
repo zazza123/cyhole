@@ -1,3 +1,7 @@
+---
+title: Helius
+---
+
 # :material-lightning-bolt: - Helius
 
 Helius ([https://www.helius.dev](https://www.helius.dev)) is an enhanced Solana RPC provider offering

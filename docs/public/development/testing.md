@@ -9,7 +9,7 @@ The tools needed to work on `cyhole` are managed by [uv](https://docs.astral.sh/
 | `uv sync` | creates the environment in `.venv` with the library, the testing tools and the documentation tools, in the versions of `uv.lock` |
 | `uv run pytest` | executes all the tests |
 | `uv run ruff check src/cyhole tests scripts` | checks the code style |
-| `uv run mkdocs build --strict` | builds the documentation and reports broken references |
+| `uv run zensical build --strict` | builds the documentation and reports broken references |
 
 The same commands are executed on every pull request, on each supported version of `python` and also with the oldest dependencies allowed by the library.
 

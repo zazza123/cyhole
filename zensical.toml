@@ -1,0 +1,49 @@
+[project]
+site_name = "cyhole"
+site_url = "https://zazza123.github.io/cyhole/"
+repo_url = "https://github.com/zazza123/cyhole"
+repo_name = "zazza123/cyhole"
+docs_dir = "docs/public"
+use_directory_urls = false
+extra_css = ["config/css/mkdocstrings.css"]
+nav = [{ "Home" = "index.md" }, { "Interactions" = ["interactions/index.md", { "Helius" = ["interactions/helius/index.md", { "Interaction" = "interactions/helius/interaction.md" }, { "Client" = "interactions/helius/client.md" }, { "WebSocket" = "interactions/helius/websocket.md" }, { "Parameters" = "interactions/helius/param.md" }, { "Schema" = "interactions/helius/schema.md" }, { "Exceptions" = "interactions/helius/exception.md" }] }, { "Gecko" = ["interactions/gecko/index.md", { "Interaction" = "interactions/gecko/interaction.md" }, { "Client" = "interactions/gecko/client.md" }, { "Parameters" = "interactions/gecko/param.md" }, { "Schema" = "interactions/gecko/schema.md" }, { "Exceptions" = "interactions/gecko/exception.md" }] }, { "DexScreener" = ["interactions/dex_screener/index.md", { "Interaction" = "interactions/dex_screener/interaction.md" }, { "Client" = "interactions/dex_screener/client.md" }, { "Parameters" = "interactions/dex_screener/param.md" }, { "Schema" = "interactions/dex_screener/schema.md" }, { "Exceptions" = "interactions/dex_screener/exception.md" }] }, { "Rugcheck" = ["interactions/rugcheck/index.md", { "Interaction" = "interactions/rugcheck/interaction.md" }, { "Client" = "interactions/rugcheck/client.md" }, { "Parameters" = "interactions/rugcheck/param.md" }, { "Schema" = "interactions/rugcheck/schema.md" }, { "Exceptions" = "interactions/rugcheck/exception.md" }] }, { "Birdeye" = ["interactions/birdeye/index.md", { "Interaction" = "interactions/birdeye/interaction.md" }, { "Client" = "interactions/birdeye/client.md" }, { "Parameters" = "interactions/birdeye/param.md" }, { "Response Schema" = "interactions/birdeye/schema.md" }, { "Exceptions" = "interactions/birdeye/exception.md" }] }, { "Jupiter" = ["interactions/jupiter/index.md", { "Interaction" = "interactions/jupiter/interaction.md" }, { "Client" = "interactions/jupiter/client.md" }, { "Parameters" = "interactions/jupiter/param.md" }, { "Response Schema" = "interactions/jupiter/schema.md" }, { "Exceptions" = "interactions/jupiter/exception.md" }] }, { "Solscan" = [{ "v1" = ["interactions/solscan/v1/index.md", { "Interaction" = "interactions/solscan/v1/interaction.md" }, { "Client" = "interactions/solscan/v1/client.md" }, { "Parameters" = "interactions/solscan/v1/param.md" }, { "Response Schema" = "interactions/solscan/v1/schema.md" }, { "Exceptions" = "interactions/solscan/v1/exception.md" }] }, { "v2" = ["interactions/solscan/v2/index.md", { "Interaction" = "interactions/solscan/v2/interaction.md" }, { "Client" = "interactions/solscan/v2/client.md" }, { "Parameters" = "interactions/solscan/v2/param.md" }, { "Response Schema" = "interactions/solscan/v2/schema.md" }, { "Exceptions" = "interactions/solscan/v2/exception.md" }] }] }] }, { "Development" = ["development/index.md", "development/new-interaction.md", "development/bugs-improvements.md", "development/testing.md", "development/pull-requests.md", { "Core" = ["development/core/index.md", { "Interaction" = "development/core/interaction.md" }, { "Client" = "development/core/client.md" }, { "Parameters" = "development/core/param.md" }, { "Exceptions" = "development/core/exception.md" }, { "Token" = "development/core/token.md" }] }] }]
+[project.theme]
+custom_dir = "docs/overrides"
+features = ["navigation.instant", "navigation.instant.progress", "navigation.tabs", "navigation.top", "navigation.indexes", "toc.follow", "search.suggest", "content.code.copy"]
+[project.markdown_extensions.abbr]
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.md_in_html]
+[project.markdown_extensions.def_list]
+[project.markdown_extensions.footnotes]
+[project.markdown_extensions.toc]
+permalink = true
+[project.markdown_extensions.pymdownx.emoji]
+emoji_index = "zensical.extensions.emoji.twemoji"
+emoji_generator = "zensical.extensions.emoji.to_svg"
+[project.markdown_extensions.pymdownx.snippets]
+[project.markdown_extensions.pymdownx.betterem]
+smart_enable = "all"
+[project.markdown_extensions.pymdownx.caret]
+[project.markdown_extensions.pymdownx.details]
+[project.markdown_extensions.pymdownx.highlight]
+[project.markdown_extensions.pymdownx.inlinehilite]
+[project.markdown_extensions.pymdownx.mark]
+[project.markdown_extensions.pymdownx.superfences]
+[project.markdown_extensions.pymdownx.tabbed]
+alternate_style = true
+[project.markdown_extensions.pymdownx.tasklist]
+custom_checkbox = true
+[project.markdown_extensions.pymdownx.tilde]
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src", "tests"]
+[project.plugins.mkdocstrings.handlers.python.options]
+show_symbol_type_heading = true
+show_symbol_type_toc = true
+show_inheritance_diagram = true
+show_root_heading = true
+merge_init_into_class = true
+annotations_path = "source"
+separate_signature = true
+show_signature_annotations = true
+members_order = "source"

@@ -43,7 +43,7 @@ ls src/cyhole/{name}/
 grep -n "def " src/cyhole/{name}/client.py
 
 # read the endpoints table for deprecation/release history
-# (look at docs/interactions/{name}/index.md, section ## Endpoints)
+# (look at docs/public/interactions/{name}/index.md, section ## Endpoints)
 ```
 
 Document:
@@ -118,7 +118,7 @@ An endpoint is **deprecated** when the API no longer provides it.
 - Delete `tests/test_{name}.py` test methods `test_{endpoint_name}_sync` and `test_{endpoint_name}_async`.
 - Delete `tests/resources/mock/{name}/{endpointMethodName}_*.json` fixture files.
 
-**Update `docs/interactions/{name}/index.md` — Endpoints table:**
+**Update `docs/public/interactions/{name}/index.md` — Endpoints table:**
 
 - Keep the row in the table.
 - Remove the hyperlink from the Method column (leave plain text method name).
@@ -151,8 +151,8 @@ An endpoint is **modified** when its parameters or response shape changes.
   actually consume in the docs site — it is not optional.
 - Field-level docs go under the Google-style `Attributes:` section, **never** `Parameters:`.
   Griffe interprets `Parameters:` as a function/`__init__` signature and emits
-  "Parameter X does not appear in the function signature" warnings that abort
-  `mkdocs build --strict`. If you encounter an existing class that uses `Parameters:`
+  "Parameter X does not appear in the function signature" warnings, which
+  `tests/tooling/test_docstrings.py` refuses. If you encounter an existing class that uses `Parameters:`
   for its fields, fix it as part of this update.
 
 **Update `interaction.py`:**
@@ -175,7 +175,7 @@ An endpoint is **modified** when its parameters or response shape changes.
   (all Pydantic model fields must be present in the fixture).
 - Re-run tests to confirm mock responses deserialise correctly.
 
-**Update `docs/interactions/{name}/index.md`:**
+**Update `docs/public/interactions/{name}/index.md`:**
 
 - No table change needed for a modified endpoint (release version and Deprecated column stay).
 
@@ -227,7 +227,7 @@ def _{request_type}_{endpoint_name}(self, sync: bool, ...) -> {Response}Model | 
     [One-or-two-sentence functional description: what this endpoint returns, what it is
     useful for, and any important caveats — e.g. pagination defaults, rate limits, units
     of returned values. Do NOT just restate the endpoint name. This docstring is what
-    end-users see in the mkdocs site since public client methods are intentionally thin
+    end-users see in the documentation site since public client methods are intentionally thin
     wrappers that link here.]
 
     Parameters:
@@ -330,7 +330,7 @@ async def test_{endpoint_name}_async(self, mocker: MockerFixture) -> None:
     assert isinstance(response, {Response}Model)
 ```
 
-**Update `docs/interactions/{name}/index.md` — Endpoints table:**
+**Update `docs/public/interactions/{name}/index.md` — Endpoints table:**
 
 Add a new row with the current release version and `-` in Deprecated:
 
@@ -361,7 +361,7 @@ def __init__(self, api_key: str | None = None, headers: Any | None = None) -> No
 
 Update the class docstring in `interaction.py` to document the new auth requirement.
 
-Update `docs/interactions/{name}/index.md` intro paragraph to state that an API key is now required and how to pass it.
+Update `docs/public/interactions/{name}/index.md` intro paragraph to state that an API key is now required and how to pass it.
 
 Update `tests/config.py`:
 - Add `api_key: str | None = None` to `{Name}Configuration`.
@@ -401,13 +401,14 @@ uv run pytest tests/test_{name}.py -v
 # 2. Lint must be clean for the modified code
 uv run ruff check src/cyhole tests scripts
 
-# 3. Docs build must succeed in strict mode (zero WARNINGs, zero ERRORs)
-uv run mkdocs build --strict
+# 3. Docs build must succeed in strict mode, and the docstrings must be readable
+uv run zensical build --strict
+uv run pytest tests/tooling
 ```
 
 Fix every issue before proceeding. Common failures:
 - `ruff` flags: imports left behind by removing a deprecated endpoint (schemas, enums, exceptions no longer referenced); unused helper variables.
-- `mkdocs --strict` failures:
+- docs build and `tests/tooling` failures:
   - Pydantic class docstrings using `Parameters:` instead of `Attributes:` for fields.
   - Cross-reference links in `client.py` or `index.md` pointing to a method that was deprecated/renamed.
   - `index.md` endpoint table row still linking to a now-removed private method anchor.
@@ -431,7 +432,7 @@ Fix every issue before proceeding. Common failures:
 - [ ] Sibling `.../single` and `.../multiple` endpoints consolidated under one polymorphic method with `address: str | list[str]`; sync + async clients mirror the overloads
 - [ ] If `schema.py` was split into a sub-package, the split happens in a standalone `REF:` commit before any new-endpoint commit; `schema/__init__.py` re-exports every public name so existing imports keep working
 - [ ] `uv run ruff check src/cyhole tests scripts` is clean
-- [ ] `uv run mkdocs build --strict` runs with zero WARNINGs and zero ERRORs
+- [ ] `uv run zensical build --strict` and `uv run pytest tests/tooling` pass
 - [ ] `uv run pytest tests/test_{name}.py` passes
 
 ---

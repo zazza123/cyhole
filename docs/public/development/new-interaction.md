@@ -12,13 +12,13 @@ This section is dedicated to explain the folders' organisation inside the librar
 
 - **Library**: inside `src/cyhole` it is necessary to create a new folder called `{name}` that will have all the required files to manage the new interaction.
 - **Tests**: inside `tests/resources` it is necessary to create a new folder called `{name}` that will store the JSON files with the responses of the API endpoints used by the mocker during the tests executions.
-- **Documentation**: inside `docs/interactions` it is necessary to create a new folder called `{name}` that will provide all the Markdown files necessary for the documentations.
+- **Documentation**: inside `docs/public/interactions` it is necessary to create a new folder called `{name}` that will provide all the Markdown files necessary for the documentations.
 
 The structure will look similar to this:
 
 ``` hl_lines="4-5 10-11 16-17"
 .
-├─ docs/
+├─ docs/public/
 │  ├─ interactions/
 │  │  ├─ {name}/
 │  │  │  └─ ...
@@ -159,7 +159,7 @@ The *default* documentation structure is described below:
 
 ``` hl_lines="4-10"
 .
-├─ docs/
+├─ docs/public/
 │  ├─ interactions/
 │  │  ├─ {name}/
 │  │  │  ├─ client.md
@@ -185,7 +185,7 @@ where:
 !!! abstract "Assumptions"
 
     - The above structure **must** be always available, and can be integrated with additional chapters and sections if required.
-    - To ensure the correct visualisation of the new section, it is also necessary to include them inside the `mkdocs.yml` file in `nav.Interactions` list.
+    - To ensure the correct visualisation of the new section, it is also necessary to include them inside the `zensical.toml` file, in the *Interactions* list of `nav`.
 
 ## Example
 
@@ -196,7 +196,7 @@ Since the best way to understand a topic is through examples, in the following p
 - The new branch will have the following new folders and files (highlighted):
     ``` hl_lines="5-11 16-22 26-27 30"
     .
-    ├─ docs/
+    ├─ docs/public/
     │  ├─ interactions/
     │  │  ├─ ...
     │  │  ├─ sun/
@@ -225,7 +225,7 @@ Since the best way to understand a topic is through examples, in the following p
     │  │     └─ ...
     │  ├─ ...
     │  └─ test_sun.py
-    └─ mkdocs.yml
+    └─ zensical.toml
     ```
 
 In more details, we are going to have the core of the extension defined inside the `sun/interaction.py` with the `Sun` class.

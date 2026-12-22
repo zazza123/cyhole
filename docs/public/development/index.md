@@ -1,3 +1,7 @@
+---
+title: Development
+---
+
 # :octicons-code-24: - Development
 
 This section is intended to all developers who want to contribute to the project by:

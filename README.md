@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://zazza123.github.io/cyhole">
-    <img src="https://raw.githubusercontent.com/zazza123/cyhole/main/docs/config/images/logo.png" alt="cyhole" height="150px" class="readme">
+    <img src="https://raw.githubusercontent.com/zazza123/cyhole/main/docs/public/config/images/logo.png" alt="cyhole" height="150px" class="readme">
   </a>
 </p>
 <p align="center">

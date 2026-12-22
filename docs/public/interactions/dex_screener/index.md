@@ -1,4 +1,8 @@
-# :simple-eagle: - DexScreener
+---
+title: DexScreener
+---
+
+# :simple-eagle: - DexScreener { #-dexscreener }
 
 DexScreener ([https://dexscreener.com](https://dexscreener.com)) is a real-time DEX analytics platform that aggregates trading pair data across multiple blockchains and decentralized exchanges. It provides live price feeds, liquidity metrics, transaction volumes, token profile information, and boost activity.
 

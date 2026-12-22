@@ -1,3 +1,7 @@
+---
+title: Gecko
+---
+
 # :simple-coingecko: - Gecko
 
 Gecko ([https://www.geckoterminal.com/dex-api](https://www.geckoterminal.com/dex-api)) is the on-chain DEX market-data
