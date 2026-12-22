@@ -5,7 +5,7 @@ title: Helius
 # :material-lightning-bolt: - Helius
 
 Helius ([https://www.helius.dev](https://www.helius.dev)) is an enhanced Solana RPC provider offering
-developer-focused infrastructure tools, including the **Digital Asset Standard (DAS) API** — a unified,
+developer-focused infrastructure tools, including the **Digital Asset Standard (DAS) API**, a unified,
 high-performance interface for querying on-chain digital assets such as NFTs, compressed NFTs (cNFTs),
 fungible tokens, and inscriptions.
 
@@ -274,6 +274,22 @@ finalized block height is above the `lastValidBlockHeight` of its blockhash, whi
 `getLatestBlockhash` gives when the transaction is built. Each costs 1 credit. Searching the
 history (`search_transaction_history`) tells a transaction that never landed from one that
 landed long ago. Sending the same signed transaction again is safe: a signature is processed once.
+
+```mermaid
+flowchart TB
+    send["post_send_transaction"] --> status(["post_get_signature_statuses:<br/>is there a status?"])
+    status -- "yes, no error" --> landed["Landed"]
+    status -- "yes, with an error" --> failed["Landed and failed:<br/>the fee is paid"]
+    status -- "no" --> height(["post_get_block_height, finalized:<br/>above lastValidBlockHeight?"])
+    height -- "no" --> wait["Wait, or send<br/>it again"]
+    wait --> status
+    height -- "yes" --> last(["post_get_signature_statuses,<br/>once more: is there a status?"])
+    last -- "yes" --> outcome["Landed meanwhile:<br/>read its error"]
+    last -- "no" --> expired["Expired: build a<br/>new transaction"]
+```
+
+The status is read once more at the end because the transaction can land between the two calls.
+A status also has a `confirmation_status`: wait for the level you need before relying on it.
 
 ```python
 from cyhole.helius import Helius

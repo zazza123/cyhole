@@ -49,3 +49,53 @@ The GET "Price" endpoint is available as:
 - [`Jupiter._get_price`](jupiter/interaction.md#cyhole.jupiter.Jupiter._get_price): **private** version of the endpoint with all the logic.
 - [`JupiterClient.get_price`](jupiter/client.md#cyhole.jupiter.client.JupiterClient.get_price): **synchronous** logic call.
 - [`JupiterAsyncClient.get_price`](jupiter/client.md#cyhole.jupiter.client.JupiterAsyncClient.get_price): **asynchronous** logic call.
+
+This is the path of a call to `client.get_price`, from your code to the typed response:
+
+```mermaid
+sequenceDiagram
+    participant you as Your code
+    participant client as JupiterClient
+    participant jupiter as Jupiter
+    participant api as Jupiter API
+    you->>client: get_price(address)
+    client->>jupiter: _get_price(sync = True, address)
+    Note over jupiter: prepares the URL<br/>and the parameters
+    jupiter->>client: api("GET", url, params)
+    client->>api: HTTP request
+    api-->>client: JSON
+    client-->>jupiter: response
+    Note over jupiter: checks the JSON against<br/>GetPriceResponse
+    jupiter-->>client: GetPriceResponse
+    client-->>you: GetPriceResponse
+```
+
+With `async_client` the path is the same: `JupiterAsyncClient` takes the place of `JupiterClient` and calls `_get_price` with `sync = False`, so your code waits for the response with `await`.
+
+## When a Request Fails
+
+What you can catch depends on how far the request went:
+
+```mermaid
+flowchart TB
+    answered(["Did the API answer?"])
+    answered -- "no" --> connection["requests.RequestException<br/>aiohttp.ClientError (async)"]
+    answered -- "yes" --> status(["Is the HTTP status<br/>a success?"])
+    status -- "yes" --> body(["Is the content<br/>the expected one?"])
+    status -- "no" --> http["It depends on the API:<br/>see the table"]
+    body -- "no" --> validation["pydantic.ValidationError"]
+    body -- "yes" --> response["Typed response"]
+```
+
+Every exception defined by `cyhole` inherits from [`CyholeException`](../development/core/exception.md#cyhole.core.exception.CyholeException). For an HTTP error, what you catch depends on the API and on the status:
+
+| API | Status 401 | Status 429 | Other HTTP errors |
+| --- | --- | --- | --- |
+| Birdeye | `BirdeyeAuthorisationError` | `requests.HTTPError` | `requests.HTTPError` |
+| DexScreener, Helius, Rugcheck | `AuthorizationAPIKeyError` | `requests.HTTPError` | `requests.HTTPError` |
+| Gecko | `AuthorizationAPIKeyError` | `GeckoRateLimitError` | `requests.HTTPError` |
+| Jupiter, swap and recurring orders | `AuthorizationAPIKeyError` | `JupiterRateLimitError` | `JupiterException` |
+| Jupiter, price and token search | `AuthorizationAPIKeyError` | `requests.HTTPError` | `requests.HTTPError` |
+| Solscan | `AuthorizationAPIKeyError` | `SolscanException` | `SolscanException` |
+
+`GeckoRateLimitError` and `JupiterRateLimitError` are both a [`CyholeRateLimitError`](../development/core/exception.md#cyhole.core.exception.CyholeRateLimitError). Helius also reports some errors inside a successful answer: they raise [`HeliusRPCError`](helius/exception.md#cyhole.helius.exception.HeliusRPCError).
