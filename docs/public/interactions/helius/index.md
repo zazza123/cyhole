@@ -398,8 +398,8 @@ The documentation follows the library's structure by providing all the technical
 | getSignatureStatuses | `POST` | [`post_get_signature_statuses`](../helius/interaction.md#cyhole.helius.Helius._post_get_signature_statuses) | `0.4.1` | - |
 | getBlockHeight | `POST` | [`post_get_block_height`](../helius/interaction.md#cyhole.helius.Helius._post_get_block_height) | `0.4.1` | - |
 | getLatestBlockhash | `POST` | [`post_get_latest_blockhash`](../helius/interaction.md#cyhole.helius.Helius._post_get_latest_blockhash) | `0.4.1` | - |
-| getTransactionsByAddress | `GET` | [`get_transactions_by_address`](../helius/interaction.md#cyhole.helius.Helius._get_transactions_by_address) | `0.3.1` | - |
-| getTransactions | `POST` | [`post_get_transactions`](../helius/interaction.md#cyhole.helius.Helius._post_get_transactions) | `0.3.1` | - |
+| getTransactionsByAddress | `GET` | [`get_transactions_by_address`](../helius/interaction.md#cyhole.helius.Helius._get_transactions_by_address) | `0.4.0` | - |
+| getTransactions | `POST` | [`post_get_transactions`](../helius/interaction.md#cyhole.helius.Helius._post_get_transactions) | `0.4.0` | - |
 | parsedEventsTransactions | `POST` | [`post_parsed_events_transactions`](../helius/interaction.md#cyhole.helius.Helius._post_parsed_events_transactions) | `0.4.1` | - |
 | parsedEventsTransactionHistory | `POST` | [`post_parsed_events_transaction_history`](../helius/interaction.md#cyhole.helius.Helius._post_parsed_events_transaction_history) | `0.4.1` | - |
 | logsSubscribe | `WSS` | [`logs_subscribe`](../helius/websocket.md#cyhole.helius.websocket.HeliusWebSocket.logs_subscribe) | `0.4.1` | - |
