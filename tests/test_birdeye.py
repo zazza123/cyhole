@@ -3,6 +3,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
+from requests import Response
 from pytest_mock import MockerFixture
 
 from cyhole.birdeye import Birdeye
@@ -65,6 +66,22 @@ from cyhole.core.token.ethereum import WETH
 from .config import load_config, MockerManager
 config = load_config()
 
+def wait_for_rate_limit() -> None:
+    """
+        Wait before calling the real API, which limits the requests per second.
+        Mocked responses need no wait.
+    """
+    if not (config.mock_response or config.birdeye.mock_response_public):
+        time.sleep(1)
+
+def unauthorised_response() -> Response:
+    """
+        Response of the API to a wrong API Key.
+    """
+    response = Response()
+    response.status_code = 401
+    return response
+
 # constant address
 TOM_SOL = "842NwDnKYcfMRWAYqsD3hoTWXKKMi28gVABtmaupFcnS"
 JRK = "JRKXwVpdyQbF3A4pvQvKYj22syubbEwfwUiobDzSPtJ"
@@ -120,7 +137,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_token_list.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         # load mock response
         mock_file_name = "get_token_list"
@@ -165,7 +182,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_token_list.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_token_list"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -204,7 +221,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_token_list_scroll.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_token_list_scroll"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -242,7 +259,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v2_tokens_new_listing.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v2_tokens_new_listing"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -280,7 +297,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v2_markets.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v2_markets"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -318,7 +335,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_token_meta_data_single.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_token_meta_data_single"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -356,7 +373,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_token_meta_data_multiple.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_token_meta_data_multiple"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -394,7 +411,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_token_market_data_single.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_token_market_data_single"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -432,7 +449,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_token_market_data_multiple.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_token_market_data_multiple"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -470,7 +487,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_token_trade_data_single.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_token_trade_data_single"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -508,7 +525,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_token_trade_data_multiple.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_token_trade_data_multiple"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -547,7 +564,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_token_exit_liquidity_single.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_token_exit_liquidity_single"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -588,7 +605,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_token_exit_liquidity_multiple.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_token_exit_liquidity_multiple"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -629,7 +646,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_all_time_trades_single.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_all_time_trades_single"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -670,7 +687,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_all_time_trades_multiple.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_all_time_trades_multiple"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -711,7 +728,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_token_meme_detail_single.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_token_meme_detail_single"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -749,7 +766,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_token_meme_list.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_token_meme_list"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -787,7 +804,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_token_mint_burn_txs.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_token_mint_burn_txs"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -825,7 +842,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v2_tokens_top_traders.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v2_tokens_top_traders"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -863,7 +880,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_v3_token_holder.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_v3_token_holder"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -904,7 +921,7 @@ class TestBirdeyePublic:
 
             Mock Response File: post_token_v1_holder_batch.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "post_token_v1_holder_batch"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -945,7 +962,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_holder_v1_distribution.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_holder_v1_distribution"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -983,7 +1000,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_token_v1_holder_profile.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_token_v1_holder_profile"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -1021,7 +1038,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_token_v1_holder_positions.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_token_v1_holder_positions"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -1059,7 +1076,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_token_v1_holder_chart.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_token_v1_holder_chart"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -1098,7 +1115,7 @@ class TestBirdeyePublic:
 
             Mock Response File: post_token_v1_transfer.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "post_token_v1_transfer"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -1138,7 +1155,7 @@ class TestBirdeyePublic:
 
             Mock Response File: post_token_v1_transfer_total.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "post_token_v1_transfer_total"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -1177,7 +1194,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_token_trending.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         mock_file_name = "get_token_trending"
         if config.mock_response or config.birdeye.mock_response_public:
@@ -1196,7 +1213,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_price.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         # load mock response
         mock_file_name = "get_price"
@@ -1222,7 +1239,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_price.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         # load mock response
         mock_file_name = "get_price"
@@ -1244,7 +1261,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_price_historical.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         # load mock response
         mock_file_name = "get_price_historical"
@@ -1275,7 +1292,7 @@ class TestBirdeyePublic:
 
             Mock Response File: get_price_historical.json
         """
-        time.sleep(1)
+        wait_for_rate_limit()
 
         # load mock response
         mock_file_name = "get_price_historical"
@@ -1334,21 +1351,28 @@ class TestBirdeyePrivate:
     birdeye = Birdeye(api_key = config.birdeye.api_key)
     mocker = MockerManager(mock_path)
 
-    def test_not_authorised_api_sync(self) -> None:
+    def test_not_authorised_api_sync(self, mocker: MockerFixture) -> None:
         """
             Unit Test to correcty identify a not Authorised API Key 
             for synchronous logic.
         """
+        if config.mock_response or config.birdeye.mock_response_private:
+            mocker.patch("requests.get", return_value = unauthorised_response())
+
         birdeye = Birdeye(api_key = "xxx-xxx-xxx")
         with pytest.raises(BirdeyeAuthorisationError):
             birdeye.client.get_token_creation_info(address = WSOL.address)
 
     @pytest.mark.asyncio
-    async def test_not_authorised_api_async(self) -> None:
+    async def test_not_authorised_api_async(self, mocker: MockerFixture) -> None:
         """
             Unit Test to correcty identify a not Authorised API Key 
             for asynchronous logic.
         """
+        if config.mock_response or config.birdeye.mock_response_private:
+            mocker.patch("aiohttp.ClientSession.get")
+            mocker.patch("cyhole.core.client.AsyncAPIClient._to_requests_response", return_value = unauthorised_response())
+
         birdeye = Birdeye(api_key = "xxx-xxx-xxx")
         with pytest.raises(BirdeyeAuthorisationError):
             async with birdeye.async_client as client:
