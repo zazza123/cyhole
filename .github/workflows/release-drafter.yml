@@ -1,0 +1,59 @@
+name: Release drafter
+
+# Keeps the draft of the next GitHub Release up to date. Configuration and the
+# versioning rule are in .github/release-drafter.yml.
+#
+# `label` first gives every pull request merged since the last release the
+# changelog: label its title asks for (scripts/changelog_label.py). It runs
+# after the merge because labelling an open pull request from a fork needs
+# pull_request_target, which GitHub does not start on public repositories.
+#
+# After changing the labels or the title of a merged pull request, start this
+# workflow by hand to update the draft.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-drafter
+  cancel-in-progress: true
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Label the merged pull requests
+        run: |
+          set -euo pipefail
+          SINCE="$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json publishedAt --jq '.[0].publishedAt // ""')"
+          export SINCE
+          echo "Pull requests merged since: ${SINCE:-the beginning}"
+          gh pr list --state merged --base main --limit 200 --json number,title,labels,mergedAt \
+            | python3 scripts/changelog_label.py > changes.txt
+          while read -r -a change; do
+            echo "gh pr edit ${change[*]}"
+            gh pr edit "${change[@]}" < /dev/null
+          done < changes.txt
+
+  draft:
+    needs: label
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: release-drafter/release-drafter@34d80673e067bdc0c24568d3af899c216adcfaa9 # v7.7.0

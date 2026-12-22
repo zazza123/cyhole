@@ -6,10 +6,11 @@ from pathlib import Path
 import pytest
 import yaml
 
+from scripts.changelog_label import CHANGELOG_LABELS
+
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
 TRUSTED_OWNERS = {"actions", "github", "pypa"}
-PULL_REQUEST_TARGET_ALLOWED = {"changelog-label.yml"}
 SHA_RE = re.compile(r"[0-9a-f]{40}")
 
 
@@ -48,10 +49,10 @@ def test_third_party_actions_are_pinned_by_commit_sha(path):
 
 
 @pytest.mark.parametrize("path", WORKFLOWS, ids=lambda path: path.name)
-def test_pull_request_target_is_used_only_where_documented(path):
-    on = triggers(load(path))
-    if isinstance(on, dict) and "pull_request_target" in on:
-        assert path.name in PULL_REQUEST_TARGET_ALLOWED
+def test_no_workflow_runs_on_pull_request_target(path):
+    # It runs with write access on a stranger's pull request, and GitHub does
+    # not start it on a public repository unless the owner opts in.
+    assert "pull_request_target" not in triggers(load(path))
 
 
 @pytest.mark.parametrize("path", WORKFLOWS, ids=lambda path: path.name)
@@ -99,3 +100,45 @@ def test_the_coverage_report_follows_the_workflow_that_measures_it():
     workflows = ROOT / ".github" / "workflows"
     listened = triggers(load(workflows / "publish-smokeshow.yml"))["workflow_run"]["workflows"]
     assert listened == [load(workflows / "execute-tests.yml")["name"]]
+
+
+def test_only_a_published_release_reaches_pypi():
+    # `created` fires for a draft that becomes a release without a review, and a
+    # run started by hand is a rehearsal: it must stop before the upload.
+    workflow = load(ROOT / ".github" / "workflows" / "publish-version.yml")
+    assert triggers(workflow) == {"release": {"types": ["published"]}, "workflow_dispatch": None}
+    jobs = workflow["jobs"]
+    uploads = [
+        name
+        for name, job in jobs.items()
+        if any("gh-action-pypi-publish" in step.get("uses", "") for step in job.get("steps", []))
+    ]
+    assert uploads == ["pypi"]
+    assert jobs["pypi"]["if"] == "${{ github.event_name == 'release' }}"
+    assert jobs["pypi"]["environment"]["name"] == "pypi"
+
+
+def test_a_release_is_verified_and_tested_before_it_is_built():
+    jobs = load(ROOT / ".github" / "workflows" / "publish-version.yml")["jobs"]
+    assert jobs["ci"]["uses"] == "./.github/workflows/execute-tests.yml"
+    assert [jobs[name].get("needs") for name in ("verify", "ci", "build", "pypi")] == [
+        None,
+        "verify",
+        "ci",
+        "build",
+    ]
+    # A job that can publish holds nothing else, and no other job can publish.
+    assert [name for name, job in jobs.items() if "id-token" in job["permissions"]] == ["pypi"]
+
+
+def test_the_release_notes_know_every_changelog_label():
+    config = load(ROOT / ".github" / "release-drafter.yml")
+    named = {category.get("when", {}).get("label") for category in config["categories"]}
+    # Maintenance is the section without a label: it takes whatever is left.
+    assert set(CHANGELOG_LABELS.values()) - named == {"changelog:maintenance"}
+    assert {"breaking", "skip-changelog"} <= named
+
+
+def test_the_drafted_tag_is_the_version_alone():
+    config = load(ROOT / ".github" / "release-drafter.yml")
+    assert config["tag-template"] == config["name-template"] == "$RESOLVED_VERSION"
