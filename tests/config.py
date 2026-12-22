@@ -120,6 +120,10 @@ def load_config(path: str = "tests", file: str = "test.ini") -> TestConfiguratio
         is used, then is possible to load another file by providing the 
         necessary information in the input variables.
 
+        When the file does not exist, `test.default.ini` in the same `path` 
+        is loaded in its place: it mocks every response, so the tests run 
+        on a fresh clone without an API key.
+
         Parameters:
             path: path of the configuration file.
             file: name of the configuration file (with extension).
@@ -127,7 +131,9 @@ def load_config(path: str = "tests", file: str = "test.ini") -> TestConfiguratio
         Returns:
             pydantic model of the test's configuration.
     """
-    config_path_file = f"{path}/{file}"
+    config_path_file = Path(path) / file
+    if not config_path_file.exists():
+        config_path_file = Path(path) / "test.default.ini"
     config = configparser.ConfigParser()
 
     # load config

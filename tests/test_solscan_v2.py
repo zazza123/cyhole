@@ -118,6 +118,7 @@ class TestSolscanV2:
             mock_response = self.mocker.load_mock_response(mock_file_name, SolscanHTTPError)
             mock_response.status_code = 500
 
+            mocker.patch("aiohttp.ClientSession.get")
             mocker.patch("cyhole.core.client.AsyncAPIClient._to_requests_response", return_value = mock_response)
 
         # execute request

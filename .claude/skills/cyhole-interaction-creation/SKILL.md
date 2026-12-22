@@ -310,9 +310,9 @@ Naming: `{endpointMethodName}` = the public client method name in camelCase, e.g
 
 **If the API requires no authentication**, generate mock files directly from live API responses on the first test run:
 
-1. In `tests/test.ini` set in `[global]`: `mock_file_overwrite = True`
+1. If there is no `tests/test.ini`, copy `tests/test.default.ini` to it. In `tests/test.ini` set in `[global]`: `mock_file_overwrite = True`
 2. In `tests/test.ini` set in `[{name}]`: `mock_response = False`
-3. Run `pytest tests/test_{name}.py -v` — tests hit the real API and store responses as JSON fixtures
+3. Run `uv run pytest tests/test_{name}.py -v` — tests hit the real API and store responses as JSON fixtures
 4. Reset `mock_file_overwrite = False` in `[global]` for subsequent runs
 
 This ensures mock files contain actual latest API responses, not hand-crafted approximations.
@@ -572,13 +572,13 @@ These three checks are mandatory — do not skip any of them, and do not declare
 
 ```bash
 # 1. Tests must pass with mock responses
-pytest tests/test_{name}.py -v
+uv run pytest tests/test_{name}.py -v
 
 # 2. Lint must be clean for the new code
-ruff check src/
+uv run ruff check src/cyhole tests scripts
 
 # 3. Docs build must succeed in strict mode (zero WARNINGs, zero ERRORs)
-mkdocs build --strict
+uv run mkdocs build --strict
 ```
 
 Fix every issue before proceeding. Common failures:
@@ -615,9 +615,9 @@ Before declaring the implementation complete, verify:
 - [ ] `index.md` uses grid cards for Content section and full Endpoints table with all methods
 - [ ] `mkdocs.yml` updated under `nav: Interactions:`
 - [ ] `README.md` interactions table updated with new row for `{name}`
-- [ ] `ruff check src/` is clean
-- [ ] `mkdocs build --strict` runs with zero WARNINGs and zero ERRORs
-- [ ] `pytest tests/test_{name}.py` passes
+- [ ] `uv run ruff check src/cyhole tests scripts` is clean
+- [ ] `uv run mkdocs build --strict` runs with zero WARNINGs and zero ERRORs
+- [ ] `uv run pytest tests/test_{name}.py` passes
 
 ---
 

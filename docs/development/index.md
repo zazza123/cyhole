@@ -62,9 +62,9 @@ These skills are available inside the `.claude/skills/` folder of the repository
 To use locally the latest version of the library not yet released:
 
 - clone or fork the repository
-- activate the `python` environment you want to use
 - navigate to the `root` folder of the library
-- run the command `pip install -e .`
+- to work on the library, run the command `uv sync`: it creates the environment in `.venv` with all the development tools (see [Testing](testing.md))
+- to use the library from another project, activate the `python` environment of that project and run the command `pip install -e .`
 
 By using these commands, you will have the latest `cyhole` version of the library on the desired environment.
 

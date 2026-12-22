@@ -396,13 +396,13 @@ These three checks are mandatory — do not skip any of them, and do not declare
 
 ```bash
 # 1. Tests must pass with mock responses
-pytest tests/test_{name}.py -v
+uv run pytest tests/test_{name}.py -v
 
 # 2. Lint must be clean for the modified code
-ruff check src/
+uv run ruff check src/cyhole tests scripts
 
 # 3. Docs build must succeed in strict mode (zero WARNINGs, zero ERRORs)
-mkdocs build --strict
+uv run mkdocs build --strict
 ```
 
 Fix every issue before proceeding. Common failures:
@@ -430,9 +430,9 @@ Fix every issue before proceeding. Common failures:
 - [ ] Endpoints with >3 inputs accept a `Post{Name}Body` / `Get{Name}Query` Pydantic model rather than enumerating params; the body/query is serialised via `model_dump(exclude_none = True)`
 - [ ] Sibling `.../single` and `.../multiple` endpoints consolidated under one polymorphic method with `address: str | list[str]`; sync + async clients mirror the overloads
 - [ ] If `schema.py` was split into a sub-package, the split happens in a standalone `REF:` commit before any new-endpoint commit; `schema/__init__.py` re-exports every public name so existing imports keep working
-- [ ] `ruff check src/` is clean
-- [ ] `mkdocs build --strict` runs with zero WARNINGs and zero ERRORs
-- [ ] `pytest tests/test_{name}.py` passes
+- [ ] `uv run ruff check src/cyhole tests scripts` is clean
+- [ ] `uv run mkdocs build --strict` runs with zero WARNINGs and zero ERRORs
+- [ ] `uv run pytest tests/test_{name}.py` passes
 
 ---
 

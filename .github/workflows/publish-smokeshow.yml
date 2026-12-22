@@ -1,14 +1,15 @@
 # This Action is used to publish Coverage report HTML using Smokeshow.
 # Github: https://github.com/samuelcolvin/smokeshow
 #
-# It runs after `tests` and uses the workflow's own token, which does not expire,
-# to read that run's report and to set the coverage status on its commit.
+# It runs after `CI` (execute-tests.yml) and uses the workflow's own token, which
+# does not expire, to read that run's report and to set the coverage status on
+# its commit.
 # SMOKESHOW_AUTH_KEY belongs to Smokeshow, not to GitHub.
 name: smokeshow
 
 on:
   workflow_run:
-    workflows: [tests]
+    workflows: [CI]
     types: [completed]
 
 permissions: {}

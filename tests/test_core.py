@@ -1,3 +1,5 @@
+from collections.abc import Iterator
+
 import pytest
 import requests
 
@@ -7,12 +9,19 @@ from cyhole.core.client import APIClient, AsyncAPIClient, redact
 from cyhole.core.param import CyholeParam, RequestType
 from cyhole.core.exception import RequestTypeNotSupported, ParamUnknownError, AsyncClientAPISessionNotAvailable
 
-URL_TEST_GET = "http://httpbin.org/get"
-URL_TEST_POST = "http://httpbin.org/post"
+from .echo_server import run_echo_server
 
 # variables
 interaction = Interaction()
 client = APIClient(interaction)
+
+@pytest.fixture(scope = "module")
+def echo_url() -> Iterator[str]:
+    """
+        Address of a local server that answers with what it received.
+    """
+    with run_echo_server() as url:
+        yield url
 
 def test_sync_client_api_request_type_not_supported() -> None:
     """
@@ -28,15 +37,15 @@ def test_sync_client_api_with_header() -> None:
     with pytest.raises(RequestTypeNotSupported):
         client.api(type = "XXX", url = "", headers = {"test": "test"})
 
-def test_sync_client_api_get() -> None:
+def test_sync_client_api_get(echo_url: str) -> None:
     """
         Unit Test for `APIClient.api` function for GET endpoint.
     """
-    response = client.api(type = RequestType.GET.value, url = URL_TEST_GET)
+    response = client.api(type = RequestType.GET.value, url = echo_url)
     assert response.status_code == 200
-    assert response.content.decode() is not None
+    assert response.json()["method"] == "GET"
 
-def test_sync_client_api_post() -> None:
+def test_sync_client_api_post(echo_url: str) -> None:
     """
         Unit Test for `APIClient.api` function for POST endpoint.
     """
@@ -47,11 +56,11 @@ def test_sync_client_api_post() -> None:
     client = APIClient(interaction)
     response = client.api(
         type = RequestType.POST.value,
-        url = URL_TEST_POST,
+        url = echo_url,
         json = {"test": "data"}
     )
     assert response.status_code == 200
-    assert response.content.decode() is not None
+    assert response.json()["json"] == {"test": "data"}
 
 @pytest.mark.asyncio
 async def test_async_client_init() -> None:
@@ -106,13 +115,13 @@ async def test_async_client_context_manager() -> None:
         assert client.is_connected()
 
 @pytest.mark.asyncio
-async def test_async_client_api_request_no_session() -> None:
+async def test_async_client_api_request_no_session(echo_url: str) -> None:
     """
         Unit Test for `AsyncAPIClient.api` function with Request Type not supported.
     """
     async_client = AsyncAPIClient(interaction)
     with pytest.raises(AsyncClientAPISessionNotAvailable):
-        await async_client.api(type = RequestType.GET.value, url = URL_TEST_GET)
+        await async_client.api(type = RequestType.GET.value, url = echo_url)
 
 @pytest.mark.asyncio
 async def test_async_client_api_request_type_not_supported() -> None:
@@ -124,17 +133,17 @@ async def test_async_client_api_request_type_not_supported() -> None:
             await client.api(type = "XXX", url = "")
 
 @pytest.mark.asyncio
-async def test_async_client_api_get() -> None:
+async def test_async_client_api_get(echo_url: str) -> None:
     """
         Unit Test for `AsyncAPIClient.api` function for GET endpoint.
     """
     async with AsyncAPIClient(interaction) as client:
-        response = await client.api(type = RequestType.GET.value, url = URL_TEST_GET)
+        response = await client.api(type = RequestType.GET.value, url = echo_url)
         assert response.status_code == 200
-        assert response.content.decode() is not None
+        assert response.json()["method"] == "GET"
 
 @pytest.mark.asyncio
-async def test_async_client_api_get_with_params() -> None:
+async def test_async_client_api_get_with_params(echo_url: str) -> None:
     """
         Unit Test for `AsyncAPIClient.api` function for GET endpoint.
     """
@@ -143,12 +152,12 @@ async def test_async_client_api_get_with_params() -> None:
         "version" : None
     }
     async with AsyncAPIClient(interaction) as client:
-        response = await client.api(type = RequestType.GET.value, url = URL_TEST_GET, params = params)
+        response = await client.api(type = RequestType.GET.value, url = echo_url, params = params)
         assert response.status_code == 200
-        assert response.content.decode() is not None
+        assert response.json()["args"] == {"name": "cyhole"}
 
 @pytest.mark.asyncio
-async def test_async_client_api_post() -> None:
+async def test_async_client_api_post(echo_url: str) -> None:
     """
         Unit Test for `AsyncAPIClient.api` function for POST endpoint.
     """
@@ -159,10 +168,10 @@ async def test_async_client_api_post() -> None:
     async with AsyncAPIClient(interaction) as client:
         response = await client.api(
             type = RequestType.POST.value,
-            url = URL_TEST_POST,
+            url = echo_url,
             json = {"test": "data"})
         assert response.status_code == 200
-        assert response.content.decode() is not None
+        assert response.json()["json"] == {"test": "data"}
 
 def test_async_client_clean_params_drops_none_and_coerces_bool() -> None:
     """
@@ -195,7 +204,7 @@ def test_async_client_clean_params_drops_none_and_coerces_bool() -> None:
 
 
 @pytest.mark.asyncio
-async def test_async_client_api_get_with_bool_param() -> None:
+async def test_async_client_api_get_with_bool_param(echo_url: str) -> None:
     """
         Integration Test: `AsyncAPIClient.api` with a `bool` query param
         no longer raises in `aiohttp`'s URL builder and reaches the server
@@ -207,9 +216,9 @@ async def test_async_client_api_get_with_bool_param() -> None:
         "verbose": True,
     }
     async with AsyncAPIClient(interaction) as client:
-        response = await client.api(type = RequestType.GET.value, url = URL_TEST_GET, params = params)
+        response = await client.api(type = RequestType.GET.value, url = echo_url, params = params)
     assert response.status_code == 200
-    # httpbin echoes the query string back; the bool came through as "true".
+    # the server echoes the query string back; the bool came through as "true".
     body = response.json()
     assert body["args"]["verbose"] == "true"
     assert body["args"]["name"] == "cyhole"
