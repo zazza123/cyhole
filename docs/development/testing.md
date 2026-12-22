@@ -2,19 +2,22 @@
 
 This section is dedicated to explain how the testing phase is managed inside `cyhole` library.
 
-By assuming that the reader has downloaded locally the library (see [Latest Library Version](index.md#latest-library-version) for more details). It is required to download also the python testing libraries:
+The tools needed to work on `cyhole` are managed by [uv](https://docs.astral.sh/uv/). After cloning the repository (see [Latest Library Version](index.md#latest-library-version) for more details), run these commands from its root folder:
 
-- activate the `python` environment you want to use
-- navigate to the `cyhole/tests` folder
-- run the command `pip install -r requirements.txt`
+| Command | Purpose |
+|---------|---------|
+| `uv sync` | creates the environment in `.venv` with the library, the testing tools and the documentation tools, in the versions of `uv.lock` |
+| `uv run pytest` | executes all the tests |
+| `uv run ruff check src/cyhole tests scripts` | checks the code style |
+| `uv run mkdocs build --strict` | builds the documentation and reports broken references |
 
-This command is required to download `pytest` and its extensions used by `cyhole` for test management.
+The same commands are executed on every pull request, on each supported version of `python` and also with the oldest dependencies allowed by the library.
 
 ## Configuration File
 
 The `cyhole` library interacts with many external APIs that sometimes require an API Key in order to extract data. Since the usage of these API Keys could be subjected to costs, a proper configuration for the tests is required.
 
-The configuration is managed by a configuration file called `test.ini`, which is loaded during the execution of the tests. By using this file will be possible to:
+A new clone needs no configuration: the tests load `test.default.ini`, which mocks every response and contains no API Key. To call the real APIs, copy `test.default.ini` to `test.ini` in the same `tests` folder and edit the copy: when `test.ini` exists it is loaded instead, and it is never committed. By using this file will be possible to:
 
 - manage externally API Keys
 - enable/disable mock responses

@@ -218,7 +218,6 @@ Since the best way to understand a topic is through examples, in the following p
     │  │  │  ├─ param.py
     │  │  │  └─ schema.py
     │  │  └─ __init__.py
-    │  └─ requirements.txt
     ├─ tests/
     │  │  └─ resources/
     │  │     ├─ sun/

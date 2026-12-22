@@ -5,34 +5,31 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```sh
-# Install for development (runtime + test + docs deps)
-pip install -e ".[dev]"
-
-# Install with test dependencies only
-pip install -e ".[test]"
-
-# Install with docs dependencies only
-pip install -e ".[docs]"
+# Install for development (runtime + test + docs dependencies, from uv.lock)
+uv sync
 
 # Run all tests
-pytest tests/
+uv run pytest
 
 # Run single test file
-pytest tests/test_jupiter.py
+uv run pytest tests/test_jupiter.py
 
 # Run single test
-pytest tests/test_jupiter.py::TestJupiter::test_get_price_sync
+uv run pytest tests/test_jupiter.py::TestJupiter::test_get_price_sync
 
 # Run tests with coverage
-coverage run -m pytest tests/
+uv run coverage run -m pytest
 
 # Lint
-ruff check src/
+uv run ruff check src/cyhole tests scripts
+
+# Build the documentation
+uv run mkdocs build --strict
 ```
 
 ## Test Configuration
 
-Tests require `tests/test.ini` (not committed). Copy `tests/test.default.ini` and rename to `test.ini`. Fill in API keys and toggle `mock_response` flags. When `mock_response = True`, tests load JSON fixtures from `tests/resources/mock/{interaction}/` instead of calling live APIs.
+Tests run without any configuration: `load_config()` falls back to `tests/test.default.ini`, which mocks every response. To call the live APIs, copy it to `tests/test.ini` (not committed), fill in API keys and toggle `mock_response` flags. When `mock_response = True`, tests load JSON fixtures from `tests/resources/mock/{interaction}/` instead of calling live APIs.
 
 ## Architecture
 
@@ -117,8 +114,8 @@ If a function or schema lacks a functional description, the change is not comple
 
 These checks are mandatory before declaring any task done. Run them and fix anything they surface — do not commit or open a PR with outstanding warnings.
 
-- **After any code change in `src/`**: run `ruff check src/` and resolve every reported issue.
-- **After any docs change** (anything in `docs/`, `mkdocs.yml`, or any docstring referenced by mkdocstrings — i.e. virtually every change in `src/cyhole/`): run `mkdocs build --strict` and ensure it completes with zero WARNINGs and zero ERRORs. Strict mode aborts on warnings, so this catches broken cross-references, missing modules, and griffe docstring issues that the non-strict build silently hides.
+- **After any code change in `src/`**: run `uv run ruff check src/cyhole tests scripts` and resolve every reported issue.
+- **After any docs change** (anything in `docs/`, `mkdocs.yml`, or any docstring referenced by mkdocstrings — i.e. virtually every change in `src/cyhole/`): run `uv run mkdocs build --strict` and ensure it completes with zero WARNINGs and zero ERRORs. Strict mode aborts on warnings, so this catches broken cross-references, missing modules, and griffe docstring issues that the non-strict build silently hides.
 
 ## Scaling patterns for large interactions
 

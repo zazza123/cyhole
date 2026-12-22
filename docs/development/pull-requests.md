@@ -68,8 +68,8 @@ Developers using Claude Code can use the **`cyhole-git-commit-convention`** skil
 
 Before opening a pull request, verify that the following steps are complete:
 
-1. **Lint passes** — run `ruff check src/` from the repository root. No errors should be reported.
-2. **Tests pass** — run `pytest tests/` from the repository root. All tests must be green.
+1. **Lint passes** — run `uv run ruff check src/cyhole tests scripts` from the repository root. No errors should be reported.
+2. **Tests pass** — run `uv run pytest` from the repository root. All tests must be green.
 3. **Mock responses are committed** — any new endpoint must have at least one JSON mock file in `tests/resources/mock/{name}/`.
 4. **Documentation is updated** — new or changed behaviour must be reflected in the relevant `docs/` pages and their index files.
 
@@ -80,10 +80,11 @@ Before opening a pull request, verify that the following steps are complete:
 
 When a pull request is opened against `main`, the following jobs run automatically via GitHub Actions:
 
-- **Lint** — `ruff check src/cyhole tests` on Python 3.12.
-- **Tests** — `coverage run -m pytest tests/` on Python 3.12, using the default `test.default.ini` configuration (all mock responses enabled).
+- **Lint** — `ruff check` on the library, the tests and the scripts.
+- **Tests** — the full test suite on Python 3.12, 3.13 and 3.14, and once more with the oldest dependencies allowed, using the default `test.default.ini` configuration (all mock responses enabled). Coverage must be at least 95%.
+- **Documentation** — `mkdocs build --strict`.
 
-Both jobs must succeed before the PR is eligible for merge.
+All the jobs must succeed before the PR is eligible for merge.
 
 ## Pull Request Description
 
@@ -101,5 +102,5 @@ A good PR description makes review faster and creates a useful record in git his
 - [Testing](testing.md) — how tests and mock responses are managed.
 
 ---
-**Last Updated:** May 2026  
+**Last Updated:** December 2026  
 **Status:** Implemented
