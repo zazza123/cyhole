@@ -46,9 +46,9 @@ class PostParsedEventsTransactionHistoryBody(BaseModel):
             `None` means no lower signature bound.
         pagination_token: cursor taken from the `pagination_token` of the previous response,
             used to fetch the next page. `None` fetches the first page.
-        sort_order: result ordering — `"desc"` (newest first, API default) or `"asc"`.
+        sort_order: result ordering: `"desc"` (newest first, API default) or `"asc"`.
             `None` uses the API default.
-        commitment: block finality level — `"confirmed"` (API default) or `"finalized"`.
+        commitment: block finality level: `"confirmed"` (API default) or `"finalized"`.
             `"processed"` is not supported. `None` uses the API default.
         include_raw_transaction: when `True`, every result also carries the original Solana
             transaction payload in `raw_transaction`. `None` uses the API default (`False`).
@@ -174,7 +174,7 @@ class ParsedEventsDecodedInstruction(BaseModel):
         args: decoded arguments keyed by their snake_case IDL name. 64-bit integers are
             usually encoded as strings. `None` when the arguments could not be decoded.
         accounts: decoded accounts in instruction order, each labelled with its IDL name.
-            `None` when the accounts could not be labelled — the positional list is always
+            `None` when the accounts could not be labelled: the positional list is always
             available in the instruction's `raw_accounts`.
     """
     args: dict[str, Any] | None = None
@@ -304,7 +304,7 @@ class ParsedEventsTransactionResult(BaseModel):
 
     Attributes:
         signature: base58-encoded transaction signature this result refers to.
-        parser_status: parsing outcome — see
+        parser_status: parsing outcome, see
             [`HeliusParserStatus`][cyhole.helius.param.HeliusParserStatus].
         parsed: the parsed transaction. `None` when `parser_status` is `"ERROR"`.
         parser_error: why the item was not parsed. `None` when `parser_status` is `"OK"`.

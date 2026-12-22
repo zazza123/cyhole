@@ -34,7 +34,7 @@ class PostGetTransfersByAddressBody(BaseModel):
     method; every field of this body model is optional.
 
     Attributes:
-        with_address: counterparty address — return only transfers to or from this wallet.
+        with_address: counterparty address: return only transfers to or from this wallet.
             `None` means no counterparty filter.
         direction: transfer direction relative to the queried address. Accepts the
             values of [`HeliusTransferDirection`][cyhole.helius.param.HeliusTransferDirection]
@@ -47,9 +47,9 @@ class PostGetTransfersByAddressBody(BaseModel):
             API default: `"merged"` (WSOL is collapsed into native SOL, wrap/unwrap
             lifecycle rows are excluded).
         filters: optional numeric filters for amount, block time, and slot.
-        limit: maximum number of transfers returned per page (range `1`–`100`).
+        limit: maximum number of transfers returned per page (range `1` to `100`).
             API default: `100`.
-        pagination_token: cursor from the previous response — pass the value
+        pagination_token: cursor from the previous response: pass the value
             received in `result.pagination_token` to fetch the next page.
         commitment: data commitment level. Accepts the values of
             [`HeliusCommitment`][cyhole.helius.param.HeliusCommitment] (`"finalized"`,
@@ -79,7 +79,7 @@ class Transfer(BaseModel):
         signature: transaction signature this transfer belongs to.
         slot: slot at which the transaction landed.
         block_time: block timestamp in Unix seconds.
-        type: transfer behavior — one of `"transfer"`, `"mint"`, `"burn"`, `"wrap"`,
+        type: transfer behavior, one of `"transfer"`, `"mint"`, `"burn"`, `"wrap"`,
             `"unwrap"`, `"changeOwner"`, `"withdrawWithheldFee"`.
             See the Helius docs for the exact semantics of each value.
         from_user_account: sender wallet (owner) address. `None` for `mint`, `wrap`
@@ -100,7 +100,7 @@ class Transfer(BaseModel):
             is not a Token-2022 `TransferCheckedWithFee` (i.e. no fees applied).
         fee_ui_amount: human-readable Token-2022 withheld fee, returned as a string.
             `None` when no fee applies.
-        confirmation_status: commitment level at the time of the response —
+        confirmation_status: commitment level at the time of the response:
             `"finalized"` or `"confirmed"`.
         transaction_idx: index of the transaction within its block.
         instruction_idx: index of the originating top-level instruction within the transaction.

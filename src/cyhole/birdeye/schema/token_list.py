@@ -678,7 +678,7 @@ class GetV2TopTradersItem(BaseModel):
         Single trader entry returned by the v2 Token - Top Traders endpoint.
 
         Numeric fields with `pnl` in their name and `volume_usd` are only meaningful on the Solana
-        chain — on other chains Birdeye returns them but they may be `0` or unreliable.
+        chain: on other chains Birdeye returns them but they may be `0` or unreliable.
 
         Attributes:
             token_address: contract address of the token the trader has been ranked for

@@ -35,7 +35,7 @@ seconds apart.
 
 ### List Supported Networks
 
-Retrieve the catalog of indexed networks (chain id, name, coingecko slug) — the first call you typically need before
+Retrieve the catalog of indexed networks (chain id, name, coingecko slug): the first call you typically need before
 issuing any other request.
 
 ```python

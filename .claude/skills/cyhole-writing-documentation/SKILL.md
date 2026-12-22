@@ -83,11 +83,9 @@ Organized by the topic's natural structure.
 
 ## Related Documentation
 Cross-references to related documents.
-
----
-**Last Updated:** Month Year
-**Status:** Implemented | In Progress | Planned
 ```
+
+Pages have no "Last Updated" footer: it goes out of date, and git has the real one.
 
 ## Content Guidelines
 
@@ -184,7 +182,7 @@ Before finalizing any documentation:
 - [ ] Data flows use Mermaid diagrams where helpful (fenced ` ```mermaid ` block)
 - [ ] Tables used for structured reference data
 - [ ] Cross-references to related docs included
-- [ ] Footer has "Last Updated" and "Status"
+- [ ] No long dash in the text: a colon, a comma or brackets instead
 - [ ] Content is understandable by developers of all experience levels
 
 ## Red Flags — STOP and Revise

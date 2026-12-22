@@ -10,9 +10,5 @@ Bugs and improvements are tracked as [issues](https://github.com/zazza123/cyhole
 
 ## Related Documentation
 
-- [Pull Requests](pull-requests.md) — how to submit code changes.
-- [New Interaction](new-interaction.md) — guide for contributing a new `Interaction`.
-
----
-**Last Updated:** December 2026  
-**Status:** Implemented
+- [Pull Requests](pull-requests.md): how to submit code changes.
+- [New Interaction](new-interaction.md): guide for contributing a new `Interaction`.

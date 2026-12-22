@@ -195,7 +195,7 @@ class TokenFullInfoAttributes(BaseModel):
         telegram_handle: project Telegram handle; `None` when not provided.
         twitter_handle: project Twitter/X handle; `None` when not provided.
         description: free-text project description.
-        gt_score: aggregate GeckoTerminal trust score (0–100).
+        gt_score: aggregate GeckoTerminal trust score (0 to 100).
         gt_score_details: per-dimension breakdown of the trust score.
         gt_verified: whether GeckoTerminal has marked the token as verified.
         categories: human-readable category labels.

@@ -38,6 +38,6 @@ class GetPoolTokenInfoResponse(BaseModel):
     social links, trust scores, and holder distribution without making a separate request per token.
 
     Attributes:
-        data: list of token entries (typically two — base and quote — for standard pools).
+        data: list of token entries (typically two, base and quote, for standard pools).
     """
     data: list[PoolTokenInfoData]

@@ -12,7 +12,7 @@ class _DexScreenerBase(BaseModel):
     using either the Python field name (snake_case) or the API alias
     (camelCase). ``serialize_by_alias = True`` makes ``model_dump()``
     emit the alias (camelCase) form, so the dumped dict has the same
-    shape as the upstream JSON payload — consumers can read the same
+    shape as the upstream JSON payload: consumers can read the same
     keys they would read from a raw HTTP response.
 
     The local ``_DexScreenerBase`` keeps the scope of this configuration
@@ -185,7 +185,7 @@ class DexScreenerPair(_DexScreenerBase):
 
 
 # ---------------------------------------------------------------------------
-# Response models — array roots use RootModel
+# Response models: array roots use RootModel
 # ---------------------------------------------------------------------------
 
 class GetTokenProfilesLatestResponse(RootModel[list[DexScreenerTokenProfile]]):

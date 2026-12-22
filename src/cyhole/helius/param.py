@@ -134,9 +134,9 @@ class HeliusTransactionDetails(CyholeParam):
     as the `transaction_details` parameter.
     """
     SIGNATURES = "signatures"
-    """Return only signature-level info — faster, default mode (limit up to 1,000)."""
+    """Return only signature-level info: faster, default mode (limit up to 1,000)."""
     FULL = "full"
-    """Return the complete transaction payload — eliminates the need for follow-up `getTransaction` calls (limit up to 1,000; billed per 100 transactions returned)."""
+    """Return the complete transaction payload: eliminates the need for follow-up `getTransaction` calls (limit up to 1,000; billed per 100 transactions returned)."""
 
 
 class HeliusTransactionStatus(CyholeParam):
@@ -254,9 +254,9 @@ class HeliusParserStatus(CyholeParam):
     to tell the items that carry a `parsed` payload from the ones that carry a `parser_error`.
     """
     OK = "OK"
-    """The transaction was found and parsed — `parsed` is populated."""
+    """The transaction was found and parsed: `parsed` is populated."""
     ERROR = "ERROR"
-    """The item could not be parsed (e.g. invalid or unknown signature) — `parser_error` is populated."""
+    """The item could not be parsed (e.g. invalid or unknown signature): `parser_error` is populated."""
 
 
 class HeliusParsedEventsSummaryType(CyholeParam):
@@ -269,7 +269,7 @@ class HeliusParsedEventsSummaryType(CyholeParam):
     The set is **not closed**: Helius documents the first six values as the "current" ones and
     keeps adding parsers, and the API already returns values outside the documented list
     (`token_mint` was observed on mainnet). Treat an unknown string as a valid, newer type
-    rather than as an error — which is why the schema types the field as a plain `str`.
+    rather than as an error, which is why the schema types the field as a plain `str`.
     """
     SWAP = "swap"
     """A token swap; `parsed_data` carries the venue, the direction and the amounts."""

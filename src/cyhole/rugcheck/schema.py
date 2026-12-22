@@ -343,7 +343,7 @@ class GetMaintenanceResponse(BaseModel):
 
 
 class GetLeaderboardResponse(RootModel):
-    """Response for the leaderboard endpoint — ordered list of top voters."""
+    """Response for the leaderboard endpoint: ordered list of top voters."""
 
     root: list[RugcheckLeaderboardEntry]
 
