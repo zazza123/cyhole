@@ -114,8 +114,8 @@ class Helius(Interaction):
         self.url_api_enhanced = f"https://api-{network.value}.helius-rpc.com"
         self.url_api_parsed_events = f"https://{network.value}.helius-rpc.com/v1/parsed-events"
         self.url_websocket = f"wss://{network.value}.helius-rpc.com/?api-key={api_key}"
-        self.client = HeliusClient(self)
-        self.async_client = HeliusAsyncClient(self)
+        self.client: HeliusClient = HeliusClient(self, headers = self.headers)
+        self.async_client: HeliusAsyncClient = HeliusAsyncClient(self, headers = self.headers)
 
     def websocket(
         self,

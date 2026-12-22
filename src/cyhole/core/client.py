@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 import abc
 import requests
-from typing import Any, Coroutine, TYPE_CHECKING
+from typing import Any, Coroutine, Self, TYPE_CHECKING
 
 import aiohttp
 import requests.structures
@@ -155,12 +155,12 @@ class AsyncAPIClient(APIClientInterface):
         self.headers = headers
         return
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> Self:
         """Open a new session."""
         self.connect()
         return self
 
-    async def __aexit__(self, exc_type, exc_value, exc_traceback):
+    async def __aexit__(self, exc_type, exc_value, exc_traceback) -> None:
         """Exits from the session."""
         await self.close()
         return

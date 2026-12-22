@@ -65,8 +65,8 @@ class Rugcheck(Interaction):
         if api_key:
             auth_header = {"Authorization": f"Bearer {api_key}"}
             self.headers = {**(self.headers or {}), **auth_header}
-        self.client = RugcheckClient(self)
-        self.async_client = RugcheckAsyncClient(self)
+        self.client: RugcheckClient = RugcheckClient(self, headers = self.headers)
+        self.async_client: RugcheckAsyncClient = RugcheckAsyncClient(self, headers = self.headers)
         self.url_api = "https://api.rugcheck.xyz"
 
     # -------------------------------------------------------------------------

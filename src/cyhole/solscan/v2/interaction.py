@@ -94,8 +94,8 @@ class Solscan(Interaction):
         self.headers: dict[str, str]
 
         # clients
-        self.client = SolscanClient(self, headers = self.headers)
-        self.async_client = SolscanAsyncClient(self, headers = self.headers)
+        self.client: SolscanClient = SolscanClient(self, headers = self.headers)
+        self.async_client: SolscanAsyncClient = SolscanAsyncClient(self, headers = self.headers)
 
         # API urls
         self.base_url = "https://pro-api.solscan.io/v2.0/"

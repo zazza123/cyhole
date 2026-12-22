@@ -50,6 +50,7 @@ dev = [
     "pyyaml>=6.0.2",
     "ruff>=0.4.6",
     "pyright>=1.1.400",
+    "mypy>=1.13",
 ]
 docs = [
     "mkdocstrings-python>=1.10.0",

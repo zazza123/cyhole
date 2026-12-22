@@ -47,8 +47,8 @@ class DexScreener(Interaction):
 
     def __init__(self, headers: Any | None = None) -> None:
         super().__init__(headers)
-        self.client = DexScreenerClient(self)
-        self.async_client = DexScreenerAsyncClient(self)
+        self.client: DexScreenerClient = DexScreenerClient(self, headers = self.headers)
+        self.async_client: DexScreenerAsyncClient = DexScreenerAsyncClient(self, headers = self.headers)
         self.url_api = "https://api.dexscreener.com/"
 
     def api_return_model(

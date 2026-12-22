@@ -117,8 +117,8 @@ class Jupiter(Interaction):
         self.headers: dict[str, str]
 
         # clients
-        self.client = JupiterClient(self, headers = self.headers)
-        self.async_client = JupiterAsyncClient(self, self.headers)
+        self.client: JupiterClient = JupiterClient(self, headers = self.headers)
+        self.async_client: JupiterAsyncClient = JupiterAsyncClient(self, self.headers)
 
         # API urls
         self.url_api_recurring = "https://api.jup.ag/recurring/v1/"

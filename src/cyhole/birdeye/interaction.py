@@ -142,8 +142,8 @@ class Birdeye(Interaction):
         self.headers: dict[str, str]
 
         # clients
-        self.client = BirdeyeClient(self, headers = headers)
-        self.async_client = BirdeyeAsyncClient(self, headers = headers)
+        self.client: BirdeyeClient = BirdeyeClient(self, headers = headers)
+        self.async_client: BirdeyeAsyncClient = BirdeyeAsyncClient(self, headers = headers)
 
         # API urls
         self.url_api_public = "https://public-api.birdeye.so/defi/"
