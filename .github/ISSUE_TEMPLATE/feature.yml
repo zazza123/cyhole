@@ -1,0 +1,88 @@
+name: Feature
+description: A new capability, or an improvement to an existing one
+labels: ["type:feat", "status:needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing an improvement. For open-ended ideas, a
+        [Discussion](https://github.com/zazza123/cyhole/discussions) may be a
+        better first step.
+
+        **Title:** English prose, no prefix.
+
+        - ✅ `CoinMarketCap interaction`
+        - ❌ `[Feature]: add CoinMarketCap`
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is hard or impossible today, and for whom. The problem, not the solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposed-solution
+    attributes:
+      label: Proposed solution
+      description: What cyhole should do — the user-visible behaviour or API, with a short code sketch if it helps.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Other approaches and why they fall short. Optional, but it saves a round of review.
+
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: How we will know it is finished — one checkable condition per line.
+      value: |
+        - [ ]
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ---
+        ### Classification
+
+        Your answers below **become the issue's labels automatically** — do not add
+        labels by hand. When unsure, pick "Don't know".
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where the change would live. Pick every one that applies.
+      multiple: true
+      options:
+        - "area:core — Base clients, parameters, exceptions, tokens"
+        - "area:interactions — The API connectors: endpoints, schemas, tests"
+        - "area:docs — Documentation site, docstrings"
+        - "area:ci — GitHub Actions, scripts, repository tooling"
+        - "Don't know"
+
+  - type: dropdown
+    id: interaction
+    attributes:
+      label: Interaction
+      description: >-
+        The API involved. Asking for an API cyhole does not support yet? Pick
+        "Other", name it in the title, and link its documentation in Problem.
+      multiple: true
+      options:
+        - "interaction:helius — Helius"
+        - "interaction:gecko — GeckoTerminal"
+        - "interaction:dex-screener — DexScreener"
+        - "interaction:rugcheck — Rugcheck"
+        - "interaction:birdeye — Birdeye"
+        - "interaction:jupiter — Jupiter"
+        - "interaction:solscan — Solscan (v1 and v2)"
+        - "Other — an API cyhole does not support yet"
+        - "None / don't know"

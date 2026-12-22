@@ -1,0 +1,103 @@
+name: Bug
+description: Something in cyhole behaves incorrectly
+labels: ["type:fix", "status:needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this.
+
+        **Title:** English prose, no prefix. `ADD:`, `FIX:` or `[Bug]:` belong to
+        commits and pull requests, not issues.
+
+        - ✅ `Jupiter returns no price for a token with no route`
+        - ❌ `[Bug]: price broken`
+
+        **Security vulnerabilities do not go here** — report them privately through
+        [GitHub Security Advisories](https://github.com/zazza123/cyhole/security/advisories/new).
+
+  - type: textarea
+    id: what-happens
+    attributes:
+      label: What happens
+      description: >-
+        What actually happens. Paste the full error or traceback. Remove your
+        API keys before you submit: this page is public.
+    validations:
+      required: true
+
+  - type: textarea
+    id: what-should-happen
+    attributes:
+      label: What should happen
+      description: What you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproducer
+    attributes:
+      label: Minimal reproducer
+      description: >-
+        The smallest self-contained script that shows the problem, with the
+        exact parameters of the call. Remove your API keys before you submit:
+        write `api_key = "..."` in their place.
+      render: python
+    validations:
+      required: true
+
+  - type: input
+    id: cyhole-version
+    attributes:
+      label: cyhole version
+      description: "The `Version` line of `pip show cyhole`."
+      placeholder: "0.4.0"
+    validations:
+      required: true
+
+  - type: input
+    id: python-version
+    attributes:
+      label: Python version
+      placeholder: "3.12.4"
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        ---
+        ### Classification
+
+        Your answers below **become the issue's labels automatically** — do not add
+        labels by hand. When unsure, pick "Don't know": a missing label is added at
+        triage, a wrong one misleads.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Where the problem lives. Pick every one that applies.
+      multiple: true
+      options:
+        - "area:core — Base clients, parameters, exceptions, tokens"
+        - "area:interactions — The API connectors: endpoints, schemas, tests"
+        - "area:docs — Documentation site, docstrings"
+        - "area:ci — GitHub Actions, scripts, repository tooling"
+        - "Don't know"
+
+  - type: dropdown
+    id: interaction
+    attributes:
+      label: Interaction
+      description: The API involved, if any.
+      multiple: true
+      options:
+        - "interaction:helius — Helius"
+        - "interaction:gecko — GeckoTerminal"
+        - "interaction:dex-screener — DexScreener"
+        - "interaction:rugcheck — Rugcheck"
+        - "interaction:birdeye — Birdeye"
+        - "interaction:jupiter — Jupiter"
+        - "interaction:solscan — Solscan (v1 and v2)"
+        - "None / don't know"
