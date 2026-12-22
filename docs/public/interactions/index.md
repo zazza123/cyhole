@@ -94,8 +94,7 @@ Every exception defined by `cyhole` inherits from [`CyholeException`](../develop
 | Birdeye | `BirdeyeAuthorisationError` | `requests.HTTPError` | `requests.HTTPError` |
 | DexScreener, Helius, Rugcheck | `AuthorizationAPIKeyError` | `requests.HTTPError` | `requests.HTTPError` |
 | Gecko | `AuthorizationAPIKeyError` | `GeckoRateLimitError` | `requests.HTTPError` |
-| Jupiter, swap and recurring orders | `AuthorizationAPIKeyError` | `JupiterRateLimitError` | `JupiterException` |
-| Jupiter, price and token search | `AuthorizationAPIKeyError` | `requests.HTTPError` | `requests.HTTPError` |
+| Jupiter | `AuthorizationAPIKeyError` | `JupiterRateLimitError` | `JupiterException` |
 | Solscan | `AuthorizationAPIKeyError` | `SolscanException` | `SolscanException` |
 
-`GeckoRateLimitError` and `JupiterRateLimitError` are both a [`CyholeRateLimitError`](../development/core/exception.md#cyhole.core.exception.CyholeRateLimitError). Helius also reports some errors inside a successful answer: they raise [`HeliusRPCError`](helius/exception.md#cyhole.helius.exception.HeliusRPCError).
+`GeckoRateLimitError` and `JupiterRateLimitError` are both a [`CyholeRateLimitError`](../development/core/exception.md#cyhole.core.exception.CyholeRateLimitError). They are also a `requests.HTTPError`, as every other error that Jupiter answers with. Helius also reports some errors inside a successful answer: they raise [`HeliusRPCError`](helius/exception.md#cyhole.helius.exception.HeliusRPCError).
