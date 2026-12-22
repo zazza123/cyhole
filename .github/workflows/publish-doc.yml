@@ -1,56 +1,57 @@
 name: publish-doc
 
+# Builds the documentation and deploys it to GitHub Pages, on every push to
+# main: the API reference is generated from docstrings, so a change to the code
+# alone changes the site too. Start it by hand to publish again.
+#
+# The site goes to Pages as an artifact, with the workflow's own token: there is
+# no gh-pages branch to push to and no personal token that can expire. It needs
+# the Pages source "GitHub Actions" (Settings → Pages).
 on:
-  release:
-    types: [created]
   push:
     branches: [main]
-    paths:
-      - 'docs/**'
-      - README.md
+  workflow_dispatch:
 
-permissions:
-  actions: write
-  contents: write
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   deploy:
     name: deploy a new version of cyhole library documentation
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          repository: zazza123/cyhole
-          ref: main
-          token: ${{ secrets.GH_PAGES_TOKEN }}
+          persist-credentials: false
 
       # set up environment
       - name: setup python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: 3.12
-
-      # manage caches
-      - name: create cache
-        uses: actions/cache@v4
-        id: cache
-        with:
-          path: ${{ env.pythonLocation }}
-          key: ${{ runner.os }}-py-${{ env.pythonLocation }}-${{ hashFiles('pyproject.toml') }}-doc
-
-      # install dependencies
+          python-version: "3.12"
       - name: install pip and dependencies
-        if: steps.cache.outputs.cache-hit != 'true'
         run: |
           pip install --upgrade pip
           pip install -e ".[docs]"
 
-      # setup git bot credentials
-      - run: git config user.name github-actions[bot]
-      - run: git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-
-      - name: verify documentation builds cleanly
+      - name: build the documentation
         run: mkdocs build --strict
 
-      - name: deploy documentation
-        run: mkdocs gh-deploy --force
+      # deploy
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5

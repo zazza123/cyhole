@@ -6,3 +6,17 @@ cyhole.code-workspace
 /tests/test.ini
 /.vscode
 /site
+
+# Environments, builds and tool caches
+.venv/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Internal design documents (specs, plans): kept local, never published
+docs/superpowers/
+.superpowers/
+
+# Working copies made by coding agents
+.claude/worktrees/
