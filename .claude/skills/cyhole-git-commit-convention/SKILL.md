@@ -28,7 +28,8 @@ Detailed description of what was done and why.
 Context, motivation, and any relevant details.
 ```
 
-**Never** include co-authors information in the commit message.
+**Never** include co-authors information in the commit message, nor a link to an
+AI assistant's session.
 
 ## Action Codes
 

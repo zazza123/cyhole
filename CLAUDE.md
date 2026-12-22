@@ -2,6 +2,14 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Contributing
+
+`CONTRIBUTING.md` is the source of truth for process — issues, labels, branches, commits, pull requests, merging and releases. This file covers how the library is built. Opening an issue, creating a branch, opening or merging a pull request, triaging and releasing follow the `cyhole-contributing-workflow` skill; every commit follows the `cyhole-git-commit-convention` skill.
+
+## Coding agents
+
+`AGENTS.md` sends other coding agents, such as Codex, to this file: keep the rules here and never copy them there. The skills in `.claude/skills/` are linked one by one from `.agents/skills/`, where other agents look for them: a new skill needs a new link (`ln -s ../../.claude/skills/<name> .agents/skills/<name>`), and `tests/tooling/test_agent_files.py` checks it.
+
 ## Commands
 
 ```sh
@@ -174,3 +182,4 @@ The same split applies to tests when a single `test_{name}.py` becomes unwieldy:
 4. Create `tests/test_{name}.py` and `tests/resources/mock/{name}/` fixture folder.
 5. Create `docs/interactions/{name}/` with 6 markdown files.
 6. Register in `mkdocs.yml` under `nav.Interactions`.
+7. Add `interaction:{name}` to `.github/labels.yml` and to the *Interaction* menu of every form in `.github/ISSUE_TEMPLATE/`.

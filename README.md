@@ -52,3 +52,7 @@ The current supported external/interactions APIs are:
 |~~[solana.fm](https://solana.fm)~~           |~~`cyhole.solana_fm`~~  |~~`SolanaFM`~~ — *removed in `0.3.1` (API deprecated)*                                                                                                                   |
 |[rugcheck.xyz](https://rugcheck.xyz)         |`cyhole.rugcheck`       |[`Rugcheck`](https://zazza123.github.io/cyhole/interactions/rugcheck/index.html)                                                                                         |
 |[solscan.io](https://solscan.io)             |`cyhole.solscan`        |[`SolscanV1`](https://zazza123.github.io/cyhole/interactions/solscan/v1/index.html), [`SolscanV2`](https://zazza123.github.io/cyhole/interactions/solscan/v2/index.html) |
+
+## Contributing
+
+Contributions are welcome: the [contributing guide](https://github.com/zazza123/cyhole/blob/main/CONTRIBUTING.md) explains how to report a bug, propose a change and prepare a pull request. For a question or an early idea, open a [Discussion](https://github.com/zazza123/cyhole/discussions). Report security problems [privately](https://github.com/zazza123/cyhole/security/policy).
