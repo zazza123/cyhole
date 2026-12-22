@@ -37,7 +37,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/zazza123/cyhole"
 Repository = "https://github.com/zazza123/cyhole"
-Documentation = "https://zazza123.github.io/cyhole"
+Documentation = "https://cyhole.andromedalabs.io"
 Changelog = "https://github.com/zazza123/cyhole/releases"
 
 [dependency-groups]

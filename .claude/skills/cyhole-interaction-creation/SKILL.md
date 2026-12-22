@@ -549,7 +549,7 @@ The documentation follows the library's structure by providing all the technical
 Find the interactions table and add a row for the new interaction (keep alphabetical or logical order):
 
 ```markdown
-|[{site}]({api_url}) |`cyhole.{name}` |[`{Name}`](https://zazza123.github.io/cyhole/interactions/{name}/index.html) |
+|[{site}]({api_url}) |`cyhole.{name}` |[`{Name}`](https://cyhole.andromedalabs.io/interactions/{name}/index.html) |
 ```
 
 ### `zensical.toml` — register new interaction
