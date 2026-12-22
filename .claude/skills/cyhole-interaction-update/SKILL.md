@@ -400,6 +400,7 @@ uv run pytest tests/test_{name}.py -v
 
 # 2. Lint must be clean for the modified code
 uv run ruff check src/cyhole tests scripts
+uv run pyright
 
 # 3. Docs build must succeed in strict mode, and the docstrings must be readable
 uv run zensical build --strict
@@ -431,7 +432,7 @@ Fix every issue before proceeding. Common failures:
 - [ ] Endpoints with >3 inputs accept a `Post{Name}Body` / `Get{Name}Query` Pydantic model rather than enumerating params; the body/query is serialised via `model_dump(exclude_none = True)`
 - [ ] Sibling `.../single` and `.../multiple` endpoints consolidated under one polymorphic method with `address: str | list[str]`; sync + async clients mirror the overloads
 - [ ] If `schema.py` was split into a sub-package, the split happens in a standalone `REF:` commit before any new-endpoint commit; `schema/__init__.py` re-exports every public name so existing imports keep working
-- [ ] `uv run ruff check src/cyhole tests scripts` is clean
+- [ ] `uv run ruff check src/cyhole tests scripts` and `uv run pyright` are clean
 - [ ] `uv run zensical build --strict` and `uv run pytest tests/tooling` pass
 - [ ] `uv run pytest tests/test_{name}.py` passes
 

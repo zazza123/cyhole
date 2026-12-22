@@ -1,6 +1,6 @@
 name: CI
 
-# The validation gate: lint, the test suite on every supported Python, the
+# The validation gate: lint, types, the test suite on every supported Python, the
 # oldest dependency versions pyproject.toml allows, and the documentation build.
 # Runs on every pull request to main and on every push to main, whatever files
 # changed: a required check that is skipped would block the pull request.
@@ -43,6 +43,20 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --locked
       - run: uv run ruff check src/cyhole tests scripts
+
+  types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - run: uv run pyright
 
   test:
     name: test (Python ${{ matrix.python }})
@@ -119,7 +133,7 @@ jobs:
 
   ci-success:
     if: always()
-    needs: [lint, test, lowest, docs]
+    needs: [lint, types, test, lowest, docs]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}

@@ -45,6 +45,7 @@ The checks a pull request must pass — CI runs the same ones:
 
 ```bash
 uv run ruff check src/cyhole tests scripts
+uv run pyright
 uv run pytest
 uv run zensical build --strict   # when documentation or docstrings changed
 ```

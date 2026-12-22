@@ -579,6 +579,7 @@ uv run pytest tests/test_{name}.py -v
 
 # 2. Lint must be clean for the new code
 uv run ruff check src/cyhole tests scripts
+uv run pyright
 
 # 3. Docs build must succeed in strict mode, and the docstrings must be readable
 uv run zensical build --strict
@@ -621,7 +622,7 @@ Before declaring the implementation complete, verify:
 - [ ] `README.md` interactions table updated with new row for `{name}`
 - [ ] `interaction:{name}` added to `.github/labels.yml` and to the *Interaction* menu of every form in `.github/ISSUE_TEMPLATE/`
 - [ ] No API key in the saved mock responses
-- [ ] `uv run ruff check src/cyhole tests scripts` is clean
+- [ ] `uv run ruff check src/cyhole tests scripts` and `uv run pyright` are clean
 - [ ] `uv run zensical build --strict` and `uv run pytest tests/tooling` pass
 - [ ] `uv run pytest tests/test_{name}.py` passes
 

@@ -31,6 +31,9 @@ uv run coverage run -m pytest
 # Lint
 uv run ruff check src/cyhole tests scripts
 
+# Check the types
+uv run pyright
+
 # Build the documentation
 uv run zensical build --strict
 ```
@@ -122,7 +125,7 @@ If a function or schema lacks a functional description, the change is not comple
 
 These checks are mandatory before declaring any task done. Run them and fix anything they surface — do not commit or open a PR with outstanding warnings.
 
-- **After any code change in `src/`**: run `uv run ruff check src/cyhole tests scripts` and resolve every reported issue.
+- **After any code change in `src/`**: run `uv run ruff check src/cyhole tests scripts` and `uv run pyright` and resolve every reported issue. The package ships its types (`py.typed`), so a wrong annotation reaches the users' own type checkers.
 - **After any docs change** (anything in `docs/public/`, `zensical.toml`, or any docstring referenced by mkdocstrings — i.e. virtually every change in `src/cyhole/`): run `uv run zensical build --strict` and `uv run pytest tests/tooling`. The strict build refuses broken links, cross-references and missing modules. It only prints docstring mistakes, so the tests are what refuses those, and pages missing from the navigation.
 
 ## Scaling patterns for large interactions
@@ -151,7 +154,7 @@ def _get_v3_token_meta_data(self, sync: bool, address: str | list[str]) -> ...:
     return self.api_return_model(sync, RequestType.GET.value, url, response_model, params = params)
 ```
 
-The Pydantic response schemas stay distinct (one `Single` + one `Multiple` model per concept) because the payload shapes differ. Mirror the same overload pattern on the sync/async client methods so callers get a narrowed return type.
+The Pydantic response schemas stay distinct (one `Single` + one `Multiple` model per concept) because the payload shapes differ. A last pair of overloads takes the union (`address: str | list[str]`) and returns the union of the responses, for each value of `sync`: the clients pass such an argument on. Mirror the same overload pattern on the sync/async client methods so callers get a narrowed return type.
 
 Apply this even when the two endpoints use different HTTP verbs (e.g. GET single + POST batch — see `_get_token_holder` on Birdeye, which routes to GET `/defi/v3/token/holder` when `wallets=None` and POST `/token/v1/holder/batch` when `wallets=list[str]`).
 

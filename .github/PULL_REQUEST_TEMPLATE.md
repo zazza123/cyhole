@@ -9,6 +9,7 @@ Closes #
 Tick only what you actually ran. See CONTRIBUTING.md, "Development setup".
 
 - [ ] `uv run ruff check src/cyhole tests scripts`
+- [ ] `uv run pyright`
 - [ ] `uv run pytest`
 - [ ] `uv run zensical build --strict` — docs or docstrings changed
 
