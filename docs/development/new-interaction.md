@@ -4,7 +4,7 @@ This section is dedicated to all the people who wants to create a new `Interacti
 
 First, it is highly suggested to read the introduction on what an [`Interaction`](../interactions/index.md) is, and to have a look on the [Core](core/index.md) section.
 
-Second, fork the repository and create a dedicated branch with the corresponding pattern name: `{name}-new-interaction`, where `{name}` should be replaced with the name of the new interaction.
+Second, [open an issue](https://github.com/zazza123/cyhole/issues/new/choose) to agree on the endpoints to support, then create a dedicated branch from `main` called `feat/<issue>-<name>-interaction`, where `<issue>` is the number of the issue and `<name>` the name of the new interaction. In a fork the branch can have any name. The whole process is described in the [contributing guide](https://github.com/zazza123/cyhole/blob/main/CONTRIBUTING.md#adding-an-interaction).
 
 ## Folders Organisation
 
@@ -191,10 +191,10 @@ where:
 
 Since the best way to understand a topic is through examples, in the following part we will provide all the previous sections contextualised in the situation of a hypothetical `Interaction` for a site called *sun.net* with only one API endpoint of type GET `sun.net/prices`.
 
-- The GitHub brench will be called `sun-new-interaction`.
+- The GitHub branch will be called `feat/12-sun-interaction`, where 12 is the number of the issue.
 - The main class will be `Sun` inside `cyhole.sun.interaction`.
-- The new brench will have the following new folders and files (highlighted):
-    ``` hl_lines="5-11 16-22 27-28 31"
+- The new branch will have the following new folders and files (highlighted):
+    ``` hl_lines="5-11 16-22 26-27 30"
     .
     ├─ docs/
     │  ├─ interactions/
