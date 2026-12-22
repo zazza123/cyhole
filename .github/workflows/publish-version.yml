@@ -1,39 +1,124 @@
-name: publish-version
+name: Publish
 
+# Ships a release (CONTRIBUTING.md, "Versioning and releases"). Runs when a
+# GitHub Release is PUBLISHED: pushing a tag does nothing, so the notes are
+# reviewed before anything ships. Verifies the tag, runs the full CI on the
+# released commit, builds, and publishes to PyPI with trusted publishing (no
+# token).
+#
+# Started by hand it is a rehearsal: the tests run and the package is built,
+# and nothing is published.
+#
+# Setup, done once:
+#   - PyPI: a trusted publisher for zazza123/cyhole, workflow
+#     publish-version.yml. PyPI knows this file by its name: renaming it stops
+#     the releases until the publisher is changed too.
+#   - Environment `pypi`: deployments only from tags `*.*.*`, so only a release
+#     tag reaches the job that holds `id-token: write`.
 on:
   release:
-    types: [created]
+    types: [published]
+  workflow_dispatch:
 
 permissions: {}
 
+concurrency:
+  group: publish-${{ github.event_name }}
+  cancel-in-progress: false
+
 jobs:
-  deploy:
-    name: deploy a new version of cyhole library
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+  # In a rehearsal this job has nothing to check. Its steps are skipped, not the
+  # job: a skipped job would skip every job after it.
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
-      id-token: write
       contents: read
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+      PRERELEASE: ${{ github.event.release.prerelease }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
+      # Format, and agreement with the pre-release flag.
+      - name: Check the tag
+        if: ${{ github.event_name == 'release' }}
+        run: python3 scripts/check_release_tag.py
+      - name: Check that the tag is on main
+        if: ${{ github.event_name == 'release' }}
+        run: |
+          set -euo pipefail
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $TAG points to a commit that is not on main."
+            exit 1
+          fi
+          echo "Tag $TAG is valid and on main."
 
-      # set up environment
-      - name: set up python
-        uses: actions/setup-python@v7
+  ci:
+    needs: verify
+    permissions:
+      contents: read
+    uses: ./.github/workflows/execute-tests.yml
+
+  build:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
-      - name: install pip
-        run: python -m pip install --upgrade pip
-      - name: install build
-        run: python -m pip install --upgrade build
+      # The version is read from the git tag (hatch-vcs).
+      - run: uv build
+      - name: Check that the built version is the tag's
+        if: ${{ github.event_name == 'release' }}
+        run: |
+          set -euo pipefail
+          actual="$(basename dist/*.whl | cut -d- -f2)"
+          if [ "$actual" != "$TAG" ]; then
+            echo "::error::Built version $actual, but the tag says $TAG."
+            exit 1
+          fi
+          echo "Built cyhole $actual."
+      # The tests run on the source tree: this is the package users get.
+      - name: Check that the wheel installs and imports
+        run: |
+          set -euo pipefail
+          uv run --isolated --no-project --with dist/*.whl python - <<'PY'
+          import importlib, importlib.metadata, pkgutil
+          import cyhole
+          for module in pkgutil.walk_packages(cyhole.__path__, "cyhole."):
+              importlib.import_module(module.name)
+          print("Installed and imported cyhole", importlib.metadata.version("cyhole"))
+          PY
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
 
-      # build package (version is read from the git tag via hatch-vcs)
-      - name: build a binary wheel and a source tarball
-        run: python -m build --sdist --wheel --outdir dist/
-
-      # publish on pypi
-      - name: publish package
-        uses: pypa/gh-action-pypi-publish@release/v1
+  pypi:
+    needs: build
+    if: ${{ github.event_name == 'release' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/cyhole/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

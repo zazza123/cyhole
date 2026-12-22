@@ -365,20 +365,24 @@ is `0.x`:
 The version comes from the git tag; there is no version number to edit.
 
 Release notes are drafted continuously. Every merged pull request becomes a
-line, grouped by a `changelog:` label set automatically from the code in its
-title — `ADD`/`UPD` → Features, `FIX` → Fixes, `SEC` → Security, `DOC` →
-Documentation, anything else → Maintenance. Pull requests labelled `breaking`
-are listed first. Add `skip-changelog` to leave a pull request out.
+line, grouped by a `changelog:` label set automatically after the merge from the
+code in its title: `ADD`/`UPD` → Features, `FIX` → Fixes, `SEC` → Security,
+`DOC` → Documentation, anything else → Maintenance. Pull requests labelled
+`breaking` are listed first. Add `skip-changelog` to leave a pull request out.
 
 Releasing (maintainers):
 
-1. Check that `main` is green.
+1. Check that `main` is green. To try the pipeline first, start the `Publish`
+   workflow by hand: it runs the tests and builds the package, and publishes
+   nothing.
 2. Review the draft release: reword lines for users, check that `breaking` is
-   where it belongs, check the proposed version.
-3. **Publish** the release. Its tag — `0.5.0`, or `0.5.0rc1` marked as a
-   pre-release, never `v0.5.0` — starts the pipeline: it verifies that the tag
+   where it belongs, check the proposed version. A push to `main` writes the
+   draft again, so reword it last.
+3. **Publish** the release. Its tag (`0.5.0`, or `0.5.0rc1` marked as a
+   pre-release, never `v0.5.0`) starts the pipeline: it verifies that the tag
    is on `main`, runs the full CI, builds and publishes to PyPI. Pushing a tag
-   on its own does nothing.
+   on its own does nothing. A version published on PyPI cannot be replaced, and
+   its tag cannot be moved: a mistake is fixed by the next version.
 4. Check that the pipeline is green and the PyPI page is right.
 
 The documentation is published on every push to `main`, so it can describe
