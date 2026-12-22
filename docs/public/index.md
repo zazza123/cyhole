@@ -9,15 +9,23 @@ hide:
   <div class="cy-hero__text">
     <h1 id="cyhole">cyhole</h1>
     <p>One Python interface to the crypto APIs you use.</p>
+    <div class="cy-badges">
+      <a href="https://pypi.org/project/cyhole"><img src="https://img.shields.io/pypi/pyversions/cyhole.svg?color=%2334D058" alt="Supported Python versions" height="20"></a>
+      <a href="https://pypi.org/project/cyhole"><img src="https://img.shields.io/pypi/v/cyhole?color=%2334D058&amp;label=pypi" alt="PyPI version" height="20"></a>
+      <a href="https://github.com/zazza123/cyhole/actions/workflows/execute-tests.yml?query=branch%3Amain+event%3Apush"><img src="https://github.com/zazza123/cyhole/actions/workflows/execute-tests.yml/badge.svg?branch=main&amp;event=push" alt="Tests" height="20"></a>
+      <a href="https://coverage-badge.samuelcolvin.workers.dev/redirect/zazza123/cyhole"><img src="https://coverage-badge.samuelcolvin.workers.dev/zazza123/cyhole.svg" alt="Coverage" height="20"></a>
+      <a href="https://pepy.tech/project/cyhole"><img src="https://static.pepy.tech/badge/cyhole/month" alt="Downloads per month" height="20"></a>
+      <a href="https://github.com/zazza123/cyhole/blob/main/LICENSE"><img src="https://img.shields.io/github/license/zazza123/cyhole.svg" alt="License" height="20"></a>
+    </div>
   </div>
 </div>
 
 `cyhole` turns the most popular crypto APIs into Python objects. Each API is an [`Interaction`](interactions/index.md): every endpoint is a method, and every response is a typed [pydantic](https://docs.pydantic.dev) model that your editor can complete.
 
-- **Synchronous and asynchronous** — every endpoint is available in both, with the same name and the same parameters.
-- **Typed responses** — prices, trades, holders and transactions arrive as documented fields, not as raw dictionaries.
-- **The same shape everywhere** — once you know one interaction you know them all.
-- **Clear errors** — a wrong key, a rate limit or a refused request raises its own exception.
+- **Synchronous and asynchronous**: every endpoint is available in both, with the same name and the same parameters.
+- **Typed responses**: prices, trades, holders and transactions arrive as documented fields, not as raw dictionaries.
+- **The same shape everywhere**: once you know one interaction you know them all.
+- **Clear errors**: a wrong key, a rate limit or a refused request raises its own exception.
 
 ## Installation
 
@@ -81,7 +89,7 @@ The price of SOL from DexScreener, which needs no API key:
 
 ## Where to go next
 
-- [Interactions](interactions/index.md) — how an interaction is built, and the reference of each one.
-- [Development](development/index.md) — add an API or work on the library.
-- [Changelog](changelog.md) — what changed in each version.
-- [Discussions](https://github.com/zazza123/cyhole/discussions) — questions and ideas.
+- [Interactions](interactions/index.md): how an interaction is built, and the reference of each one.
+- [Development](development/index.md): add an API or work on the library.
+- [Changelog](changelog.md): what changed in each version.
+- [Discussions](https://github.com/zazza123/cyhole/discussions): questions and ideas.

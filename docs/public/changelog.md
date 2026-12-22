@@ -14,7 +14,7 @@ Only the latest release receives fixes: see the [security policy](https://github
 
 ## Related Documentation
 
-- [Contributing](https://github.com/zazza123/cyhole/blob/main/CONTRIBUTING.md) — how changes are proposed, reviewed and released.
+- [Contributing](https://github.com/zazza123/cyhole/blob/main/CONTRIBUTING.md) explains how changes are proposed, reviewed and released.
 
 ---
 **Last Updated:** December 2026  

@@ -95,6 +95,18 @@ div.doc-contents:not(.first) {
   color: var(--md-default-fg-color--light);
 }
 
+.md-typeset .cy-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.7rem;
+}
+
+.md-typeset .cy-badges img {
+  display: block;
+  height: 20px;
+}
+
 @media screen and (max-width: 44.9375em) {
   .md-typeset .cy-hero svg {
     width: 3.6rem;
