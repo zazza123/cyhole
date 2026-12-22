@@ -868,8 +868,12 @@ class Solscan(Interaction):
             Raises:
                 SolscanException: general exception raised when an unknown error is found.
         """
+        response = exception.response
+        if response is None:
+            return SolscanException(str(exception))
+
         try:
-            error = SolscanHTTPError(**exception.response.json())
+            error = SolscanHTTPError(**response.json())
             return SolscanException(f"Code: {error.status}, Message: {error.error.message}")
         except Exception:
-            return SolscanException(exception.response.content.decode())
+            return SolscanException(response.content.decode())
