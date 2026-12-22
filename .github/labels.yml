@@ -1,0 +1,134 @@
+# Canonical label set for cyhole — see CONTRIBUTING.md, "Labels".
+#
+# A label that is not listed here does not exist: add it here, never by hand in
+# the GitHub UI.
+#
+# Rules:
+#   - Colours are 6-digit hex without '#', always quoted: an all-digit value
+#     such as "000000" is otherwise read as an integer.
+#   - Names are always quoted, so the file can be read without a YAML parser.
+#   - A new interaction: value is added together with the interaction itself,
+#     and with an option in every issue form's menu.
+
+# ─── type: — exactly one on every open issue ────────────────────────────
+- name: "type:feat"
+  color: "a2eeef"
+  description: "New capability or improvement to an existing one"
+- name: "type:fix"
+  color: "d73a4a"
+  description: "Something behaves incorrectly"
+- name: "type:refactor"
+  color: "cfd3d7"
+  description: "Restructuring with no behaviour change"
+- name: "type:docs"
+  color: "0075ca"
+  description: "Documentation only"
+- name: "type:chore"
+  color: "ededed"
+  description: "Tooling, CI, dependencies and repository upkeep"
+- name: "type:epic"
+  color: "3e4b9e"
+  description: "Umbrella issue grouping child issues"
+
+# ─── area: — where the code lives, which docs page to update ─────────────────
+- name: "area:core"
+  color: "c5def5"
+  description: "Base clients, interaction, parameters, exceptions and tokens"
+- name: "area:interactions"
+  color: "c5def5"
+  description: "The API connectors: endpoints, schemas and their tests"
+- name: "area:docs"
+  color: "c5def5"
+  description: "Documentation site and docstrings"
+- name: "area:ci"
+  color: "c5def5"
+  description: "GitHub Actions, scripts and repository tooling"
+
+# ─── interaction: — which API is involved ────────────────────────────────────
+- name: "interaction:helius"
+  color: "f9d0c4"
+  description: "Helius"
+- name: "interaction:gecko"
+  color: "f9d0c4"
+  description: "GeckoTerminal"
+- name: "interaction:dex-screener"
+  color: "f9d0c4"
+  description: "DexScreener"
+- name: "interaction:rugcheck"
+  color: "f9d0c4"
+  description: "Rugcheck"
+- name: "interaction:birdeye"
+  color: "f9d0c4"
+  description: "Birdeye"
+- name: "interaction:jupiter"
+  color: "f9d0c4"
+  description: "Jupiter"
+- name: "interaction:solscan"
+  color: "f9d0c4"
+  description: "Solscan, v1 and v2"
+
+# ─── priority: — at most one; absent means normal ────────────────────────────
+- name: "priority:high"
+  color: "b60205"
+  description: "Ahead of the normal order"
+- name: "priority:low"
+  color: "0e8a16"
+  description: "Blocks nothing"
+
+# ─── status: — at most one ───────────────────────────────────────────────────
+- name: "status:needs-triage"
+  color: "fbca04"
+  description: "Awaiting classification by a maintainer"
+- name: "status:needs-info"
+  color: "d876e3"
+  description: "Awaiting information from the reporter; closed after 30 silent days"
+- name: "status:blocked"
+  color: "000000"
+  description: "Cannot progress until something external resolves"
+
+# ─── Flags ───────────────────────────────────────────────────────────────────
+- name: "breaking"
+  color: "b60205"
+  description: "Backwards-incompatible change"
+- name: "security"
+  color: "ee0701"
+  description: "Security-related change"
+
+# ─── Community ───────────────────────────────────────────────────────────────
+- name: "good first issue"
+  color: "7057ff"
+  description: "Good for newcomers"
+- name: "help wanted"
+  color: "008672"
+  description: "Extra attention or community contribution welcome"
+
+# ─── Release notes — pull requests only ──────────────────────────────────────
+- name: "changelog:feature"
+  color: "0e8a16"
+  description: "Release notes: Features (set from the PR title)"
+- name: "changelog:fix"
+  color: "d73a4a"
+  description: "Release notes: Fixes (set from the PR title)"
+- name: "changelog:security"
+  color: "ee0701"
+  description: "Release notes: Security (set from the PR title)"
+- name: "changelog:docs"
+  color: "0075ca"
+  description: "Release notes: Documentation (set from the PR title)"
+- name: "changelog:maintenance"
+  color: "cfd3d7"
+  description: "Release notes: Maintenance (set from the PR title)"
+- name: "skip-changelog"
+  color: "ededed"
+  description: "Leave this pull request out of the release notes"
+
+# ─── Dependabot — applied automatically, do not touch ────────────────────────
+- name: "dependencies"
+  color: "0366d6"
+  description: "Dependency updates"
+- name: "python"
+  color: "3572a5"
+  description: "Python dependency"
+- name: "github-actions"
+  color: "2088ff"
+  description: "GitHub Actions dependency"

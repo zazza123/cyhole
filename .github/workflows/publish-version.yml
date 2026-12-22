@@ -4,24 +4,27 @@ on:
   release:
     types: [created]
 
-permissions:
-  id-token: write
-  contents: read
+permissions: {}
 
 jobs:
   deploy:
     name: deploy a new version of cyhole library
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       # set up environment
       - name: set up python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: 3.12
+          python-version: "3.12"
       - name: install pip
         run: python -m pip install --upgrade pip
       - name: install build

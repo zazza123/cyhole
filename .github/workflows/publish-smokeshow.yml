@@ -1,5 +1,9 @@
 # This Action is used to publish Coverage report HTML using Smokeshow.
 # Github: https://github.com/samuelcolvin/smokeshow
+#
+# It runs after `tests` and uses the workflow's own token, which does not expire,
+# to read that run's report and to set the coverage status on its commit.
+# SMOKESHOW_AUTH_KEY belongs to Smokeshow, not to GitHub.
 name: smokeshow
 
 on:
@@ -7,35 +11,36 @@ on:
     workflows: [tests]
     types: [completed]
 
-permissions:
-  statuses: write
+permissions: {}
 
 jobs:
   smokeshow:
     name: publish HTML coverage report using smokeshow
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      statuses: write
 
     steps:
       # set up environment
       - name: setup python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: 3.12
+          python-version: "3.12"
 
       # install dependencies
-      - name: install pip and smokeshow
-        run: |
-          pip install --upgrade pip
-          pip install smokeshow
+      - name: install smokeshow
+        run: pip install smokeshow==0.5.0
 
       # load coverage HTML file
       - name: load coverage-html file
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: coverage-html
           path: htmlcov
-          github-token: ${{ secrets.SMOKESHOW_DOWNLOAD_ARTIFACTS }}
+          github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id }}
 
       # upload smokeshow site
@@ -44,6 +49,6 @@ jobs:
           SMOKESHOW_GITHUB_STATUS_DESCRIPTION: Coverage {coverage-percentage}
           SMOKESHOW_GITHUB_COVERAGE_THRESHOLD: 95
           SMOKESHOW_GITHUB_CONTEXT: coverage
-          SMOKESHOW_GITHUB_TOKEN: ${{ secrets.SMOKESHOW_UPLOAD }}
+          SMOKESHOW_GITHUB_TOKEN: ${{ github.token }}
           SMOKESHOW_GITHUB_PR_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           SMOKESHOW_AUTH_KEY: ${{ secrets.SMOKESHOW_AUTH_KEY }}

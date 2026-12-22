@@ -6,30 +6,39 @@ on:
     paths:
       - 'src/**'
       - 'tests/**'
+      - '.github/workflows/execute-tests.yml'
   pull_request:
     branches: [main]
     paths:
       - 'src/**'
       - 'tests/**'
+      - '.github/workflows/execute-tests.yml'
   release:
     types: [created]
+
+permissions: {}
 
 jobs:
   lint:
     name: execute the lint on cyhole code and tests code
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       # setup python
       - name: setup python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: 3.12
+          python-version: "3.12"
 
       # manage caches
       - name: create cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: cache
         with:
           path: ${{ env.pythonLocation }}
@@ -49,12 +58,17 @@ jobs:
   test:
     name: execute the tests on the library code
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
     strategy:
       matrix:
         python-version:
-          - 3.12
+          - "3.12"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       # setup test configuration
       - name: rename file
@@ -62,13 +76,13 @@ jobs:
 
       # setup environment
       - name: setup python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
 
       # manage caches
       - name: create cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         id: cache
         with:
           path: ${{ env.pythonLocation }}
@@ -91,9 +105,9 @@ jobs:
 
       # generate/upload coverage HTML
       - name: generate coverage html
-        run: coverage html --show-contexts --title "Coverage Report - cyhole (${{ github.sha }})"
+        run: coverage html --show-contexts --title "Coverage Report - cyhole ($GITHUB_SHA)"
       - name: upload coverage html
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-html
           path: htmlcov
